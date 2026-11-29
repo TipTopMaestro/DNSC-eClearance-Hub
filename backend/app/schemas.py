@@ -203,3 +203,14 @@ class ClearancePeriodCreate(StrictSchema):
             )
 
         return parsed.isoformat()
+
+#SLIP REQUESTS VALIDATIONS
+class SlipIssueRequest(StrictSchema):
+    period_id: int = Field(gt=0)
+
+
+class SlipVerifyRequest(StrictSchema):
+    token: str = Field(
+        min_length=1,
+        max_length=128
+    )

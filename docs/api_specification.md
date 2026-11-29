@@ -36,6 +36,11 @@ Reports
 Method	    Endpoint                                            Authentication	Success
 GET         /api/v1/reports/clearance                           ADMIN/REGISTRAR 200
                                                                 STAFF       
+
+Clearance Slips
+POST        /api/v1/slips                                       STUDENT         201
+POST        /api/v1/slips/verify                                STAFF/ADMIN     200
+
 Required and optional query parameters
 Endpoint	                                        Parameter	                Required	Default
 /api/v1/clearance/me	                            period_id	                Yes	        —
