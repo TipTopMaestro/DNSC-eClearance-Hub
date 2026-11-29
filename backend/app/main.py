@@ -20,7 +20,8 @@ from app.routers import(
     admin, 
     deadlines, 
     staff, 
-    reports
+    reports,
+    slips
 )
 
 
@@ -76,6 +77,7 @@ app.include_router(admin.router)
 app.include_router(deadlines.router)
 app.include_router(staff.router)
 app.include_router(reports.router)
+app.include_router(slips.router)
 
 @app.exception_handler(RequestValidationError)
 async def validation_error_handler(
