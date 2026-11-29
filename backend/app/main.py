@@ -64,7 +64,11 @@ app.add_middleware(
     ],
     allow_headers=[
         "Authorization",
-        "Content-Type"
+        "Content-Type",
+        "Accept"
+    ],
+    expose_headers=[
+        "Content-Disposition"
     ]
 )
 
