@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>DNSC API Connection Test</title>
+</head>
+<body>
+
+    <h1>DNSC e-Clearance Hub</h1>
+    <h2>Frontend API Connection Test</h2>
+
+    <form id="loginForm">
+        <label for="username">Username</label>
+
+        <input
+            id="username"
+            type="text"
+            autocomplete="username"
+            required
+        >
+
+        <label for="password">Password</label>
+
+        <input
+            id="password"
+            type="password"
+            autocomplete="current-password"
+            required
+        >
+
+        <button type="submit">Login</button>
+    </form>
+
+    <hr>
+
+    <button id="profileBtn">Get Profile</button>
+    <button id="periodBtn">Get Current Period</button>
+    <button id="clearanceBtn">Get Clearance</button>
+    <button id="slipBtn">Generate QR Slip</button>
+    <button id="logoutBtn">Logout</button>
+
+    <p id="message" role="status"></p>
+
+    <pre id="output"></pre>
+
+    <img
+        id="qrCode"
+        alt="Clearance QR code"
+        width="200"
+        hidden
+    >
+
+    <script type="module">
+        import {
+            login,
+            logout,
+            requireRole
+        } from "../shared/auth.js";
+
+        import {
+            getStudentProfile,
+            getCurrentPeriod,
+            getMyClearance,
+            generateClearanceSlip
+        } from "./services/student.js";
+
+
+        const output =
+            document.querySelector("#output");
+
+        const message =
+            document.querySelector("#message");
+
+        const qrCode =
+            document.querySelector("#qrCode");
+
+        const form =
+            document.querySelector("#loginForm");
+
+
+        function showResult(data) {
+            output.textContent =
+                JSON.stringify(data, null, 2);
+        }
+
+
+        async function runTask(task) {
+            output.textContent = "";
+            message.textContent = "Loading...";
+
+            qrCode.hidden = true;
+            qrCode.removeAttribute("src");
+
+            const buttons = [
+                ...document.querySelectorAll("button")
+            ];
+
+            buttons.forEach(button => {
+                button.disabled = true;
+            });
+
+            try {
+                await task();
+
+                message.textContent = "Success.";
+            } catch (error) {
+                message.textContent =
+                    `Error (${error.status ?? 0}): ${error.message}`;
+            } finally {
+                buttons.forEach(button => {
+                    button.disabled = false;
+                });
+            }
+        }
+
+
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+
+            runTask(async () => {
+                try {
+                    await login(
+                        document.querySelector("#username").value,
+                        document.querySelector("#password").value
+                    );
+
+                    const user =
+                        await requireRole("STUDENT");
+
+                    showResult({
+                        username: user.username,
+                        role: user.role
+                    });
+                } catch (error) {
+                    if (error.status === 403) {
+                        await logout();
+                    }
+
+                    throw error;
+                } finally {
+                    document.querySelector(
+                        "#password"
+                    ).value = "";
+                }
+            });
+        });
+
+
+        document.querySelector("#profileBtn")
+            .addEventListener("click", () => {
+                runTask(async () => {
+                    await requireRole("STUDENT");
+
+                    const student =
+                        await getStudentProfile();
+
+                    showResult(student);
+                });
+            });
+
+
+        document.querySelector("#periodBtn")
+            .addEventListener("click", () => {
+                runTask(async () => {
+                    await requireRole("STUDENT");
+
+                    showResult(
+                        await getCurrentPeriod()
+                    );
+                });
+            });
+
+
+        document.querySelector("#clearanceBtn")
+            .addEventListener("click", () => {
+                runTask(async () => {
+                    await requireRole("STUDENT");
+
+                    const period =
+                        await getCurrentPeriod();
+
+                    const clearance =
+                        await getMyClearance(
+                            period.period_id
+                        );
+
+                    showResult(clearance);
+                });
+            });
+
+
+        document.querySelector("#slipBtn")
+            .addEventListener("click", () => {
+                runTask(async () => {
+                    await requireRole("STUDENT");
+
+                    const period =
+                        await getCurrentPeriod();
+
+                    const slip =
+                        await generateClearanceSlip(
+                            period.period_id
+                        );
+
+                    qrCode.src = slip.qr_code;
+                    qrCode.hidden = false;
+
+                    showResult({
+                        student_id: slip.student_id,
+                        full_name: slip.full_name,
+                        status: slip.status,
+                        expires_at: slip.expires_at
+                    });
+                });
+            });
+
+
+        document.querySelector("#logoutBtn")
+            .addEventListener("click", () => {
+                runTask(async () => {
+                    await logout();
+
+                    showResult({
+                        authenticated: false
+                    });
+                });
+            });
+
+    </script>
+
+</body>
+</html>
