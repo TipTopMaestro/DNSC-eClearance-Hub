@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Login | DNSC e-Clearance Hub</title>
+</head>
+<body>
+
+    <main>
+        <h1>DNSC e-Clearance Hub</h1>
+
+        <h2>Login</h2>
+
+        <form id="loginForm">
+
+            <div>
+                <label for="username">Username</label>
+
+                <input
+                    id="username"
+                    name="username"
+                    type="text"
+                    autocomplete="username"
+                    minlength="3"
+                    maxlength="80"
+                    required
+                >
+            </div>
+
+            <div>
+                <label for="password">Password</label>
+
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    autocomplete="current-password"
+                    maxlength="128"
+                    required
+                >
+            </div>
+
+            <button
+                id="loginBtn"
+                type="submit"
+                disabled
+            >
+                Login
+            </button>
+
+        </form>
+
+        <p id="message" role="status"></p>
+
+        <noscript>
+            JavaScript is required to use this application.
+        </noscript>
+    </main>
+
+    <script type="module" src="./login.js"></script>
+
+</body>
+</html>
