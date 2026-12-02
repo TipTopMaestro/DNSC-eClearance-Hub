@@ -12,17 +12,30 @@
         <a id="loginLink" href="../../login.html" hidden>Return to login</a>
     </div>
 
-    <main id="dashboard" hidden>
+    <div id="dashboard" class="app-shell" hidden>
         <header class="app-header">
-            <div class="container header-content">
+            <div class="header-content shell-header">
                 <h1 class="app-title">DNSC e-Clearance Hub</h1>
-                <button id="logoutBtn" class="btn btn-outline" type="button">Logout</button>
+                <span class="portal-label">Student Portal</span>
             </div>
         </header>
 
-        <div class="container page-content">
-            <section>
-                <h2>Welcome, <span id="studentName">Student</span></h2>
+        <div class="shell-layout">
+            <aside class="app-sidebar">
+                <nav aria-label="Student navigation" class="sidebar-nav">
+                    <p class="sidebar-label">STUDENT PORTAL</p>
+                    <a class="sidebar-link" href="#overview">Dashboard</a>
+                    <a class="sidebar-link" href="#clearance">My Clearance</a>
+                    <a class="sidebar-link" href="#deadline-section">Deadline</a>
+                    <a class="sidebar-link" href="#slip-section">Clearance Slip</a>
+                    <a class="sidebar-link" href="#profile">My Profile</a>
+                </nav>
+                <button id="logoutBtn" class="btn btn-outline sidebar-logout" type="button">Logout</button>
+            </aside>
+            <main class="shell-content page-content">
+            <section id="overview">
+                <h2>Student Dashboard</h2>
+                <p>Welcome, <span id="studentName">Student</span></p>
                 <p class="muted">Account: <span id="username"></span> | Role: <span id="role"></span></p>
                 <p id="officeInfo" hidden>Office: <span id="office"></span></p>
                 <button id="refreshBtn" class="btn btn-outline" type="button" disabled>
@@ -31,7 +44,7 @@
                 <p id="studentMessage" class="message" role="status"></p>
             </section>
 
-            <section class="card">
+            <section id="profile" class="card">
                 <h3>Student Information</h3>
                 <div class="grid-two">
                     <div><p class="muted">Student ID</p><strong id="studentId">—</strong></div>
@@ -51,7 +64,7 @@
                         <div id="progressFill" class="progress-fill"></div>
                     </div>
                 </section>
-                <section class="card">
+                <section id="deadline-section" class="card">
                     <h3>Clearance Deadline</h3>
                     <p id="deadline" class="metric">—</p>
                     <p id="daysRemaining" class="muted">—</p>
@@ -59,12 +72,12 @@
                 </section>
             </div>
 
-            <section class="card">
+            <section id="clearance" class="card">
                 <h3>Office Clearance Status</h3>
                 <ul id="officeList" class="office-list"></ul>
             </section>
 
-            <section class="card">
+            <section id="slip-section" class="card">
                 <h3>Digital Clearance Slip</h3>
                 <p id="slipEligibility" class="muted">
                     Complete all office clearances to generate your signed QR clearance slip.
@@ -91,8 +104,10 @@
                     </p>
                 </div>
             </section>
+            </main>
         </div>
-    </main>
+    </div>
     <script type="module" src="./dashboard.js"></script>
+    <script type="module" src="../../shared/sidebar.js"></script>
 </body>
 </html>
