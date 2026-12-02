@@ -1,6 +1,6 @@
 import {
     apiRequest
-} from "../../shared/api.js";
+} from "../shared/api.js";
 
 
 export function getStudentProfile() {

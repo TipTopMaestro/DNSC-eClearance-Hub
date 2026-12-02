@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Staff Dashboard | DNSC e-Clearance</title>
+</head>
+<body data-role="STAFF">
+
+    <p id="message" role="status"></p>
+
+    <a id="loginLink"
+       href="../../login.html"
+       hidden>
+        Return to login
+    </a>
+
+    <main id="dashboard" hidden>
+
+        <header>
+            <h1>DNSC e-Clearance Hub</h1>
+
+            <button id="logoutBtn" type="button">
+                Logout
+            </button>
+        </header>
+
+        <section>
+            <h2>Staff Dashboard</h2>
+
+            <p>
+                Welcome, <span id="username"></span>
+            </p>
+
+            <p>
+                Role: <span id="role"></span>
+            </p>
+
+            <p id="officeInfo" hidden>
+                Office: <span id="office"></span>
+            </p>
+        </section>
+
+        <!-- Student dashboard content goes here. -->
+
+    </main>
+
+    <script
+        type="module"
+        src="../../shared/dashboard.js">
+    </script>
+
+</body>
+</html>
