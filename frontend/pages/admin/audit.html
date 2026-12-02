@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Logs | DNSC e-Clearance</title>
+    <link rel="stylesheet" href="../../assets/css/theme.css">
+</head>
+<body data-role="ADMIN">
+    <div class="container">
+        <p id="message" class="message" role="status"></p>
+        <a id="loginLink" href="../../login.html" hidden>Return to login</a>
+        <noscript>JavaScript is required to use this application.</noscript>
+    </div>
+    <div id="dashboard" class="app-shell" hidden>
+        <header class="app-header">
+            <div class="header-content shell-header">
+                <h1 class="app-title">DNSC e-Clearance Hub</h1>
+                <span class="portal-label">Administrator Portal</span>
+            </div>
+        </header>
+        <div class="shell-layout">
+            <aside class="app-sidebar">
+                <nav aria-label="Admin navigation" class="sidebar-nav">
+                    <p class="sidebar-label">ADMIN PORTAL</p>
+                    <a class="sidebar-link" href="./dashboard.html">Dashboard</a>
+                    <a class="sidebar-link" href="./registrar.html">Registrar Sync</a>
+                    <a class="sidebar-link" href="./periods.html">Clearance Periods</a>
+                    <a class="sidebar-link" href="./imports.html">Import History</a>
+                    <a class="sidebar-link" href="./rejections.html">Rejection Logs</a>
+                    <a class="sidebar-link" href="./audit.html">Audit Logs</a>
+                    <a class="sidebar-link" href="./reports.html">Reports</a>
+                    <a class="sidebar-link" href="./verify.html">Verify Slip</a>
+                </nav>
+                <button id="logoutBtn" class="btn btn-outline sidebar-logout" type="button">Logout</button>
+            </aside>
+            <main class="shell-content page-content">
+                <section class="page-heading">
+                    <h2>Audit Logs</h2>
+                    <p class="muted">Account: <span id="username"></span> | Role: <span id="role"></span></p>
+                    <p id="officeInfo" hidden>Office: <span id="office"></span></p>
+                    <p id="adminMessage" class="message" role="status"></p>
+                </section>
+                <section class="card">
+                    <h3>Audit Logs</h3>
+                    <p class="muted">Authorized administrators can review recorded clearance changes. These records may contain private student identifiers; do not share them publicly.</p>
+                    <div class="table-scroll">
+                    <table class="hub-table">
+                        <caption class="muted">Audit Logs — 20 records per page</caption>
+                        <thead><tr><th scope="col">Audit ID</th><th scope="col">Actor</th><th scope="col">Actor ID</th><th scope="col">Student ID</th><th scope="col">Period ID</th><th scope="col">Office</th><th scope="col">Action</th><th scope="col">Previous status</th><th scope="col">New status</th><th scope="col">Reason</th><th scope="col">Created</th></tr></thead>
+                        <tbody id="historyRows"></tbody>
+                    </table>
+                </div>
+                    <div class="page-actions">
+                    <button id="prevBtn" class="btn btn-outline" type="button" disabled>Previous</button>
+                    <button id="nextBtn" class="btn btn-outline" type="button" disabled>Next</button>
+                    <button id="refreshBtn" class="btn btn-outline" type="button" disabled>Refresh</button>
+                </div>
+                <p id="pageInfo" class="muted message" role="status"></p>
+                </section>
+            </main>
+        </div>
+    </div>
+    <script type="module" src="./audit.js"></script>
+    <script type="module" src="../../shared/sidebar.js"></script>
+</body>
+</html>
