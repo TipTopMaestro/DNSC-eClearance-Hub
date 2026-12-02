@@ -1,0 +1,24 @@
+:root {
+    /* Brand colors */
+    --hub-primary: #107C54;
+    --hub-primary-hover: #0C6545;
+    --hub-primary-active: #084D35;
+    --hub-primary-soft: #E8F5EF;
+    --hub-white: #FFFFFF;
+
+    /* Background and typography */
+    --hub-background: #F5F8F6;
+    --hub-text: #172B23;
+    --hub-muted: #52645B;
+    --hub-border: #D5E2DA;
+    --hub-control-border: #52645B;
+
+    /* Semantic colors */
+    --hub-success: #157347;
+    --hub-warning: #805600;
+    --hub-warning-soft: #FFF4D6;
+    --hub-danger: #A12626;
+    --hub-danger-soft: #FDECEC;
+    --hub-info: #2457A6;
+    --hub-info-soft: #EAF2FF;
+}
