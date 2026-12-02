@@ -1,15 +1,17 @@
+
 import {
     apiRequest
 } from "../shared/api.js";
 
 
+// Preserve compatibility with existing student pages.
+export {
+    getCurrentPeriod
+} from "./common.js";
+
+
 export function getStudentProfile() {
     return apiRequest("/students/me");
-}
-
-
-export function getCurrentPeriod() {
-    return apiRequest("/deadlines/current");
 }
 
 
