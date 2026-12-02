@@ -1,7 +1,9 @@
+
 import {
     API_BASE_URL,
     TOKEN_KEY
 } from "./config.js";
+
 
 export class ApiError extends Error {
     constructor(message, status = 0, data = null) {
@@ -34,14 +36,17 @@ export async function apiRequest(
     {
         method = "GET",
         body = undefined,
-        auth = true
+        auth = true,
+        responseType = "json"
     } = {}
 ) {
     const headers = {
-        Accept: "application/json"
+        Accept: responseType === "blob"
+            ? "*/*"
+            : "application/json"
     };
 
-    // 1. Attach the bearer token when required.
+    // 1. Attach the bearer token.
     const token = auth ? getToken() : null;
 
     if (auth) {
@@ -77,6 +82,7 @@ export async function apiRequest(
                 redirect: "error"
             }
         );
+
     } catch {
         throw new ApiError(
             "Unable to connect to the server.",
@@ -84,12 +90,11 @@ export async function apiRequest(
         );
     }
 
-    // 4. Read the JSON response.
-    const data = await response.json()
-        .catch(() => null);
-
-    // 5. Handle HTTP errors.
+    // 4. Handle HTTP errors first.
     if (!response.ok) {
+        const data = await response.json()
+            .catch(() => null);
+
         if (
             response.status === 401 &&
             auth &&
@@ -111,13 +116,26 @@ export async function apiRequest(
         );
     }
 
-    if (data === null && response.status !== 204) {
+    // 5. Handle responses without content.
+    if (response.status === 204) {
+        return null;
+    }
+
+    // 6. Handle downloadable files.
+    if (responseType === "blob") {
+        return await response.blob();
+    }
+
+    // 7. Handle ordinary JSON responses.
+    const data = await response.json()
+        .catch(() => null);
+
+    if (data === null) {
         throw new ApiError(
             "Unexpected response from the server.",
             response.status
         );
     }
 
-    // 6. Return successful response data.
     return data;
 }
