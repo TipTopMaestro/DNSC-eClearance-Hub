@@ -236,7 +236,7 @@ textarea.form-control { resize: vertical; }
     padding: 10px 12px;
     font-weight: 600;
 }
-.sidebar-link:hover, .sidebar-link[aria-current="location"] {
+.sidebar-link:hover, .sidebar-link[aria-current="page"] {
     background: var(--hub-primary-soft);
     color: var(--hub-primary);
 }
@@ -264,3 +264,8 @@ textarea.form-control { resize: vertical; }
     .sidebar-logout { align-self: flex-end; margin-top: 0; }
     .shell-content { padding: 20px 16px 32px; }
 }
+
+/* Multi-page portal navigation and quick actions */
+.sidebar-link { overflow-wrap: anywhere; }
+.page-heading { margin-bottom: 24px; }
+.page-actions { display: flex; flex-wrap: wrap; gap: 12px; }
