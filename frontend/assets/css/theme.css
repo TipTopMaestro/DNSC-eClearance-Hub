@@ -269,3 +269,22 @@ textarea.form-control { resize: vertical; }
 .sidebar-link { overflow-wrap: anywhere; }
 .page-heading { margin-bottom: 24px; }
 .page-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Shared tabular records for authorized staff and admin pages */
+.table-scroll { overflow-x: auto; }
+.hub-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+.hub-table caption { text-align: left; margin-bottom: 10px; }
+.hub-table th, .hub-table td {
+    padding: 12px;
+    border-bottom: 1px solid var(--hub-border);
+    vertical-align: middle;
+}
+.hub-table th { background: var(--hub-primary-soft); }
+.hub-table tbody tr:hover { background: var(--hub-background); }
+.hub-table td .btn { white-space: nowrap; }
+.record-details dt { font-weight: 600; }
+.record-details dd { margin: 0 0 12px; overflow-wrap: anywhere; }
