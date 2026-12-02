@@ -1,58 +1,98 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Dashboard | DNSC e-Clearance</title>
+    <link rel="stylesheet" href="../../assets/css/theme.css">
 </head>
 <body data-role="STUDENT">
-
-    <p id="message" role="status"></p>
-
-    <a id="loginLink"
-       href="../../login.html"
-       hidden>
-        Return to login
-    </a>
+    <div class="container">
+        <p id="message" class="message" role="status"></p>
+        <a id="loginLink" href="../../login.html" hidden>Return to login</a>
+    </div>
 
     <main id="dashboard" hidden>
-
-        <header>
-            <h1>DNSC e-Clearance Hub</h1>
-
-            <button id="logoutBtn" type="button">
-                Logout
-            </button>
+        <header class="app-header">
+            <div class="container header-content">
+                <h1 class="app-title">DNSC e-Clearance Hub</h1>
+                <button id="logoutBtn" class="btn btn-outline" type="button">Logout</button>
+            </div>
         </header>
 
-        <section>
-            <h2>Student Dashboard</h2>
+        <div class="container page-content">
+            <section>
+                <h2>Welcome, <span id="studentName">Student</span></h2>
+                <p class="muted">Account: <span id="username"></span> | Role: <span id="role"></span></p>
+                <p id="officeInfo" hidden>Office: <span id="office"></span></p>
+                <button id="refreshBtn" class="btn btn-outline" type="button" disabled>
+                    Refresh clearance
+                </button>
+                <p id="studentMessage" class="message" role="status"></p>
+            </section>
 
-            <p>
-                Welcome, <span id="username"></span>
-            </p>
+            <section class="card">
+                <h3>Student Information</h3>
+                <div class="grid-two">
+                    <div><p class="muted">Student ID</p><strong id="studentId">—</strong></div>
+                    <div><p class="muted">Program</p><strong id="program">—</strong></div>
+                    <div><p class="muted">Year level</p><strong id="yearLevel">—</strong></div>
+                    <div><p class="muted">Clearance period</p><strong id="periodName">—</strong></div>
+                </div>
+            </section>
 
-            <p>
-                Role: <span id="role"></span>
-            </p>
+            <div class="grid-two">
+                <section class="card">
+                    <h3>Overall Clearance</h3>
+                    <p><span id="overallStatus" class="status status-neutral">Loading</span></p>
+                    <p id="progressText" class="muted">Awaiting clearance data</p>
+                    <div id="progressBar" class="progress-bar" role="progressbar"
+                         aria-label="Clearance progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <div id="progressFill" class="progress-fill"></div>
+                    </div>
+                </section>
+                <section class="card">
+                    <h3>Clearance Deadline</h3>
+                    <p id="deadline" class="metric">—</p>
+                    <p id="daysRemaining" class="muted">—</p>
+                    <p id="deadlineStatus"></p>
+                </section>
+            </div>
 
-            <p id="officeInfo" hidden>
-                Office: <span id="office"></span>
-            </p>
-        </section>
+            <section class="card">
+                <h3>Office Clearance Status</h3>
+                <ul id="officeList" class="office-list"></ul>
+            </section>
 
-        <!-- Student dashboard content goes here. -->
-
+            <section class="card">
+                <h3>Digital Clearance Slip</h3>
+                <p id="slipEligibility" class="muted">
+                    Complete all office clearances to generate your signed QR clearance slip.
+                </p>
+                <button id="generateSlipBtn" class="btn btn-primary" type="button" disabled>
+                    Generate clearance slip
+                </button>
+                <p id="slipMessage" class="message" role="status"></p>
+                <div id="slipPreview" class="slip-preview" hidden>
+                    <h2>DNSC Digital Clearance Slip</h2>
+                    <p id="slipName"></p>
+                    <p id="slipStudentId"></p>
+                    <p id="slipPeriod"></p>
+                    <span class="status status-cleared">CLEARED at issuance</span>
+                    <img id="qrCode" class="qr-image" alt="Signed clearance QR code">
+                    <p id="slipExpires"></p>
+                    <div class="form-group">
+                        <label for="slipToken">Verification token</label>
+                        <textarea id="slipToken" class="form-control" rows="3" readonly></textarea>
+                    </div>
+                    <p class="muted">
+                        Present this slip to an authorized office for verification.
+                        Validity depends on the backend verification result.
+                    </p>
+                </div>
+            </section>
+        </div>
     </main>
-
-    <script
-        type="module"
-        src="../../shared/dashboard.js">
-    </script>
-
+    <script type="module" src="./dashboard.js"></script>
 </body>
 </html>

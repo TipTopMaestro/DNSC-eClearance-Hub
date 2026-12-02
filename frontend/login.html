@@ -1,68 +1,38 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login | DNSC e-Clearance Hub</title>
+    <link rel="stylesheet" href="./assets/css/theme.css">
 </head>
-<body>
-
-    <main>
-        <h1>DNSC e-Clearance Hub</h1>
-
-        <h2>Login</h2>
-
-        <form id="loginForm">
-
-            <div>
+<body class="login-page">
+    <main class="card login-card">
+        <header class="login-brand">
+            <h1>DNSC e-Clearance Hub</h1>
+            <p class="muted">Davao del Norte State College</p>
+        </header>
+        <h2>Sign in</h2>
+        <p class="muted">Enter your account credentials to continue.</p>
+        <form id="loginForm" method="post">
+            <div class="form-group">
                 <label for="username">Username</label>
-
-                <input
-                    id="username"
-                    name="username"
-                    type="text"
-                    autocomplete="username"
-                    minlength="3"
-                    maxlength="80"
-                    required
-                >
+                <input id="username" name="username" class="form-control" type="text"
+                       autocomplete="username" minlength="3" maxlength="80" required>
             </div>
-
-            <div>
+            <div class="form-group">
                 <label for="password">Password</label>
-
-                <input
-                    id="password"
-                    name="password"
-                    type="password"
-                    autocomplete="current-password"
-                    maxlength="128"
-                    required
-                >
+                <input id="password" name="password" class="form-control" type="password"
+                       autocomplete="current-password" maxlength="128" required>
             </div>
-
-            <button
-                id="loginBtn"
-                type="submit"
-                disabled
-            >
-                Login
+            <button id="loginBtn" class="btn btn-primary full-width" type="submit" disabled>
+                Sign in
             </button>
-
         </form>
-
-        <p id="message" role="status"></p>
-
-        <noscript>
-            JavaScript is required to use this application.
-        </noscript>
+        <p id="message" class="message" role="status"></p>
+        <noscript>JavaScript is required to use this application.</noscript>
+        <p class="muted">Student, Staff and Administrator access</p>
     </main>
-
     <script type="module" src="./login.js"></script>
-
 </body>
 </html>

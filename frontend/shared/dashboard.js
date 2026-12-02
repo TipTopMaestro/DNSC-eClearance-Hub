@@ -40,6 +40,8 @@ async function initializeDashboard() {
         message.textContent = "";
         content.hidden = false;
 
+        return user;
+
     } catch (error) {
         message.textContent = error.message;
     }
@@ -73,4 +75,4 @@ window.addEventListener("pageshow", (event) => {
 });
 
 
-initializeDashboard();
+export const dashboardReady = initializeDashboard();
