@@ -186,6 +186,43 @@ def init_additional_tables():
                 FOREIGN KEY(batch_id)
                     REFERENCES import_batches(batch_id)
             );
+            
+            
+            CREATE TABLE IF NOT EXISTS import_clearance_audits (
+                audit_id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+                batch_id TEXT NOT NULL,
+                student_id TEXT NOT NULL,
+
+                old_status TEXT
+                    CHECK(old_status IN ('CLEARED', 'HOLD')),
+
+                new_status TEXT NOT NULL
+                    CHECK(new_status IN ('CLEARED', 'HOLD')),
+
+                reason TEXT,
+                created_at TEXT NOT NULL,
+
+                FOREIGN KEY(batch_id)
+                    REFERENCES import_batches(batch_id),
+
+                FOREIGN KEY(student_id)
+                    REFERENCES students(student_id),
+
+                UNIQUE(batch_id, student_id),
+
+                CHECK (
+                    (new_status = 'CLEARED' AND reason IS NULL)
+                    OR
+                    (
+                        new_status = 'HOLD'
+                        AND reason IS NOT NULL
+                        AND length(trim(reason)) > 0
+                    )
+                )
+            );
+
+
 
             CREATE TABLE IF NOT EXISTS audit_logs (
                 audit_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -245,6 +282,9 @@ def init_additional_tables():
 
             CREATE INDEX IF NOT EXISTS idx_import_source
                 ON import_batches(office, period_id, source_created_at);
+                
+            CREATE INDEX IF NOT EXISTS idx_import_audit_created
+                ON import_clearance_audits(created_at, audit_id);
         """)
 
 
