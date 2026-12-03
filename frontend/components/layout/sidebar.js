@@ -1,88 +1,9 @@
 
-const NAVIGATION = {
-    STUDENT: [
-        {
-            label: "Dashboard",
-            path: "./dashboard.html"
-        },
-        {
-            label: "My Clearance & Deadline",
-            path: "./clearance.html"
-        },
-        {
-            label: "Clearance Slip",
-            path: "./slip.html"
-        }
-    ],
-
-    STAFF: [
-        {
-            label: "Dashboard",
-            path: "./dashboard.html"
-        },
-        {
-            label: "Students",
-            path: "./students.html"
-        },
-        {
-            label: "Manage Clearance",
-            path: "./clearance.html"
-        },
-        {
-            label: "Import Records",
-            path: "./imports.html",
-            restriction: "data-import-only"
-        },
-        {
-            label: "Verify Slip",
-            path: "./verify.html"
-        },
-        {
-            label: "Reports",
-            path: "./reports.html",
-            restriction: "data-registrar-only"
-        }
-    ],
-
-    ADMIN: [
-        {
-            label: "Dashboard",
-            path: "./dashboard.html"
-        },
-        {
-            label: "Registrar Sync",
-            path: "./registrar.html"
-        },
-        {
-            label: "Clearance Periods",
-            path: "./periods.html"
-        },
-        {
-            label: "Import History",
-            path: "./imports.html"
-        },
-        {
-            label: "Rejection Logs",
-            path: "./rejections.html"
-        },
-        {
-            label: "Audit Logs",
-            path: "./audit.html"
-        },
-        {
-            label: "Reports",
-            path: "./reports.html"
-        },
-        {
-            label: "Verify Slip",
-            path: "./verify.html"
-        }
-    ]
-};
+import { ROLE_NAVIGATION } from "../../config/navigation.js";
 
 
 export function createSidebar(role) {
-    if (!Object.hasOwn(NAVIGATION, role)) {
+    if (!Object.prototype.hasOwnProperty.call(ROLE_NAVIGATION, role)) {
         throw new Error("Unsupported portal role.");
     }
 
@@ -102,7 +23,7 @@ export function createSidebar(role) {
 
     navigation.append(label);
 
-    for (const item of NAVIGATION[role]) {
+    for (const item of ROLE_NAVIGATION[role]) {
         const link = document.createElement("a");
 
         link.className = "sidebar-link";
@@ -192,7 +113,11 @@ function createMenuToggle(navigation) {
         });
     }
 
-    mobileViewport.addEventListener("change", updateNavigation);
+    if (typeof mobileViewport.addEventListener === "function") {
+        mobileViewport.addEventListener("change", updateNavigation);
+    } else {
+        mobileViewport.addListener(updateNavigation);
+    }
     updateNavigation();
     return toggle;
 }

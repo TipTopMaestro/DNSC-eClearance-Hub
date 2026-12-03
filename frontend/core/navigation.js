@@ -27,7 +27,7 @@ export function redirectToForbidden() {
 
 
 export function redirectToDashboard(role) {
-    if (!Object.hasOwn(ROLE_DASHBOARDS, role)) {
+    if (!Object.prototype.hasOwnProperty.call(ROLE_DASHBOARDS, role)) {
         redirectToForbidden();
         return;
     }

@@ -1,12 +1,12 @@
-import { dashboardReady } from "../../core/portal.js";
-import { redirectToForbidden } from "../../core/navigation.js";
-import { handlePageError } from "../../core/page-state.js";
-import { setText } from "../../utils/dom.js";
+import { dashboardReady } from "../../../core/portal.js";
+import { redirectToForbidden } from "../../../core/navigation.js";
+import { handlePageError } from "../../../core/page-state.js";
+import { setText } from "../../../utils/dom.js";
 
-export { isPageVisible } from "../../core/page-state.js";
+export { isPageVisible } from "../../../core/page-state.js";
 export { setText };
-export { currentPeriod } from "../../services/common.js";
-export { formatDateTime } from "../../utils/format.js";
+export { currentPeriod } from "../../../services/common.js";
+export { formatDateTime } from "../../../utils/format.js";
 
 export function message(text) {
   setText("staffMessage", text);

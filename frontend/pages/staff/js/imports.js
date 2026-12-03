@@ -1,7 +1,7 @@
 
 import {
     uploadOfficeImport
-} from "../../services/staff.js";
+} from "../../../services/staff.js";
 
 import {
     startPage,

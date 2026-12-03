@@ -1,5 +1,5 @@
-import { getImportHistory, getAuditLogs } from "../../services/admin.js";
-import { formatDate, formatDaysRemaining } from "../../utils/format.js";
+import { getImportHistory, getAuditLogs } from "../../../services/admin.js";
+import { formatDate, formatDaysRemaining } from "../../../utils/format.js";
 import { startPage, currentPeriod, setText, message, renderRows, handleError, isPageVisible } from "./admin-page.js";
 
 const refresh = document.querySelector("#refreshBtn");

@@ -1,129 +1,209 @@
 # Frontend architecture
 
-The Student, Staff, and Admin portals use native ES modules with one HTML
-document per route. Run a static server from the frontend directory and start
-the backend separately using the README. Subdirectory hosting works when the
-frontend directory is served as a unit and the API origin is configured and
-allowed by the backend.
+The frontend is a static, vanilla JavaScript multi-page application. Native ES
+modules provide application behavior; Tailwind CSS 4 is compiled locally into
+the stylesheet served by the application view pages. No JavaScript framework,
+bundler, or runtime Node server is required.
+
+## Directory structure
 
 ```text
 frontend/
-  index.html, login.html, login.js, forbidden.html, offline.html, api-test.html
+  index.html, login.html, forbidden.html, offline.html, api-test.html
   manifest.json, sw.js
+  package.json, package-lock.json
   assets/
-    css/             theme, base, layout, components, responsive
-    icons/           PWA icons
-    vendor/          jsQR and its license
+    css/ input.css, output.css
+    icons/ PWA icons
+    vendor/ jsQR.js and license
+  config/ navigation.js
   components/
-    layout/          portal-shell, header, sidebar, page-heading
-    dialogs/         logout-dialog
-    ui/              status, progress, table, pagination
-  core/              api, auth, config, navigation, portal, page-state, pwa
+    dialogs/ logout-dialog.js
+    layout/ portal-shell.js, header.js, sidebar.js, page-heading.js
+    ui/ status.js, progress.js, table.js, pagination.js
+  core/ api.js, auth.js, config.js, navigation.js, portal.js, page-state.js, pwa.js
   features/
-    clearance/       clearance-summary
-    reports/         report-download
-    verification/    verify-slip, qr-scanner
+    clearance/ clearance-summary.js
+    reports/ report-download.js
+    verification/ verify-slip.js, qr-scanner.js
   pages/
-    student/         HTML routes, controllers, student-page
-    staff/           HTML routes, controllers, staff-page
-    admin/           HTML routes, controllers, admin-page
-  services/          admin, common, report, staff, student
-  utils/             dom, format
+    auth/ login.js
+    student/ HTML routes and js/ controllers
+    staff/ HTML routes and js/ controllers
+    admin/ HTML routes and js/ controllers
+  services/ admin.js, common.js, report.js, staff.js, student.js
+  utils/ dom.js, format.js
 ```
+
+`api-test.html` is a development smoke-test page, not part of the role portals.
+It is kept for checking authenticated API connectivity with fictional
+development accounts.
+
+## Architecture and responsibilities
 
 ```mermaid
 flowchart LR
-    Pages[HTML routes and page controllers] --> Core[Core session and navigation]
-    Pages --> Features[Clearance, reporting, and verification]
-    Pages --> Services[REST services]
-    Core --> Layout[Portal components]
-    Features --> Layout
-    Features --> Services
-    Features --> Utilities[DOM and formatting utilities]
-    Services --> Http[Core HTTP client]
-    Core --> Http
+    Pages[Role HTML routes and page controllers] --> Core[Session, API, routing and PWA]
+    Pages --> Components[Reusable UI components]
+    Pages --> Features[Clearance, reports and verification]
+    Features --> Components
+    Features --> Services[REST endpoint wrappers]
+    Pages --> Services
+    Core --> Services
+    Services --> Http[Core API client]
     Http --> API[FastAPI backend]
+    Config[Role navigation configuration] --> Components
 ```
+
+- **Pages** own route markup and page-specific initialization. Each role keeps
+  its HTML routes at their existing URLs and stores controllers in `js/`.
+- **Components** render shared layout and UI. They do not make API requests or
+  decide business permissions.
+- **Core** owns authenticated requests, role guards, session state, portal
+  initialization, navigation behavior, and PWA lifecycle.
+- **Configuration** holds declarative role navigation. The sidebar applies
+  active-route state and office-specific visibility.
+- **Features** coordinate reusable workflows such as QR verification,
+  reporting, and student clearance summaries.
+- **Services** wrap backend endpoints and remain independent of page DOM.
+- **Utilities** contain small formatting and DOM helpers.
+
+FastAPI remains authoritative for role and office authorization. Hiding a link
+in the frontend is a usability measure, not an access-control boundary.
 
 ## Add a protected page
 
-1. Copy a page from the intended role and keep its role attribute, hidden
-   dashboard, session status, and login fallback. Place the shared header and
-   sidebar markers around the main content and the account marker inside the
-   heading section. Keep the title, page actions, and forms in HTML.
-2. Load a sibling module. Call the role helper to wait for the shared session
-   promise before fetching private data. Staff can pass a report-only or
-   import-only requirement to the Staff helper. The server authorizes every
-   protected request.
-3. Add the route to the role configuration in `components/layout/sidebar.js`.
-   The sidebar matches the page pathname, controls the mobile menu, and reveals
-   restricted links after the signed-in office is known.
-4. Render outside data through DOM operations such as `textContent`. Place
-   reusable visual behavior in components. Pass callbacks for page-specific
-   feedback and keep HTTP requests out of visual components.
+1. Add the HTML route in the intended role directory. Keep its `data-role`,
+   `#dashboard[hidden]`, `#message`, `#loginLink`, and the portal header,
+   sidebar, and account markers. Link `../../assets/css/output.css`.
+2. Add a controller under the role's `js/` directory and reference it from the
+   HTML document, for example:
 
-The portal mounts synchronously before controllers run. It then validates the
-Bearer token stored in session storage using the account endpoint. The
-protected content becomes visible after role validation. Logout confirmation
-invokes core authentication, clears the local token, and redirects on success.
+   ```html
+   <script type="module" src="./js/students.js"></script>
+   ```
 
-## Add a service or reuse a workflow
+3. Compose the role helper, service, and UI components. For staff pages,
+   `startPage` awaits shared portal authentication before calling the page
+   loader:
 
-Put endpoint wrappers in the appropriate services module. Use the core client
-for JSON, binary uploads, and file downloads. Keep DOM references in the page or
-feature that owns them. Both verification pages call the same verification
-feature and both report pages call the same download feature. The wrappers
-supply each role's initialization and feedback callbacks. The Staff binary
-import workflow is specific to its page and uses the Staff service.
+   ```js
+   import { getStudents } from "../../../services/staff.js";
+   import { startPage, setText } from "./staff-page.js";
 
-## CSS and offline behavior
+   startPage(async () => {
+       const students = await getStudents();
+       setText("studentCount", students.length);
+   });
+   ```
 
-All routes load `assets/css/theme.css`, the entry point for tokens and
-stylesheet imports. Use base rules for document-wide defaults, layout rules for
-the shell and page arrangement, component rules for controls and cards, and
-responsive rules for breakpoints, reduced motion, and printing.
+4. Add its link to `ROLE_NAVIGATION` in `config/navigation.js`. Preserve
+   restricted navigation metadata where applicable.
+5. Use DOM APIs such as `textContent` for response data, then run `npm run
+   build` from `frontend/`.
 
-The PWA module resolves the service worker relative to the frontend root. Login
-and the portal shell supply their own installation button mount point. The
-worker precaches the public offline page, manifest, icons, and stylesheets.
-Protected navigation uses the network with a public offline fallback. The
-worker resolves the fallback stylesheet from its registration scope, so
-navigating offline to a nested route keeps the shell styled and lets the
-user retry the original URL. API
-responses, reports, uploads, and QR data stay outside the cache. Update the
-allowlist and cache version together when approved assets change.
+Student and Admin controllers follow the corresponding
+`student-page.js` and `admin-page.js` initialization helpers.
 
-## Verify locally
+## Reuse and extend components
 
-- Run the backend suite from `backend/` with `python -m pytest tests/ -v`.
-- Serve `frontend/` over HTTP. Sign in with fictional accounts for all roles.
-  Check the active sidebar link, mobile toggle, logout cancellation and
-  confirmation, and each Staff office's import and report visibility. Directly
-  open a restricted page with an unauthorized account and confirm denial.
-- Import fictional Library XML and Accounting CSV files with the associated
-  Staff accounts. Check rejected rows and provenance in the Admin logs.
-- Verify one valid and one invalid slip on each verification page. With a
-  camera, confirm that scanning a supported token fills the input and waits for
-  verification. Cancel scanning and leave the page to check camera cleanup.
-- Try Admin and Registrar report downloads in CSV, JSON, and XML. Use a
-  historical period ID as well as the default current period.
-- In a browser that supports installation, install from login or a portal
-  header. Use DevTools to go offline and navigate to a portal route. Confirm
-  the public fallback and inspect Cache Storage for only the approved assets.
-  Go online and confirm normal navigation resumes.
+Use `components/layout/portal-shell.js` to mount the header, sidebar, and
+account heading before a page controller queries generated elements. Use
+`components/ui/status.js`, `progress.js`, `table.js`, and `pagination.js`
+rather than duplicating their rendering behavior.
 
-### Refactor verification
+To add a backend endpoint, put a small wrapper in the appropriate service:
 
-The backend regression suite passed 195 cases on Windows with Python 3.14.
-Pytest reported one existing TestClient dependency deprecation warning.
+```js
+import { apiRequest } from "../core/api.js";
 
-Headless Chromium served the frontend under a subdirectory and exercised all
-17 protected routes with fictional API responses. Checks covered the four Staff
-office menus, responsive navigation, role and office denial, logout, manual
-verification, report requests, both binary import forms, audit pagination,
-the public cache allowlist, and styled offline fallback with online recovery.
-Static checks linked 49 JavaScript modules without cycles and validated 22
-HTML pages and their local resources.
+export function getExample() {
+    return apiRequest("/example");
+}
+```
 
-A physical camera, native PWA installation, and full browser journeys against
-a running backend still require the manual checks above.
+The API client attaches the bearer token and reports HTTP failures through the
+existing error contract. Keep business-specific orchestration in a feature when
+multiple pages use it; keep a single-page workflow in its page controller.
+Verification and report pages already share their workflows across Staff and
+Admin.
+
+## Tailwind design system
+
+`assets/css/input.css` imports Tailwind and declares the DNSC semantic tokens
+with Tailwind v4's CSS-first `@theme` syntax. It also registers the HTML and
+JavaScript source trees so classes in generated components and controllers are
+discovered. Repeated controls and layout patterns use Tailwind utilities in
+the component layer; custom CSS is retained for print, camera presentation,
+native dialogs, and responsive behaviors that need explicit selectors.
+
+Use semantic tokens such as `bg-primary`, `text-muted`, `border-border`, and
+`rounded-hub`. Prefer complete class names or explicit class maps in
+JavaScript; do not construct partial utility names dynamically. The
+`[hidden]` rule is intentionally retained with `!important` so display
+utilities cannot reveal protected or inactive content.
+
+The compiled `assets/css/output.css` is checked in so the application runs
+from a basic static HTTP server without Node.js. Do not edit that generated
+file directly; edit `input.css` and rebuild.
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+# In a separate terminal, from the repository root:
+python -m http.server 5500 --bind 127.0.0.1 --directory frontend
+# For a minified production stylesheet:
+npm run build
+```
+
+`npm run dev` watches CSS and source files only; it does not start a web server.
+
+## Authentication and security
+
+Login is served at the unchanged `/login.html` route and its controller is
+`pages/auth/login.js`. A successful login stores the access token in
+`sessionStorage`; protected pages remain hidden until `/auth/me` confirms the
+role. Expired sessions return to login and unauthorized roles go to the
+forbidden page. Logout uses the shared confirmation dialog and clears the
+local token through the core auth module.
+
+Render API and user values with `textContent`, input values, or other safe DOM
+APIs. The only `innerHTML` templates are static application markup. Never put
+secrets, student records, API responses, signed tokens, or uploads in local
+storage or the service-worker cache.
+
+## PWA and offline behavior
+
+`core/pwa.js` resolves the worker from the frontend root, preserving scope when
+the application is hosted below a path prefix. `sw.js` uses a versioned,
+explicit public-asset allowlist containing the offline page, manifest, compiled
+stylesheet, and public icons. Navigation is network-first and uses the public
+offline page as a fallback. Authenticated API responses, reports, uploads,
+student data, and QR tokens are never cached. Increment the cache version when
+the allowlist or compiled stylesheet changes.
+
+## Development and verification
+
+Run the backend, Tailwind watcher, static frontend server, and Mock Registrar
+in separate terminals as required by the workflow in `README.md`. Do not open
+HTML files through `file://`; ES modules and service workers require HTTP.
+
+Useful checks:
+
+```powershell
+cd frontend
+npm ci
+npm run build
+Get-ChildItem -Recurse -Filter *.js | ForEach-Object { node --check $_.FullName }
+cd ..
+.\.venv\Scripts\python.exe -m pytest backend\tests -v
+git diff --check
+```
+
+Browser verification should cover login and protected routes for all roles,
+office-specific sidebar visibility, refresh/loading/error states, uploads,
+manual and camera slip verification, reports, logout confirmation, responsive
+layouts (320, 375, 768, 1024, and 1440 pixels), install controls, and offline
+fallback. Camera hardware and native PWA installation require a compatible
+physical browser/device.

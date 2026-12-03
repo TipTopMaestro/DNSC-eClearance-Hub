@@ -1,4 +1,4 @@
-import { generateClearanceSlip } from "../../services/student.js";
+import { generateClearanceSlip } from "../../../services/student.js";
 import { initializePage, setText, setStatus, handleError, loadClearance } from "./student-page.js";
 
 const refreshBtn = document.querySelector("#refreshBtn");

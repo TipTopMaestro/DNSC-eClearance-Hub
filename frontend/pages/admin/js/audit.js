@@ -1,7 +1,7 @@
 
 import {
     getAuditLogs
-} from "../../services/admin.js";
+} from "../../../services/admin.js";
 
 import {
     handleError,
@@ -11,7 +11,7 @@ import {
 
 import {
     createHistoryPager
-} from "../../components/ui/pagination.js";
+} from "../../../components/ui/pagination.js";
 
 
 startPage(async () => {

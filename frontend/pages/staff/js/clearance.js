@@ -1,5 +1,5 @@
-import { setStatus } from "../../components/ui/status.js";
-import { getStudents, getOfficeClearance, updateOfficeClearance } from "../../services/staff.js";
+import { setStatus } from "../../../components/ui/status.js";
+import { getStudents, getOfficeClearance, updateOfficeClearance } from "../../../services/staff.js";
 import { startPage, setText, message, currentPeriod, handleError, isPageVisible, formatDateTime } from "./staff-page.js";
 
 const studentSelect = document.querySelector("#studentSelect");

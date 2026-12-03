@@ -1,5 +1,5 @@
-import { getStudents } from "../../services/staff.js";
-import { formatDate, formatDaysRemaining } from "../../utils/format.js";
+import { getStudents } from "../../../services/staff.js";
+import { formatDate, formatDaysRemaining } from "../../../utils/format.js";
 import { startPage, setText, message, currentPeriod, handleError, isPageVisible } from "./staff-page.js";
 
 const refresh = document.querySelector("#refreshBtn");

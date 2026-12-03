@@ -1,9 +1,9 @@
-import { dashboardReady } from "../../core/portal.js";
-import { handlePageError, isPageVisible } from "../../core/page-state.js";
+import { dashboardReady } from "../../../core/portal.js";
+import { handlePageError, isPageVisible } from "../../../core/page-state.js";
 
-export { setText } from "../../utils/dom.js";
-export { setStatus } from "../../components/ui/status.js";
-export { loadClearance, renderSummary, resetSummary } from "../../features/clearance/clearance-summary.js";
+export { setText } from "../../../utils/dom.js";
+export { setStatus } from "../../../components/ui/status.js";
+export { loadClearance, renderSummary, resetSummary } from "../../../features/clearance/clearance-summary.js";
 
 export function handleError(error, element) {
     handlePageError(error, text => { element.textContent = text; });

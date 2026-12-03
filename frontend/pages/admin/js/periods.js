@@ -1,4 +1,4 @@
-import { createClearancePeriod } from "../../services/admin.js";
+import { createClearancePeriod } from "../../../services/admin.js";
 import { startPage, currentPeriod, setText, message, handleError, isPageVisible } from "./admin-page.js";
 
 const refresh = document.querySelector("#refreshBtn");

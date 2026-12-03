@@ -1,6 +1,6 @@
-import { getRejectionLogs } from "../../services/admin.js";
+import { getRejectionLogs } from "../../../services/admin.js";
 import { handleError, startPage, message } from "./admin-page.js";
-import { createHistoryPager } from "../../components/ui/pagination.js";
+import { createHistoryPager } from "../../../components/ui/pagination.js";
 
 startPage(async () => {
     const pager = createHistoryPager({

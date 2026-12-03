@@ -11,23 +11,24 @@ import {
     redirectToLogin
 } from "./navigation.js";
 
-mountPortalShell();
-mountInstallButton(document.querySelector("[data-portal-header] .header-content"));
-
 const requiredRole = document.body.dataset.role;
 
 const content = document.querySelector("#dashboard");
 const message = document.querySelector("#message");
-const username = document.querySelector("#username");
-const role = document.querySelector("#role");
-const office = document.querySelector("#office");
-const officeInfo = document.querySelector("#officeInfo");
-const logoutBtn = document.querySelector("#logoutBtn");
 const loginLink = document.querySelector("#loginLink");
 
-async function initializeDashboard() {
-    message.textContent = "Checking your session...";
+async function initializePortal() {
+    try {
+        mountPortalShell();
+        mountInstallButton(document.querySelector("[data-portal-header] .header-content"));
+        bindPortalLogout(document.querySelector("#logoutBtn"));
+    } catch (error) {
+        console.error("Portal layout initialization failed.", error);
+        message.textContent = "The portal could not load. Reload this page to try again.";
+        return;
+    }
 
+    message.textContent = "Checking your session...";
     try {
         const user = await protectPage(requiredRole);
 
@@ -35,12 +36,12 @@ async function initializeDashboard() {
             return;
         }
 
-        username.textContent = user.username;
-        role.textContent = user.role;
+        document.querySelector("#username").textContent = user.username;
+        document.querySelector("#role").textContent = user.role;
 
         if (user.office) {
-            office.textContent = user.office;
-            officeInfo.hidden = false;
+            document.querySelector("#office").textContent = user.office;
+            document.querySelector("#officeInfo").hidden = false;
         }
 
         if (user.role === "STAFF") updateOfficeNavigation(user.office);
@@ -51,29 +52,31 @@ async function initializeDashboard() {
         return user;
 
     } catch (error) {
-        message.textContent = error.message;
+        message.textContent = error.message + " Reload this page to try again.";
     }
 }
 
 
-bindLogoutDialog(logoutBtn, async () => {
-    logoutBtn.disabled = true;
+function bindPortalLogout(logoutBtn) {
+    bindLogoutDialog(logoutBtn, async () => {
+        logoutBtn.disabled = true;
 
-    content.hidden = true;
-    message.textContent = "Logging out...";
+        content.hidden = true;
+        message.textContent = "Logging out...";
 
-    try {
-        await logout();
+        try {
+            await logout();
 
-        redirectToLogin();
+            redirectToLogin();
 
-    } catch {
-        message.textContent =
-            "Local session cleared. Server logout could not be confirmed.";
+        } catch {
+            message.textContent =
+                "Local session cleared. Server logout could not be confirmed.";
 
-        loginLink.hidden = false;
-    }
-});
+            loginLink.hidden = false;
+        }
+    });
+}
 
 
 window.addEventListener("pageshow", (event) => {
@@ -83,4 +86,4 @@ window.addEventListener("pageshow", (event) => {
 });
 
 
-export const dashboardReady = initializeDashboard();
+export const dashboardReady = initializePortal();

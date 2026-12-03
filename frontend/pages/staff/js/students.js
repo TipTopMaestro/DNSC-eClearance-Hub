@@ -1,4 +1,4 @@
-import { getStudents } from "../../services/staff.js";
+import { getStudents } from "../../../services/staff.js";
 import { startPage, setText, message, handleError, isPageVisible } from "./staff-page.js";
 
 const search = document.querySelector("#search");

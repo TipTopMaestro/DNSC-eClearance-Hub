@@ -1,6 +1,6 @@
-import { syncRegistrar, getRegistrarRejections } from "../../services/admin.js";
+import { syncRegistrar, getRegistrarRejections } from "../../../services/admin.js";
 import { startPage, setText, message, handleError, isPageVisible } from "./admin-page.js";
-import { createHistoryPager } from "../../components/ui/pagination.js";
+import { createHistoryPager } from "../../../components/ui/pagination.js";
 
 const syncButton = document.querySelector("#syncBtn");
 const form = document.querySelector("#lookupForm");
