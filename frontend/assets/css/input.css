@@ -29,8 +29,8 @@
     --color-information: #2457a6;
     --color-information-soft: #eaf2ff;
     --font-sans: Inter, "Segoe UI", Arial, sans-serif;
-    --radius-hub: 10px;
-    --shadow-hub: 0 2px 8px rgb(27 49 37 / 5%);
+    --radius-hub: 14px;
+    --shadow-hub: 0 8px 24px rgb(27 49 37 / 7%);
 }
 
 @layer base {
@@ -133,7 +133,9 @@
     }
 
     .app-header {
-        @apply bg-primary-active text-white;
+        @apply sticky top-0 z-30 border-b border-border bg-surface text-text;
+        grid-column: 2;
+        grid-row: 1;
     }
 
     .header-content {
@@ -146,33 +148,58 @@
     }
 
     .app-title {
-        @apply m-0 text-white font-bold;
-        font-size: 1.15rem;
+        @apply m-0 text-text font-bold;
+        font-size: 1.08rem;
         letter-spacing: -.01em;
     }
 
     .portal-label {
-        @apply rounded-full border border-white/35 px-2.5 py-1 text-white font-semibold;
+        @apply rounded-full border border-primary/20 bg-primary-soft px-3 py-1 text-primary font-semibold;
         font-size: .82rem;
     }
 
     .app-header :focus-visible {
-        outline-color: #fff;
+        outline-color: var(--color-primary);
     }
 
     .app-shell {
         @apply min-h-screen;
+        display: grid;
+        grid-template-columns: 248px minmax(0, 1fr);
+        grid-template-rows: 68px minmax(0, 1fr);
     }
 
     .shell-layout {
-        @apply grid grid-cols-[248px_minmax(0,1fr)];
-        min-height: calc(100vh - 68px);
+        display: contents;
     }
 
     .app-sidebar {
-        @apply sticky top-0 flex flex-col gap-5 border-r border-border bg-surface px-3.5 py-5.5;
+        @apply sticky top-0 z-20 flex flex-col gap-5 px-3.5 py-5.5;
+        grid-column: 1;
+        grid-row: 1 / span 2;
         align-self: start;
-        min-height: calc(100vh - 68px);
+        height: 100vh;
+        min-height: 100vh;
+        color: #f5fffa;
+        background: #147a59;
+    }
+
+    .sidebar-brand {
+        @apply flex items-center gap-2.5 border-b border-white/20 px-1.5 pb-4;
+    }
+
+    .sidebar-brand img {
+        @apply size-10 shrink-0 rounded-lg bg-white p-1;
+    }
+
+    .sidebar-brand-name {
+        @apply m-0 font-extrabold leading-tight tracking-wide text-white;
+        font-size: .91rem;
+    }
+
+    .sidebar-brand-name span {
+        @apply mt-0.5 block font-medium tracking-normal text-white/75;
+        font-size: .7rem;
     }
 
     .sidebar-nav {
@@ -180,17 +207,25 @@
     }
 
     .sidebar-label {
-        @apply mb-2 ml-2.5 text-xs font-bold tracking-wider text-muted;
+        @apply mb-2 ml-2.5 text-xs font-bold tracking-wider text-white/65;
     }
 
     .sidebar-link {
-        @apply flex min-h-10 items-center rounded-md border border-transparent px-3 py-2 font-semibold text-text no-underline;
+        @apply flex min-h-10 items-center rounded-lg border border-transparent px-3 py-2 font-semibold text-white/90 no-underline;
         overflow-wrap: anywhere;
     }
 
     .sidebar-link:hover,
     .sidebar-link[aria-current="page"] {
-        @apply border-primary-soft bg-primary-soft text-primary;
+        @apply border-white/10 bg-black/10 text-white;
+    }
+
+    .app-sidebar .btn-outline {
+        @apply border-white/35 text-white;
+    }
+
+    .app-sidebar .btn-outline:hover:not(:disabled) {
+        @apply border-white/70 bg-white/10 text-white;
     }
 
     .sidebar-logout {
@@ -199,6 +234,8 @@
 
     .shell-content {
         @apply mx-auto w-full min-w-0 max-w-[1200px] px-9 py-7 pb-10;
+        grid-column: 2;
+        grid-row: 2;
     }
 
     .shell-content section[id] {
@@ -369,40 +406,191 @@
     }
 
     .table-scroll {
-        @apply max-w-full overflow-x-auto rounded-lg border border-border;
+        @apply max-w-full overflow-x-auto rounded-hub border border-border bg-surface;
         overscroll-behavior-inline: contain;
     }
 
+    .table-scroll:focus-visible {
+        @apply outline-3 outline-offset-2 outline-primary/30;
+    }
+
     .hub-table {
-        @apply w-full border-collapse text-left;
+        @apply w-full table-auto border-collapse text-left;
         min-width: 600px;
+        font-size: .875rem;
     }
 
     .hub-table caption {
         @apply p-3 text-left text-muted;
+        font-size: .8125rem;
+        line-height: 1.5;
     }
 
     .hub-table th,
     .hub-table td {
         @apply border-b border-border px-3 py-2.5 align-middle;
+        line-height: 1.45;
         overflow-wrap: anywhere;
     }
 
     .hub-table th {
-        @apply bg-primary-soft font-bold text-text;
-        font-size: .84rem;
+        @apply bg-background font-semibold text-muted;
+        font-size: .78rem;
+        letter-spacing: .025em;
+        vertical-align: bottom;
     }
 
     .hub-table tbody tr:last-child td {
         @apply border-b-0;
     }
 
-    .hub-table tbody tr:hover {
-        @apply bg-background;
+    .hub-table tbody tr:hover,
+    .hub-table tbody tr:focus-within {
+        background: #f7faf8;
     }
 
-    .hub-table td .btn {
-        @apply whitespace-nowrap;
+    .hub-table .table-state-row:hover {
+        background: transparent;
+    }
+
+    .hub-table .table-state {
+        @apply px-4 py-6 text-center text-muted;
+        height: 72px;
+    }
+
+    .hub-table .table-state-loading {
+        @apply text-primary;
+    }
+
+    .hub-table .table-state-error {
+        @apply bg-danger-soft/30 text-danger;
+    }
+
+    .hub-table--dashboard-imports {
+        min-width: 640px;
+    }
+
+    .hub-table--dashboard-audit {
+        min-width: 620px;
+    }
+
+    .hub-table--imports {
+        min-width: 1000px;
+    }
+
+    .hub-table--registrar {
+        min-width: 720px;
+    }
+
+    .hub-table--rejections {
+        min-width: 900px;
+    }
+
+    .hub-table--audit {
+        min-width: 1120px;
+    }
+
+    .hub-table--students {
+        min-width: 680px;
+    }
+
+    .hub-table--dashboard-imports th:nth-child(3),
+    .hub-table--dashboard-imports td:nth-child(3),
+    .hub-table--dashboard-imports th:nth-child(4),
+    .hub-table--dashboard-imports td:nth-child(4),
+    .hub-table--imports th:nth-child(9),
+    .hub-table--imports td:nth-child(9),
+    .hub-table--imports th:nth-child(10),
+    .hub-table--imports td:nth-child(10),
+    .hub-table--students th:nth-child(4),
+    .hub-table--students td:nth-child(4) {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .hub-table--dashboard-audit td:nth-child(1),
+    .hub-table--dashboard-audit td:nth-child(3),
+    .hub-table--audit td:nth-child(11),
+    .hub-table--rejections td:nth-child(6) {
+        min-width: 200px;
+    }
+
+    .hub-table--dashboard-imports th:last-child,
+    .hub-table--dashboard-imports td:last-child,
+    .hub-table--dashboard-audit th:last-child,
+    .hub-table--dashboard-audit td:last-child,
+    .hub-table--imports th:nth-child(7),
+    .hub-table--imports td:nth-child(7),
+    .hub-table--imports th:nth-child(8),
+    .hub-table--imports td:nth-child(8),
+    .hub-table--registrar th:last-child,
+    .hub-table--registrar td:last-child,
+    .hub-table--rejections th:last-child,
+    .hub-table--rejections td:last-child,
+    .hub-table--audit th:last-child,
+    .hub-table--audit td:last-child {
+        white-space: nowrap;
+    }
+
+    .hub-table--registrar td:nth-child(2) {
+        min-width: 260px;
+    }
+
+    .hub-table--students td:nth-child(1),
+    .hub-table--students td:nth-child(4) {
+        white-space: nowrap;
+    }
+
+    .hub-table--students th:last-child,
+    .hub-table--students td:last-child {
+        text-align: right;
+    }
+
+    .hub-table .table-action-cell {
+        white-space: nowrap;
+    }
+
+    .hub-table .table-action {
+        @apply min-h-9 px-2.5 py-1.5;
+        font-size: .8125rem;
+    }
+
+    .table-toolbar {
+        @apply mb-3 flex flex-wrap items-end justify-between gap-3;
+    }
+
+    .table-search {
+        flex: 1 1 18rem;
+        max-width: 32rem;
+        margin-bottom: 0;
+    }
+
+    .table-toolbar > .btn {
+        flex: 0 0 auto;
+    }
+
+    .table-count {
+        @apply mb-2 text-muted;
+        font-size: .8125rem;
+    }
+
+    .table-footer {
+        @apply mt-4 flex flex-wrap items-center justify-between gap-3;
+    }
+
+    .table-pagination-controls {
+        @apply flex flex-wrap items-center gap-2;
+    }
+
+    .table-pagination-controls .btn {
+        @apply min-h-10 px-3;
+        font-size: .875rem;
+    }
+
+    .table-footer .message {
+        @apply m-0 text-muted;
+        font-size: .8125rem;
+        text-align: right;
     }
 
     .record-details dt {
@@ -642,12 +830,26 @@
 }
 
 @media (max-width: 900px) {
-    .shell-layout {
-        @apply grid-cols-1;
+    .app-shell {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: 68px auto minmax(0, 1fr);
+    }
+
+    .app-header {
+        grid-column: 1;
     }
 
     .app-sidebar {
-        @apply sticky top-0 z-20 grid min-h-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-0 border-r-0 border-b border-border px-4 py-2;
+        @apply sticky z-20 grid min-h-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-0 border-b border-white/20 px-4 py-2;
+        top: 68px;
+        grid-column: 1;
+        grid-row: 2;
+        height: auto;
+        min-height: 0;
+    }
+
+    .sidebar-brand {
+        display: none;
     }
 
     .sidebar-toggle {
@@ -676,6 +878,8 @@
 
     .shell-content {
         @apply px-7 py-6 pb-9;
+        grid-column: 1;
+        grid-row: 3;
     }
 
     .welcome-panel {
@@ -696,6 +900,10 @@
 }
 
 @media (max-width: 600px) {
+    .app-shell {
+        grid-template-rows: 60px auto minmax(0, 1fr);
+    }
+
     .header-content {
         @apply py-3;
     }
@@ -703,6 +911,10 @@
     .shell-header {
         min-height: 60px;
         padding-inline: 14px;
+    }
+
+    .app-sidebar {
+        top: 60px;
     }
 
     .app-title {
@@ -753,6 +965,35 @@
     .page-actions .btn {
         @apply flex-1;
         flex-basis: 100%;
+    }
+
+    .table-toolbar {
+        @apply items-stretch;
+    }
+
+    .table-search {
+        flex-basis: 100%;
+        max-width: none;
+    }
+
+    .table-toolbar > .btn {
+        @apply w-full;
+    }
+
+    .table-footer {
+        @apply items-stretch;
+    }
+
+    .table-pagination-controls {
+        @apply w-full;
+    }
+
+    .table-pagination-controls .btn {
+        @apply flex-1;
+    }
+
+    .table-footer .message {
+        text-align: left;
     }
 
     .office-row {

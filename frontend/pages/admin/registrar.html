@@ -56,19 +56,21 @@
                         </div>
                         <button id="lookupBtn" class="btn btn-outline" type="submit" disabled>Load rejections</button>
                     </form>
-                    <div class="table-scroll">
-                    <table class="hub-table">
+                    <div class="table-scroll" role="region" aria-label="Registrar rejection records" tabindex="0">
+                    <table class="hub-table hub-table--registrar">
                         <caption class="muted">Rejected Registrar records for selected run</caption>
                         <thead><tr><th scope="col">Record number</th><th scope="col">Reason</th><th scope="col">Rejected at</th></tr></thead>
                         <tbody id="historyRows"></tbody>
                     </table>
                 </div>
-                    <div class="page-actions">
-                    <button id="prevBtn" class="btn btn-outline" type="button" disabled>Previous</button>
-                    <button id="nextBtn" class="btn btn-outline" type="button" disabled>Next</button>
-                    <button id="refreshBtn" class="btn btn-outline" type="button" disabled>Refresh</button>
-                </div>
-                <p id="pageInfo" class="muted message" role="status"></p>
+                    <div class="table-footer">
+                        <div class="table-pagination-controls">
+                            <button id="prevBtn" class="btn btn-outline" type="button" disabled>Previous</button>
+                            <button id="nextBtn" class="btn btn-outline" type="button" disabled>Next</button>
+                            <button id="refreshBtn" class="btn btn-outline" type="button" disabled>Refresh</button>
+                        </div>
+                        <p id="pageInfo" class="muted message" role="status"></p>
+                    </div>
                     <p id="lookupMessage" class="message" role="status"></p>
                 </section>
             </main>

@@ -31,6 +31,7 @@ startPage(() => {
         },
         fields: ["record_number", "reason", "@rejected_at"],
         message: lookupMessage,
+        emptyMessage: "Enter a synchronization run ID to view its rejections.",
         onBusy(value) { loading = value; controls(); }
     });
 

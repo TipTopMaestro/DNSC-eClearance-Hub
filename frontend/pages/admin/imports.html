@@ -35,8 +35,8 @@
                     <h3>Import History</h3>
                     <p class="muted">Signed Library XML and Accounting CSV import batches. File processing is performed
                         by the backend automation, not by this browser.</p>
-                    <div class="table-scroll">
-                        <table class="hub-table">
+                    <div class="table-scroll" role="region" aria-label="Import history records" tabindex="0">
+                        <table class="hub-table hub-table--imports">
                             <caption class="muted">Import History — 20 records per page</caption>
 
                             <thead>
@@ -57,12 +57,14 @@
                             <tbody id="historyRows"></tbody>
                         </table>
                     </div>
-                    <div class="page-actions">
-                        <button id="prevBtn" class="btn btn-outline" type="button" disabled>Previous</button>
-                        <button id="nextBtn" class="btn btn-outline" type="button" disabled>Next</button>
-                        <button id="refreshBtn" class="btn btn-outline" type="button" disabled>Refresh</button>
+                    <div class="table-footer">
+                        <div class="table-pagination-controls">
+                            <button id="prevBtn" class="btn btn-outline" type="button" disabled>Previous</button>
+                            <button id="nextBtn" class="btn btn-outline" type="button" disabled>Next</button>
+                            <button id="refreshBtn" class="btn btn-outline" type="button" disabled>Refresh</button>
+                        </div>
+                        <p id="pageInfo" class="muted message" role="status"></p>
                     </div>
-                    <p id="pageInfo" class="muted message" role="status"></p>
                 </section>
             </main>
         </div>

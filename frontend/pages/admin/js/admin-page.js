@@ -5,7 +5,10 @@ import { setText } from "../../../utils/dom.js";
 export { isPageVisible } from "../../../core/page-state.js";
 export { setText };
 export { currentPeriod } from "../../../services/common.js";
-export { renderRows } from "../../../components/ui/table.js";
+export {
+    renderRows,
+    renderTableState
+} from "../../../components/ui/table.js";
 
 export function message(text) {
     setText("adminMessage", text);

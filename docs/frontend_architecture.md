@@ -112,6 +112,12 @@ account heading before a page controller queries generated elements. Use
 `components/ui/status.js`, `progress.js`, `table.js`, and `pagination.js`
 rather than duplicating their rendering behavior.
 
+Tables use a labeled, keyboard-scrollable `.table-scroll` region around the
+shared `.hub-table` styles. Use `renderTableState` for loading, empty, and
+error rows, and `createHistoryPager` for paginated histories; keep API values
+rendered through safe DOM APIs and do not infer totals the backend does not
+provide.
+
 To add a backend endpoint, put a small wrapper in the appropriate service:
 
 ```js
@@ -133,9 +139,11 @@ Admin.
 `assets/css/input.css` imports Tailwind and declares the DNSC semantic tokens
 with Tailwind v4's CSS-first `@theme` syntax. It also registers the HTML and
 JavaScript source trees so classes in generated components and controllers are
-discovered. Repeated controls and layout patterns use Tailwind utilities in
-the component layer; custom CSS is retained for print, camera presentation,
-native dialogs, and responsive behaviors that need explicit selectors.
+discovered. The portal shell uses a deep-green navigation rail, a white top
+bar, a soft neutral canvas, and rounded elevated cards. Repeated controls and
+layout patterns use Tailwind utilities in the component layer; custom CSS is
+retained for print, camera presentation, native dialogs, and responsive
+behaviors that need explicit selectors.
 
 Use semantic tokens such as `bg-primary`, `text-muted`, `border-border`, and
 `rounded-hub`. Prefer complete class names or explicit class maps in

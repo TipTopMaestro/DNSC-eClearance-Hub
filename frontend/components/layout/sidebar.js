@@ -65,9 +65,31 @@ export function createSidebar(role) {
     const fragment = document.createDocumentFragment();
 
     const toggle = createMenuToggle(navigation);
-    fragment.append(toggle, navigation, logout);
+    fragment.append(createBrand(), toggle, navigation, logout);
 
     return fragment;
+}
+
+function createBrand() {
+    const brand = document.createElement("div");
+    brand.className = "sidebar-brand";
+
+    const mark = document.createElement("img");
+    mark.src = new URL("../../assets/icons/icon-192.png", import.meta.url).href;
+    mark.alt = "";
+    mark.width = 40;
+    mark.height = 40;
+
+    const name = document.createElement("p");
+    name.className = "sidebar-brand-name";
+    name.textContent = "DNSC";
+
+    const subtitle = document.createElement("span");
+    subtitle.textContent = "e-Clearance Hub";
+    name.append(subtitle);
+
+    brand.append(mark, name);
+    return brand;
 }
 
 function createMenuToggle(navigation) {

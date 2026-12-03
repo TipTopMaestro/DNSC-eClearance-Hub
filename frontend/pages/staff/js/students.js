@@ -1,10 +1,12 @@
 import { getStudents } from "../../../services/staff.js";
 import { startPage, setText, message, handleError, isPageVisible } from "./staff-page.js";
+import { renderTableState } from "../../../components/ui/table.js";
 
 const search = document.querySelector("#search");
 const refresh = document.querySelector("#refreshBtn");
 const rows = document.querySelector("#studentRows");
 let students = [];
+const studentFields = ["student_id", "full_name", "program", "year_level", "action"];
 
 function render() {
     const query = search.value.trim().toLowerCase();
@@ -13,7 +15,17 @@ function render() {
             .some(value => String(value ?? "").toLowerCase().includes(query))
     );
 
+    rows.closest(".table-scroll").setAttribute("aria-busy", "false");
     rows.replaceChildren();
+
+    if (!matches.length) {
+        renderTableState(
+            "studentRows",
+            query ? "No students match your search." : "No student records are available.",
+            studentFields
+        );
+    }
+
     for (const student of matches) {
         const row = document.createElement("tr");
         for (const value of [student.student_id, student.full_name, student.program, student.year_level]) {
@@ -23,7 +35,8 @@ function render() {
         }
         const action = document.createElement("td");
         const link = document.createElement("a");
-        link.className = "btn btn-outline";
+        action.className = "table-action-cell";
+        link.className = "btn btn-outline table-action";
         link.href = "./clearance.html?" + new URLSearchParams({ student_id: student.student_id });
         link.textContent = "Manage";
         link.setAttribute("aria-label", "Manage clearance for " + student.full_name);
@@ -38,7 +51,7 @@ async function load() {
     refresh.disabled = true;
     search.disabled = true;
     students = [];
-    rows.replaceChildren();
+    renderTableState("studentRows", "Loading student records…", studentFields, "loading");
     setText("resultCount", "");
     message("Loading students...");
     try {
@@ -47,6 +60,12 @@ async function load() {
         search.disabled = false;
         message(students.length ? "Student masterlist loaded." : "No students found.");
     } catch (error) {
+        renderTableState(
+            "studentRows",
+            "Student records could not be loaded. Use Refresh to try again.",
+            studentFields,
+            "error"
+        );
         handleError(error);
     } finally {
         if (isPageVisible()) refresh.disabled = false;

@@ -33,16 +33,16 @@
                 </section>
                 <section class="card">
                     <h3>Search students</h3>
-                    <div class="form-group">
-                        <label for="search">Student name, ID, program or year</label>
-                        <input id="search" class="form-control" type="search" autocomplete="off" disabled>
-                    </div>
-                    <div class="page-actions">
+                    <div class="table-toolbar">
+                        <div class="form-group table-search">
+                            <label for="search">Student name, ID, program or year</label>
+                            <input id="search" class="form-control" type="search" autocomplete="off" disabled>
+                        </div>
                         <button id="refreshBtn" class="btn btn-outline" type="button" disabled>Refresh students</button>
                     </div>
-                    <p id="resultCount" class="muted message" role="status"></p>
-                    <div class="table-scroll">
-                        <table class="hub-table">
+                    <p id="resultCount" class="muted message table-count" role="status"></p>
+                    <div class="table-scroll" role="region" aria-label="Registered student records" tabindex="0">
+                        <table class="hub-table hub-table--students">
                             <caption class="muted">Registered student records</caption>
                             <thead>
                                 <tr><th scope="col">Student ID</th><th scope="col">Name</th><th scope="col">Program</th><th scope="col">Year</th><th scope="col">Action</th></tr>

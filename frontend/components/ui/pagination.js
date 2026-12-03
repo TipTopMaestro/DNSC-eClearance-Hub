@@ -1,4 +1,4 @@
-import { renderRows } from "./table.js";
+import { renderRows, renderTableState } from "./table.js";
 import { setText } from "../../utils/dom.js";
 import { isPageVisible } from "../../core/page-state.js";
 
@@ -6,7 +6,14 @@ import { isPageVisible } from "../../core/page-state.js";
 // No invented total counts; the backend supports up to 100 rows per request.
 const PAGE_SIZE = 20;
 
-export function createHistoryPager({ fetchRows, fields, message, handleError, onBusy = () => {} }) {
+export function createHistoryPager({
+    fetchRows,
+    fields,
+    message,
+    handleError,
+    onBusy = () => {},
+    emptyMessage = "No records to display."
+}) {
     const previous = document.querySelector("#prevBtn");
     const next = document.querySelector("#nextBtn");
     const refresh = document.querySelector("#refreshBtn");
@@ -31,7 +38,7 @@ export function createHistoryPager({ fetchRows, fields, message, handleError, on
         offset = target;
         controls();
         onBusy(true);
-        renderRows("historyRows", [], fields);
+        renderTableState("historyRows", "Loading records…", fields, "loading");
         setText("pageInfo", "");
         message("Loading records...");
         try {
@@ -39,11 +46,25 @@ export function createHistoryPager({ fetchRows, fields, message, handleError, on
             if (!Array.isArray(records)) throw new Error("Unexpected history response.");
             const rows = records.slice(0, PAGE_SIZE);
             hasNext = records.length > PAGE_SIZE;
-            renderRows("historyRows", rows, fields);
-            setText("pageInfo", "Page " + (offset / PAGE_SIZE + 1) + " — " + rows.length + " records");
+            if (rows.length) {
+                renderRows("historyRows", rows, fields);
+                setText(
+                    "pageInfo",
+                    "Showing records " + (offset + 1) + "–" + (offset + rows.length)
+                );
+            } else {
+                renderTableState("historyRows", "No records on this page.", fields);
+                setText("pageInfo", "");
+            }
             loaded = true;
             message(rows.length ? "Records loaded." : "No records on this page.");
         } catch (error) {
+            renderTableState(
+                "historyRows",
+                "Records could not be loaded. Use Refresh to retry.",
+                fields,
+                "error"
+            );
             handleError(error, message);
         } finally {
             busy = false;
@@ -55,6 +76,7 @@ export function createHistoryPager({ fetchRows, fields, message, handleError, on
     previous.addEventListener("click", () => load(Math.max(0, offset - PAGE_SIZE)));
     next.addEventListener("click", () => load(offset + PAGE_SIZE));
     refresh.addEventListener("click", () => load(offset));
+    renderTableState("historyRows", emptyMessage, fields);
     controls();
 
     return {
@@ -69,7 +91,7 @@ export function createHistoryPager({ fetchRows, fields, message, handleError, on
             loaded = false;
             hasNext = false;
             offset = 0;
-            renderRows("historyRows", [], fields);
+            renderTableState("historyRows", emptyMessage, fields);
             setText("pageInfo", "");
             controls();
         }
