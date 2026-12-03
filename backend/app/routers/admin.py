@@ -221,7 +221,8 @@ def get_rejections(
 
         return [dict(row) for row in rows]
 
-#Audit
+
+# Audit logs: manual and imported clearance decisions.
 @router.get("/audit")
 def get_audit_logs(
     limit: int = Query(default=100, ge=1, le=100),
@@ -230,21 +231,62 @@ def get_audit_logs(
 ):
     with get_db() as conn:
         rows = conn.execute("""
-            SELECT a.audit_id,
-                   a.actor_user_id,
-                   u.username,
-                   a.student_id,
-                   a.period_id,
-                   a.office,
-                   a.action,
-                   a.old_status,
-                   a.new_status,
-                   a.reason,
-                   a.created_at
-            FROM audit_logs AS a
-            JOIN users AS u
-                ON a.actor_user_id = u.user_id
-            ORDER BY a.audit_id DESC
+            SELECT *
+            FROM (
+                SELECT
+                    a.audit_id,
+                    a.actor_user_id,
+                    u.username,
+                    a.student_id,
+                    a.period_id,
+                    a.office,
+                    a.action,
+                    a.old_status,
+                    a.new_status,
+                    a.reason,
+                    a.created_at,
+                    'MANUAL' AS source,
+                    NULL AS batch_id
+
+                FROM audit_logs AS a
+
+                JOIN users AS u
+                    ON a.actor_user_id = u.user_id
+
+                UNION ALL
+
+                SELECT
+                    a.audit_id,
+                    NULL AS actor_user_id,
+                    'SYSTEM_IMPORT' AS username,
+                    a.student_id,
+                    b.period_id,
+                    b.office,
+
+                    CASE
+                        WHEN a.new_status = 'CLEARED'
+                            THEN 'SIGN_OFF'
+                        ELSE 'PLACE_HOLD'
+                    END AS action,
+
+                    a.old_status,
+                    a.new_status,
+                    a.reason,
+                    a.created_at,
+                    'IMPORT' AS source,
+                    a.batch_id
+
+                FROM import_clearance_audits AS a
+
+                JOIN import_batches AS b
+                    ON a.batch_id = b.batch_id
+            )
+
+            ORDER BY
+                created_at DESC,
+                source DESC,
+                audit_id DESC
+
             LIMIT ? OFFSET ?
         """, (limit, offset)).fetchall()
 

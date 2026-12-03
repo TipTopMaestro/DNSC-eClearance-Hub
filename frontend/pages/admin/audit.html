@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,16 +8,14 @@
     <link rel="stylesheet" href="../../assets/css/theme.css">
     <meta name="theme-color" content="#107C54">
 
-    <link rel="manifest"
-          href="../../manifest.json">
+    <link rel="manifest" href="../../manifest.json">
 
-    <link rel="apple-touch-icon"
-          href="../../assets/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="../../assets/icons/icon-192.png">
 
-    <script type="module"
-            src="../../shared/pwa.js"></script>
+    <script type="module" src="../../shared/pwa.js"></script>
 
 </head>
+
 <body data-role="ADMIN">
     <div class="container">
         <p id="message" class="message" role="status"></p>
@@ -54,20 +53,39 @@
                 </section>
                 <section class="card">
                     <h3>Audit Logs</h3>
-                    <p class="muted">Authorized administrators can review recorded clearance changes. These records may contain private student identifiers; do not share them publicly.</p>
+                    <p class="muted">Authorized administrators can review recorded clearance changes. These records may
+                        contain private student identifiers; do not share them publicly.</p>
                     <div class="table-scroll">
-                    <table class="hub-table">
-                        <caption class="muted">Audit Logs — 20 records per page</caption>
-                        <thead><tr><th scope="col">Audit ID</th><th scope="col">Actor</th><th scope="col">Actor ID</th><th scope="col">Student ID</th><th scope="col">Period ID</th><th scope="col">Office</th><th scope="col">Action</th><th scope="col">Previous status</th><th scope="col">New status</th><th scope="col">Reason</th><th scope="col">Created</th></tr></thead>
-                        <tbody id="historyRows"></tbody>
-                    </table>
-                </div>
+                        <table class="hub-table">
+                            <caption class="muted">Audit Logs — 20 records per page</caption>
+
+                            <thead>
+                                <tr>
+                                    <th scope="col">Audit ID</th>
+                                    <th scope="col">Source</th>
+                                    <th scope="col">Actor</th>
+                                    <th scope="col">Actor ID</th>
+                                    <th scope="col">Student ID</th>
+                                    <th scope="col">Period ID</th>
+                                    <th scope="col">Office</th>
+                                    <th scope="col">Action</th>
+                                    <th scope="col">Previous status</th>
+                                    <th scope="col">New status</th>
+                                    <th scope="col">Reason</th>
+                                    <th scope="col">Batch ID</th>
+                                    <th scope="col">Created</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="historyRows"></tbody>
+                        </table>
+                    </div>
                     <div class="page-actions">
-                    <button id="prevBtn" class="btn btn-outline" type="button" disabled>Previous</button>
-                    <button id="nextBtn" class="btn btn-outline" type="button" disabled>Next</button>
-                    <button id="refreshBtn" class="btn btn-outline" type="button" disabled>Refresh</button>
-                </div>
-                <p id="pageInfo" class="muted message" role="status"></p>
+                        <button id="prevBtn" class="btn btn-outline" type="button" disabled>Previous</button>
+                        <button id="nextBtn" class="btn btn-outline" type="button" disabled>Next</button>
+                        <button id="refreshBtn" class="btn btn-outline" type="button" disabled>Refresh</button>
+                    </div>
+                    <p id="pageInfo" class="muted message" role="status"></p>
                 </section>
             </main>
         </div>
@@ -75,4 +93,5 @@
     <script type="module" src="./audit.js"></script>
     <script type="module" src="../../shared/sidebar.js"></script>
 </body>
+
 </html>
