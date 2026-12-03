@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Import Records | DNSC e-Clearance</title>
+
+    <link rel="stylesheet"
+          href="../../assets/css/output.css">
+
+    <meta name="theme-color" content="#147352">
+
+    <link rel="manifest"
+          href="../../manifest.json">
+
+    <link rel="apple-touch-icon"
+          href="../../assets/icons/icon-192.png">
+
+</head>
+
+<body data-role="STAFF">
+
+    <div class="container">
+        <p id="message"
+           class="message"
+           role="status">Loading the portal. If this message stays on screen, reload the page.</p>
+
+        <a id="loginLink"
+           href="../../login.html"
+           hidden>
+            Return to login
+        </a>
+
+        <noscript>
+            JavaScript is required to use this application.
+        </noscript>
+    </div>
+
+    <div id="dashboard"
+         class="app-shell"
+         hidden>
+
+        <header class="app-header" data-portal-header></header>
+
+        <div class="shell-layout">
+
+            <aside class="app-sidebar" data-portal-sidebar></aside>
+
+            <main class="shell-content page-content">
+
+                <section class="page-heading">
+                    <h2>Import Records</h2>
+
+                    <div data-portal-account></div>
+
+                    <p id="staffMessage"
+                       class="message"
+                       role="status"></p>
+                </section>
+
+                <section class="card">
+                    <h3>Current Clearance Period</h3>
+
+                    <p id="periodName"
+                       class="metric">—</p>
+
+                    <p>
+                        Period ID:
+                        <strong id="periodId">—</strong>
+                    </p>
+
+                    <p>
+                        Deadline:
+                        <span id="deadline">—</span>
+                    </p>
+
+                    <button id="refreshBtn"
+                            class="btn btn-outline"
+                            type="button"
+                            disabled>
+                        Refresh period
+                    </button>
+                </section>
+
+                <section class="card">
+                    <h3>Upload Office Records</h3>
+
+                    <p id="formatInfo" class="muted">
+                        Loading allowed file format...
+                    </p>
+
+                    <form id="importForm" method="post">
+
+                        <div class="form-group">
+
+                            <label for="importFile">
+                                Select source file
+                            </label>
+
+                            <input
+                                id="importFile"
+                                class="form-control"
+                                type="file"
+                                required
+                                disabled
+                            >
+
+                            <p class="muted">
+                                Maximum file size: 1 MB.
+                            </p>
+
+                        </div>
+
+                        <p class="muted">
+                            Accepted records update existing
+                            clearance decisions for your
+                            assigned office and the selected
+                            clearance period.
+                        </p>
+
+                        <button
+                            id="importBtn"
+                            class="btn btn-primary"
+                            type="submit"
+                            disabled
+                        >
+                            Import records
+                        </button>
+
+                    </form>
+                </section>
+
+                <section id="importResult"
+                         class="card"
+                         hidden>
+
+                    <h3>Import Result</h3>
+
+                    <p>
+                        Batch ID:
+                        <strong id="batchId"></strong>
+                    </p>
+
+                    <p>
+                        File:
+                        <span id="importedFilename"></span>
+                    </p>
+
+                    <p>
+                        Office:
+                        <span id="importedOffice"></span>
+                    </p>
+
+                    <div class="grid-two">
+
+                        <div>
+                            <p class="muted">
+                                Accepted records
+                            </p>
+
+                            <p id="acceptedCount"
+                               class="metric">0</p>
+                        </div>
+
+                        <div>
+                            <p class="muted">
+                                Rejected records
+                            </p>
+
+                            <p id="rejectedCount"
+                               class="metric">0</p>
+                        </div>
+
+                    </div>
+
+                    <p id="resultMessage"></p>
+
+                    <p class="muted">
+                        Import details and rejection logs
+                        are available to the administrator.
+                    </p>
+
+                </section>
+
+            </main>
+
+        </div>
+
+    </div>
+
+    <script type="module" src="./js/imports.js"></script>
+
+
+</body>
+</html>

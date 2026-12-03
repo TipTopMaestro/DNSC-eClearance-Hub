@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login | DNSC e-Clearance Hub</title>
-    <link rel="stylesheet" href="./assets/css/theme.css">
-    <meta name="theme-color" content="#107C54">
+    <link rel="stylesheet" href="./assets/css/output.css">
+    <meta name="theme-color" content="#147352">
 
     <link rel="manifest"
           href="./manifest.json">
@@ -14,13 +14,14 @@
           href="./assets/icons/icon-192.png">
 
     <script type="module"
-            src="./shared/pwa.js"></script>
+            src="./core/pwa.js"></script>
 
 </head>
 <body class="login-page">
     <main class="login-shell">
         <aside class="login-showcase" aria-label="DNSC e-Clearance information">
-            <div class="login-showcase-mark" aria-hidden="true">DC</div>
+            <img class="login-showcase-mark" src="./assets/icons/icon-192.png"
+                 width="48" height="48" alt="">
             <div>
                 <p class="login-showcase-title">Clearance, made simple.</p>
                 <p>Track requirements, coordinate offices, and verify clearances in one secure portal.</p>
@@ -53,6 +54,6 @@
         <p class="muted">Student, Staff and Administrator access</p>
         </section>
     </main>
-    <script type="module" src="./login.js"></script>
+    <script type="module" src="./pages/auth/login.js"></script>
 </body>
 </html>

@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Masterlist | DNSC e-Clearance</title>
-    <link rel="stylesheet" href="../../assets/css/theme.css">
-    <meta name="theme-color" content="#107C54">
+    <link rel="stylesheet" href="../../assets/css/output.css">
+    <meta name="theme-color" content="#147352">
 
     <link rel="manifest"
           href="../../manifest.json">
@@ -13,54 +13,36 @@
     <link rel="apple-touch-icon"
           href="../../assets/icons/icon-192.png">
 
-    <script type="module"
-            src="../../shared/pwa.js"></script>
 
 </head>
 <body data-role="STAFF">
     <div class="container">
-        <p id="message" class="message" role="status"></p>
+        <p id="message" class="message" role="status">Loading the portal. If this message stays on screen, reload the page.</p>
         <a id="loginLink" href="../../login.html" hidden>Return to login</a>
         <noscript>JavaScript is required to use this application.</noscript>
     </div>
     <div id="dashboard" class="app-shell" hidden>
-        <header class="app-header">
-            <div class="header-content shell-header">
-                <h1 class="app-title">DNSC e-Clearance Hub</h1>
-                <span class="portal-label">Staff Portal</span>
-            </div>
-        </header>
+        <header class="app-header" data-portal-header></header>
         <div class="shell-layout">
-            <aside class="app-sidebar">
-                <nav aria-label="Staff navigation" class="sidebar-nav">
-                    <p class="sidebar-label">STAFF PORTAL</p>
-                    <a class="sidebar-link" href="./dashboard.html">Dashboard</a>
-                    <a class="sidebar-link" href="./students.html">Students</a>
-                    <a class="sidebar-link" href="./clearance.html">Manage Clearance</a>
-                    <a class="sidebar-link" href="./verify.html">Verify Slip</a>
-                    <a class="sidebar-link" href="./reports.html" data-registrar-only hidden>Reports</a>
-                </nav>
-                <button id="logoutBtn" class="btn btn-outline sidebar-logout" type="button">Logout</button>
-            </aside>
+            <aside class="app-sidebar" data-portal-sidebar></aside>
             <main class="shell-content page-content">
                 <section class="page-heading">
                     <h2>Student Masterlist</h2>
-                    <p class="muted">Account: <span id="username"></span> | Role: <span id="role"></span></p>
-                    <p id="officeInfo" hidden>Assigned office: <strong id="office"></strong></p>
+                    <div data-portal-account></div>
                     <p id="staffMessage" class="message" role="status"></p>
                 </section>
                 <section class="card">
                     <h3>Search students</h3>
-                    <div class="form-group">
-                        <label for="search">Student name, ID, program or year</label>
-                        <input id="search" class="form-control" type="search" autocomplete="off" disabled>
-                    </div>
-                    <div class="page-actions">
+                    <div class="table-toolbar">
+                        <div class="form-group table-search">
+                            <label for="search">Student name, ID, program or year</label>
+                            <input id="search" class="form-control" type="search" autocomplete="off" disabled>
+                        </div>
                         <button id="refreshBtn" class="btn btn-outline" type="button" disabled>Refresh students</button>
                     </div>
-                    <p id="resultCount" class="muted message" role="status"></p>
-                    <div class="table-scroll">
-                        <table class="hub-table">
+                    <p id="resultCount" class="muted message table-count" role="status"></p>
+                    <div class="table-scroll" role="region" aria-label="Registered student records" tabindex="0">
+                        <table class="hub-table hub-table--students">
                             <caption class="muted">Registered student records</caption>
                             <thead>
                                 <tr><th scope="col">Student ID</th><th scope="col">Name</th><th scope="col">Program</th><th scope="col">Year</th><th scope="col">Action</th></tr>
@@ -72,7 +54,6 @@
             </main>
         </div>
     </div>
-    <script type="module" src="./students.js"></script>
-    <script type="module" src="../../shared/sidebar.js"></script>
+    <script type="module" src="./js/students.js"></script>
 </body>
 </html>

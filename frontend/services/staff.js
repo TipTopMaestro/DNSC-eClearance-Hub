@@ -1,7 +1,7 @@
 
 import {
     apiRequest
-} from "../shared/api.js";
+} from "../core/api.js";
 
 
 export function getStudents() {
@@ -41,6 +41,25 @@ export function updateOfficeClearance(
         {
             method: "PATCH",
             body
+        }
+    );
+}
+
+
+export function uploadOfficeImport(
+    file,
+    periodId
+) {
+    const params = new URLSearchParams({
+        period_id: String(periodId),
+        filename: file.name
+    });
+
+    return apiRequest(
+        `/staff/imports?${params}`,
+        {
+            method: "POST",
+            body: file
         }
     );
 }

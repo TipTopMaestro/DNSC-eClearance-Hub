@@ -2,7 +2,7 @@
 
 An IT312 — Integrative Programming and Technologies final project for Davao del Norte State College (DNSC). The system integrates campus office records into a centralized digital clearance platform, enabling students to track their clearance, office staff to manage obligations, and administrators to monitor integrations and generate reports.
 
-**Status:** Active development — Tutorial 13.2: unified frontend foundation. Full role interfaces, PWA integration, final testing and evaluation are still in progress.
+**Status:** Active development — unified role portals with a modular Tailwind CSS frontend.
 
 ## Overview
 
@@ -18,7 +18,7 @@ The project is a monorepo with a FastAPI backend and one unified, multi-page web
 - CSV, JSON and XML clearance reports with masked student identifiers.
 - Signed QR clearance slips with authenticated verification, expiration and current-clearance checks.
 - Role-based authentication, administrative monitoring and manual clearance audit logs.
-- Shared frontend authentication and API connection foundation for all three roles.
+- Responsive Student, Staff and Admin portals with shared authentication, navigation and API workflows.
 
 ## Technology stack
 
@@ -26,11 +26,11 @@ The project is a monorepo with a FastAPI backend and one unified, multi-page web
 | --- | --- |
 | Backend | Python 3.11+, FastAPI, Uvicorn, Pydantic |
 | Database | SQLite (`sqlite3`), parameterized SQL |
-| Frontend | HTML5, CSS3, vanilla JavaScript (ES modules), native Fetch API |
-| UI styling | Bootstrap 5 recommended for the unified interface; final styling to be agreed by the team |
+| Frontend | HTML5, Tailwind CSS 4.3.5, vanilla JavaScript (ES modules), native Fetch API |
+| UI styling | Locally compiled Tailwind CSS; no browser CDN or runtime CSS framework |
 | Integration | HTTPX, REST/JSON, CSV, XML, `defusedxml` |
 | Security | PBKDF2-HMAC-SHA256, opaque expiring bearer tokens, Fernet, HMAC-SHA256, RBAC |
-| Emerging technologies | Signed QR clearance slips (`qrcode` / Pillow); mobile-friendly PWA (planned) |
+| Emerging technologies | Signed QR clearance slips (`qrcode` / Pillow); mobile-friendly PWA |
 | Automation | Python scripts, Windows Task Scheduler or cron |
 | Testing | pytest, FastAPI TestClient, browser integration tests |
 | Collaboration | Git, GitHub, feature branches and pull requests |
@@ -76,7 +76,7 @@ The table describes existing backend permissions, not the completion status of e
 
 ## Project structure
 
-The following layout reflects the Tutorial 13.2 consolidation. New frontend paths apply once the consolidation is implemented and merged into the working branch.
+The frontend is a static multi-page application. Its Tailwind CLI runs only during development or CSS builds; serving the compiled pages does not require Node.js.
 
 ```text
 DNSC-eClearance-Hub/
@@ -106,38 +106,36 @@ DNSC-eClearance-Hub/
 ├── frontend/
 │   ├── index.html              # Application entry point
 │   ├── login.html              # Centralized login
-│   ├── login.js                # Authentication and role redirects
+│   ├── api-test.html           # Development API smoke test
 │   ├── forbidden.html          # Access-denied view
-│   ├── api-test.html           # Temporary development test page
-│   ├── shared/
-│   │   ├── config.js           # API base URL and token key
-│   │   ├── api.js              # Shared HTTP client
-│   │   ├── auth.js             # Authentication and session management
-│   │   ├── navigation.js       # Role routing and page guards
-│   │   └── dashboard.js        # Initial shared dashboard controller
-│   ├── services/
-│   │   └── student.js          # Student API operations
-│   └── pages/
-│       ├── student/
-│       │   └── dashboard.html
-│       ├── staff/
-│       │   └── dashboard.html
-│       └── admin/
-│           └── dashboard.html
+│   ├── offline.html            # Public offline fallback
+│   ├── manifest.json
+│   ├── sw.js
+│   ├── package.json            # Tailwind CLI scripts and pinned dev dependencies
+│   ├── package-lock.json
+│   ├── assets/css/             # Tailwind input and compiled output
+│   ├── components/             # Layout, dialogs, and shared UI
+│   ├── config/                 # Role navigation definitions
+│   ├── core/                   # HTTP, authentication, navigation, and PWA
+│   ├── features/               # Clearance, verification, and report workflows
+│   ├── services/               # REST endpoint wrappers
+│   ├── utils/                  # DOM and formatting helpers
+│   └── pages/                  # Role HTML routes with sibling js/ controllers
 ├── docs/
+│   ├── frontend_architecture.md
 │   ├── api_specification.md
 │   └── data_mapping.md
 ├── .gitignore
 └── README.md
 ```
 
-Staff and Admin JavaScript API services, shared styling, complete role pages, `manifest.json` and `sw.js` will be added in subsequent stages. Ignored local files and directories are generated during setup and may not exist immediately after cloning.
+Ignored local files and directories are generated during setup and may not exist immediately after cloning.
 
 ## 1. Getting started
 
 ### Prerequisites
 
-Install Git, Python 3.11 or newer (a version compatible with the pinned backend dependencies), and a code editor such as VS Code.
+Install Git, Python 3.11 or newer (a version compatible with the pinned backend dependencies), and a code editor such as VS Code. Node.js 20+ and npm are needed only to rebuild/watch frontend CSS; they are not needed to serve the committed frontend.
 
 ```bash
 git --version
@@ -260,7 +258,12 @@ Use the passwords you entered locally. Do not reseed every time you start the se
 
 ## 3. Run the application locally
 
-Open separate terminals from the repository root.
+Open separate terminals from the repository root. First install the frontend development dependencies once, from `frontend/`:
+
+```powershell
+cd frontend
+npm ci
+```
 
 ### Terminal 1 — FastAPI backend
 
@@ -282,17 +285,27 @@ python -m uvicorn app.main:app --reload
 
 The backend initializes missing SQLite tables at startup. Run backend Python commands from `backend/` so relative configuration and database paths resolve correctly.
 
-### Terminal 2 — Unified web frontend
+### Terminal 2 — Tailwind CSS watcher
+
+From `frontend/`:
+
+```powershell
+npm run dev
+```
+
+This only compiles CSS; it does not start a web server.
+
+### Terminal 3 — Static frontend server
 
 From the repository root:
 
-```bash
+```powershell
 python -m http.server 5500 --bind 127.0.0.1 --directory frontend
 ```
 
-Alternatively, configure VS Code Live Server to serve only `frontend/` on port 5500. Never serve the entire repository. Do not open HTML pages using `file://`; native JavaScript modules and browser API requests should run over HTTP.
+For a production-ready stylesheet, run `npm run build` from `frontend/`. The compiled `assets/css/output.css` is committed, so the static frontend works without Node.js or a watcher. Alternatively, configure VS Code Live Server to serve only `frontend/` on port 5500. Never serve the entire repository. Do not open HTML pages using `file://`; native JavaScript modules and browser API requests should run over HTTP.
 
-### Terminal 3 — Mock Registrar API
+### Terminal 4 — Mock Registrar API
 
 Required when testing Registrar synchronization, not for ordinary seeded login or clearance requests.
 
@@ -323,14 +336,14 @@ The holiday integration uses Nager.Date; live clearance-period creation requires
 | Student dashboard | http://127.0.0.1:5500/pages/student/dashboard.html |
 | Staff dashboard | http://127.0.0.1:5500/pages/staff/dashboard.html |
 | Admin dashboard | http://127.0.0.1:5500/pages/admin/dashboard.html |
-| Temporary API test | http://127.0.0.1:5500/api-test.html |
+| API connection test | http://127.0.0.1:5500/api-test.html |
 | Backend | http://127.0.0.1:8000/ |
 | Backend health | http://127.0.0.1:8000/health |
 | Swagger UI | http://127.0.0.1:8000/docs |
 | OpenAPI specification | http://127.0.0.1:8000/openapi.json |
 | Mock Registrar | http://127.0.0.1:9000/docs |
 
-Frontend URLs above apply to the unified layout. On a checkout before Tutorial 13.2, the temporary test page is `/student-hub/api-test.html` and the unified login/dashboard pages are not yet available. Use `127.0.0.1` consistently; it refers to your own computer, not another contributor's server.
+Use `127.0.0.1` consistently; it refers to your own computer, not another contributor's server.
 
 Press `Ctrl+C` in each terminal to stop the corresponding server.
 
@@ -340,40 +353,24 @@ Login is centralized. The shared authentication module submits credentials, stor
 
 | Module | Responsibility |
 | --- | --- |
-| `shared/config.js` | Central API base URL and token storage key |
-| `shared/api.js` | Fetch requests, JSON serialization, bearer headers and error handling |
-| `shared/auth.js` | Login, logout, authenticated account and role checks |
-| `shared/navigation.js` | Login/dashboard redirects and frontend role guards |
-| `shared/dashboard.js` | Shared initial dashboard behavior |
-| `services/student.js` | Student profile, current period, clearance and slip requests |
+| `core/config.js` | Central API base URL and token storage key |
+| `core/api.js` | Fetch requests, JSON serialization, bearer headers and error handling |
+| `core/auth.js` | Login, logout, authenticated account and role checks |
+| `core/navigation.js` | Login/dashboard redirects and frontend role guards |
+| `core/portal.js` | Shared role portal initialization, shell and logout confirmation |
+| `config/navigation.js` | Declarative role-specific sidebar links |
+| `components/` | Shared layout, confirmation dialog, status, table and pagination UI |
+| `features/` | Reused clearance, verification and report workflows |
+| `services/` | REST endpoint wrappers for student, staff, admin and reports |
+| `pages/*/js/` | Role-specific route controllers |
+| `assets/css/input.css` | Tailwind source and DNSC design tokens |
+| `assets/css/output.css` | Compiled stylesheet served by application pages |
 
-Do not create separate API clients for individual pages. Add reusable service functions for Staff and Admin in the next API foundation stage. The current client parses JSON responses; report-download support for CSV and XML needs a Blob/file-response extension before the reports UI is implemented.
-
-Example from a JavaScript module in `frontend/pages/student/`:
-
-```javascript
-import { protectPage } from "../../shared/navigation.js";
-import {
-    getStudentProfile,
-    getCurrentPeriod,
-    getMyClearance
-} from "../../services/student.js";
-
-async function loadDashboard() {
-    const user = await protectPage("STUDENT");
-    if (!user) return;
-
-    const [student, period] = await Promise.all([
-        getStudentProfile(),
-        getCurrentPeriod()
-    ]);
-    const clearance = await getMyClearance(period.period_id);
-
-    return { student, period, clearance };
-}
-```
-
-Call this function from the page controller and handle errors with `try/catch`. Use the returned `overall_status`, office statuses and deadline values rather than recalculating business rules. Do not hardcode a period ID in the final UI. Handle HTTP 404 from `/deadlines/current` when no period has started, and show a clear message if slip issuance returns HTTP 409 because clearance is incomplete.
+Use the endpoint wrappers in `frontend/services/`. For page scaffolding,
+permission checks, feature reuse, and PWA verification, see the
+[frontend architecture guide](docs/frontend_architecture.md). The API test page
+is a developer connectivity smoke test; student profile, clearance, and slip
+workflows are in the student portal.
 
 ## 5. REST API reference
 
@@ -536,12 +533,14 @@ Use fictional seeded accounts to verify:
 - All four staff accounts share the Staff dashboard and show the assigned office.
 - Unauthorized role pages redirect to the access-denied view; restricted API requests independently return HTTP 403.
 - Missing or expired sessions redirect to login, and logout removes the local session.
-- Student profile, deadlines and clearance work through the relocated API test page.
+- Logout displays a confirmation dialog before clearing the local session.
+- Student profile, deadlines, clearance and slip issuance work in the student portal.
 - QR issuance is rejected while on HOLD and succeeds when all required offices are cleared.
 - Invalid, expired or revoked slips fail verification; new holds invalidate verification while unresolved.
 - Server connection errors are displayed without exposing internal details.
+- Check responsive layouts, offline fallback, and that private API responses are never cached.
 
-Extend these checks to staff/admin workflows, all report formats and PWA behavior as their interfaces are completed. Record expected and actual results in the final test evidence (at least 20 cases for the group project).
+Also exercise staff/admin workflows and all report formats. Record expected and actual results in the final test evidence (at least 20 cases for the group project).
 
 ### Reset the local database (optional and destructive)
 
@@ -592,7 +591,7 @@ Never reset a real student database. Keep existing environment settings and encr
 | Frontend page or module not found | Check the unified directory structure, relative imports and static server root. |
 | Registrar sync fails | Start the mock Registrar API and check `REGISTRAR_API_URL`. |
 | Malformed or unsafe Library XML | Validate XML syntax; remove leading blank lines before an XML declaration and sign the corrected file again. |
-| Report download produces a JSON error | The current shared client is JSON-oriented; file-response support is planned. |
+| Report download fails | Check the clearance period, selected format and API response; the report service downloads file responses as blobs. |
 | Git divergence or conflicts | Preserve your changes and coordinate with the project lead. |
 
 ## 11. Development roadmap
@@ -600,11 +599,11 @@ Never reset a real student database. Keep existing environment settings and encr
 | Stage | Scope | Status |
 | --- | --- | --- |
 | Tutorials 1–12 | Backend foundations, integrations, security, reporting and signed slips | Implementation present in previously inspected `develop`; regression testing required |
-| Tutorial 13.1 | Shared frontend API and authentication modules | Implementation present |
-| Tutorial 13.2 | Unified frontend, centralized login and role-based routing | Current stage |
-| Tutorial 13.3 | Staff/Admin API services, shared period operations and report downloads | Next |
-| Tutorial 13.4 | Complete role interfaces and team handoff | Planned |
-| Tutorial 13.5 | Mobile-friendly PWA and QR verification interface | Planned |
+| Tutorial 13.1 | Shared frontend API and authentication modules | Implemented |
+| Tutorial 13.2 | Unified frontend, centralized login and role-based routing | Implemented |
+| Tutorial 13.3 | Staff/Admin API services, shared period operations and report downloads | Implemented |
+| Tutorial 13.4 | Role interfaces and team handoff | Interfaces implemented; team handoff and QA ongoing |
+| Tutorial 13.5 | Mobile-friendly PWA and QR verification interface | Implemented; device verification required |
 | Tutorial 14 | Security/compliance review, end-to-end tests, final documentation and evaluation | Planned |
 
 Remaining academic deliverables include the solution design document, architecture and data-flow diagrams, emerging technology justification, test evidence, user guide and evaluation appendices. The group project requires 30 external raters: 15 students from other IT312 sets, 3 instructors and 12 students from other year levels and institutes, each with the required signed rating sheet and photo.

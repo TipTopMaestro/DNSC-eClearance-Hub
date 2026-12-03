@@ -1,7 +1,7 @@
 
 import {
     apiRequest
-} from "../shared/api.js";
+} from "../core/api.js";
 
 
 // Preserve compatibility with existing student pages.

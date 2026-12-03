@@ -1,6 +1,6 @@
 
 const CACHE_PREFIX = "dnsc-hub-static-";
-const CACHE_NAME = `${CACHE_PREFIX}v2`;
+const CACHE_NAME = `${CACHE_PREFIX}v21`;
 
 const SCOPE_URL = new URL(self.registration.scope);
 
@@ -8,13 +8,14 @@ const OFFLINE_URL = new URL(
     "./offline.html",
     SCOPE_URL
 ).href;
+const STYLESHEET_URL = new URL("./assets/css/output.css", SCOPE_URL).href;
 
 
 // Only explicitly approved public assets are cached.
 const STATIC_ASSETS = [
     "./offline.html",
     "./manifest.json",
-    "./assets/css/theme.css",
+    "./assets/css/output.css",
     "./assets/icons/icon-192.png",
     "./assets/icons/icon-512.png"
 ].map(path => new URL(path, SCOPE_URL).href);
@@ -74,7 +75,17 @@ async function handleNavigation(request) {
             OFFLINE_URL
         );
 
-        return fallback || Response.error();
+        if (!fallback) return Response.error();
+
+        // A fallback navigation keeps the requested URL. Resolve the public
+        // stylesheet from the worker scope so nested routes use the cache.
+        const html = (await fallback.text()).replace(
+            'href="./assets/css/output.css"',
+            () => 'href="' + STYLESHEET_URL.replaceAll("&", "&amp;").replaceAll('"', "&quot;") + '"'
+        );
+        return new Response(html, {
+            headers: { "Content-Type": "text/html; charset=utf-8" }
+        });
     }
 }
 
