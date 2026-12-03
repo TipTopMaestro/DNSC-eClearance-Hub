@@ -1,4 +1,5 @@
 import { getImportHistory, getAuditLogs } from "../../services/admin.js";
+import { formatDate, formatDaysRemaining } from "../../shared/format.js";
 import { startPage, currentPeriod, setText, message, renderRows, handleError, isPageVisible } from "./admin-page.js";
 
 const refresh = document.querySelector("#refreshBtn");
@@ -16,8 +17,8 @@ async function load() {
         const period = await currentPeriod();
         if (period) {
             setText("periodName", period.name);
-            setText("deadline", period.deadline);
-            setText("daysRemaining", period.days_remaining + " calendar day(s) remaining");
+            setText("deadline", formatDate(period.deadline));
+            setText("daysRemaining", formatDaysRemaining(period.days_remaining));
             setText("periodStatus", period.is_open ? "Clearance period is open." : "Clearance deadline has passed.");
         } else {
             setText("periodStatus", "No clearance period has started.");

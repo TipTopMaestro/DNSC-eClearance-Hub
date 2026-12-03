@@ -1,4 +1,5 @@
 import { getStudents } from "../../services/staff.js";
+import { formatDate, formatDaysRemaining } from "../../shared/format.js";
 import { startPage, setText, message, currentPeriod, handleError, isPageVisible } from "./staff-page.js";
 
 const refresh = document.querySelector("#refreshBtn");
@@ -18,8 +19,8 @@ async function load() {
             return;
         }
         setText("periodName", period.name);
-        setText("deadline", period.deadline);
-        setText("daysRemaining", period.days_remaining + " calendar day(s) remaining");
+        setText("deadline", formatDate(period.deadline));
+        setText("daysRemaining", formatDaysRemaining(period.days_remaining));
         setText("periodStatus", period.is_open ? "Clearance period is open." : "Clearance deadline has passed.");
         message("Dashboard is up to date.");
     } catch (error) {

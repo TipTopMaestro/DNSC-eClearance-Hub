@@ -3,11 +3,14 @@ import { initializePage, setText, setStatus, handleError, loadClearance } from "
 
 const refreshBtn = document.querySelector("#refreshBtn");
 const generateSlipBtn = document.querySelector("#generateSlipBtn");
+const printSlipBtn = document.querySelector("#printSlipBtn");
 const slipMessage = document.querySelector("#slipMessage");
 let currentPeriodId = null;
 
 function clearSlip() {
+    document.body.classList.remove("slip-ready");
     document.querySelector("#slipPreview").hidden = true;
+    printSlipBtn.hidden = true;
     document.querySelector("#qrCode").removeAttribute("src");
     document.querySelector("#slipToken").value = "";
     for (const id of ["slipName", "slipStudentId", "slipPeriod", "slipExpires"]) setText(id, "");
@@ -66,6 +69,8 @@ generateSlipBtn.addEventListener("click", async () => {
         document.querySelector("#qrCode").src = slip.qr_code;
         document.querySelector("#slipToken").value = slip.token;
         document.querySelector("#slipPreview").hidden = false;
+        printSlipBtn.hidden = false;
+        document.body.classList.add("slip-ready");
         slipMessage.textContent = "Clearance slip generated successfully.";
     } catch (error) {
         if (error.status === 409) {
@@ -79,6 +84,10 @@ generateSlipBtn.addEventListener("click", async () => {
             generateSlipBtn.disabled = currentPeriodId === null;
         }
     }
+});
+
+printSlipBtn.addEventListener("click", () => {
+    window.print();
 });
 
 initializePage(loadPage);
