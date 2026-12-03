@@ -1,101 +1,182 @@
 # DNSC e-Clearance Hub
 
-An IT312 Integrative Programming and Technologies final project that integrates campus office records into a centralized student clearance system for Davao del Norte State College (DNSC).
+An IT312 — Integrative Programming and Technologies final project for Davao del Norte State College (DNSC). The system integrates campus office records into a centralized digital clearance platform, enabling students to track their clearance, office staff to manage obligations, and administrators to monitor integrations and generate reports.
 
-The project uses a **monorepo** with a separate FastAPI backend and a vanilla JavaScript frontend. The backend handles authentication, authorization, database operations, data integration, and clearance business rules. The frontend communicates with the backend exclusively through its REST API.
+**Status:** Active development — Tutorial 13.2: unified frontend foundation. Full role interfaces, PWA integration, final testing and evaluation are still in progress.
 
+## Overview
+
+The project is a monorepo with a FastAPI backend and one unified, multi-page web frontend. Students, staff and administrators share a centralized login and API client, but have distinct role-based interfaces. Staff access is further restricted by their assigned office.
+
+### Main features
+
+- Student masterlist synchronization through the Registrar REST API.
+- Automated Library XML and Accounting CSV imports with signed manifests, validation, rejection logs and replay protection.
+- Manual office sign-offs and holds, including Student Affairs clearance.
+- Per-office and overall clearance status, with hold reasons.
+- Clearance deadlines calculated using working days and Philippine public holidays from Nager.Date.
+- CSV, JSON and XML clearance reports with masked student identifiers.
+- Signed QR clearance slips with authenticated verification, expiration and current-clearance checks.
+- Role-based authentication, administrative monitoring and manual clearance audit logs.
+- Shared frontend authentication and API connection foundation for all three roles.
 
 ## Technology stack
 
-- **Backend:** Python 3.11+, FastAPI, Uvicorn, SQLite (`sqlite3`), Pydantic, HTTPX
-- **Security:** PBKDF2-HMAC-SHA256 password hashing, expiring opaque bearer tokens, role-based access control, Fernet encryption
-- **Frontend:** Vanilla HTML, CSS, JavaScript (ES modules), Bootstrap 5 or Tailwind CSS (agree on one framework as a team; Bootstrap 5 is recommended)
-- **Testing:** pytest and FastAPI TestClient
-- **Version control:** Git and GitHub
+| Layer | Technologies |
+| --- | --- |
+| Backend | Python 3.11+, FastAPI, Uvicorn, Pydantic |
+| Database | SQLite (`sqlite3`), parameterized SQL |
+| Frontend | HTML5, CSS3, vanilla JavaScript (ES modules), native Fetch API |
+| UI styling | Bootstrap 5 recommended for the unified interface; final styling to be agreed by the team |
+| Integration | HTTPX, REST/JSON, CSV, XML, `defusedxml` |
+| Security | PBKDF2-HMAC-SHA256, opaque expiring bearer tokens, Fernet, HMAC-SHA256, RBAC |
+| Emerging technologies | Signed QR clearance slips (`qrcode` / Pillow); mobile-friendly PWA (planned) |
+| Automation | Python scripts, Windows Task Scheduler or cron |
+| Testing | pytest, FastAPI TestClient, browser integration tests |
+| Collaboration | Git, GitHub, feature branches and pull requests |
+
+## System architecture
+
+```mermaid
+flowchart TD
+    R[Registrar REST API / JSON] --> I[Integration services and mappers]
+    H[Nager.Date holidays API] --> I
+    L[Library XML + signed manifest] --> A[Scheduled drop-folder automation]
+    C[Accounting CSV + signed manifest] --> A
+    A --> I
+    I --> S[Business services and repositories]
+    S <--> D[(SQLite database)]
+    F[Unified web application] <--> API[FastAPI REST API]
+    API --> RB[Authentication and role / office authorization]
+    RB --> S
+    U[Student view] --> F
+    O[Staff view] --> F
+    M[Admin view] --> F
+```
+
+All clients communicate through the Hub REST API. The frontend never accesses SQLite, external office files or signing keys directly. FastAPI is the authoritative source for clearance rules, permissions and deadlines. Student Affairs records are maintained through the authenticated staff interface rather than an external importer.
+
+## Role-based access
+
+| Operation | Student | Staff | Admin |
+| --- | --- | --- | --- |
+| Log in, view own account, log out | Yes | Yes | Yes |
+| View current clearance deadline | Yes | Yes | Yes |
+| View own student profile and clearance | Yes | — | — |
+| Generate own QR clearance slip | Yes | — | — |
+| View student masterlist | — | Yes | — |
+| Inspect or update office clearance | — | Assigned office only | — |
+| Verify clearance slips | — | Yes | Yes |
+| Download clearance reports | — | Registrar only | Yes |
+| Synchronize Registrar records | — | — | Yes |
+| Create clearance periods | — | — | Yes |
+| View import, rejection and audit histories | — | — | Yes |
+
+The table describes existing backend permissions, not the completion status of every frontend screen. There is one login page; the role and office are obtained from the authenticated account, not selected by the user. Frontend route guards control navigation, while backend authorization protects the data and operations.
 
 ## Project structure
+
+The following layout reflects the Tutorial 13.2 consolidation. New frontend paths apply once the consolidation is implemented and merged into the working branch.
 
 ```text
 DNSC-eClearance-Hub/
 ├── backend/
-│   ├── app/                  # FastAPI application and business logic
-│   │   ├── main.py
-│   │   ├── config.py
-│   │   ├── database.py
-│   │   ├── schemas.py
-│   │   ├── routers/
-│   │   ├── repositories/
-│   │   ├── services/
-│   │   ├── security/
-│   │   └── utils/
-│   ├── scripts/              # Setup, seed and database utilities
-│   ├── tests/                # Automated backend tests
-│   ├── data/                 # Local database and private records (ignored)
-│   ├── .env                  # Local configuration and secrets (ignored)
-│   ├── .env.example          # Configuration template (no real secrets)
+│   ├── app/
+│   │   ├── main.py              # FastAPI entry point and routers
+│   │   ├── config.py            # Environment configuration
+│   │   ├── database.py          # SQLite schema and transactions
+│   │   ├── schemas.py           # Request and data validation
+│   │   ├── routers/             # REST endpoints
+│   │   ├── services/            # Business rules
+│   │   ├── repositories/        # Database operations
+│   │   ├── integrations/        # Registrar and holidays clients
+│   │   ├── mappers/             # Source-to-common-schema mapping
+│   │   ├── importers/           # CSV, XML and import pipeline
+│   │   ├── security/            # Authentication, signing, encryption
+│   │   └── utils/               # Validation, masking and dates
+│   ├── automation/             # Scheduled imports and HOLD summaries
+│   ├── mock_sources/           # Fictional Registrar, XML and CSV sources
+│   ├── scripts/                # Setup, seed, import and database utilities
+│   ├── tests/                  # Automated backend tests
+│   ├── data/                   # Private local database and files (ignored)
+│   ├── logs/                   # Private local automation logs (ignored)
+│   ├── .env                    # Local configuration and secrets (ignored)
+│   ├── .env.example            # Configuration template
 │   └── requirements.txt
 ├── frontend/
-│   └── student-hub/
-│       ├── assets/
-│       │   ├── css/
-│       │   └── js/
-│       │       ├── config.js
-│       │       └── api.js
-│       ├── pages/
-│       └── integration-test.html  # Temporary development test page
-├── docs/                     # Design and API documentation
+│   ├── index.html              # Application entry point
+│   ├── login.html              # Centralized login
+│   ├── login.js                # Authentication and role redirects
+│   ├── forbidden.html          # Access-denied view
+│   ├── api-test.html           # Temporary development test page
+│   ├── shared/
+│   │   ├── config.js           # API base URL and token key
+│   │   ├── api.js              # Shared HTTP client
+│   │   ├── auth.js             # Authentication and session management
+│   │   ├── navigation.js       # Role routing and page guards
+│   │   └── dashboard.js        # Initial shared dashboard controller
+│   ├── services/
+│   │   └── student.js          # Student API operations
+│   └── pages/
+│       ├── student/
+│       │   └── dashboard.html
+│       ├── staff/
+│       │   └── dashboard.html
+│       └── admin/
+│           └── dashboard.html
+├── docs/
+│   ├── api_specification.md
+│   └── data_mapping.md
 ├── .gitignore
 └── README.md
 ```
 
-The tree shows the intended initial layout. Additional integration modules and frontend pages will be added as development progresses. Ignored files and folders may not appear immediately after cloning.
+Staff and Admin JavaScript API services, shared styling, complete role pages, `manifest.json` and `sw.js` will be added in subsequent stages. Ignored local files and directories are generated during setup and may not exist immediately after cloning.
 
-## 1. Clone the repository (first-time setup)
+## 1. Getting started
 
 ### Prerequisites
 
-Install Git, Python 3.11 or newer, and a code editor such as VS Code. Check your installations:
+Install Git, Python 3.11 or newer (a version compatible with the pinned backend dependencies), and a code editor such as VS Code.
 
 ```bash
 git --version
 python --version
 ```
 
-On macOS/Linux, use `python3` instead of `python` if necessary.
+On macOS/Linux, use `python3` where necessary.
 
-Clone the repository and open it:
+### Clone the repository
 
 ```bash
 git clone https://github.com/TipTopMaestro/DNSC-eClearance-Hub.git
 cd DNSC-eClearance-Hub
+git switch develop
+git pull --ff-only origin develop
 code .
 ```
 
-If `code .` is unavailable, open the folder manually in VS Code. If the repository is private, sign in to GitHub with an account that has been granted access.
+If `code .` is unavailable, open the folder manually. For a private repository, authenticate with a GitHub account that has been granted access.
 
-## 2. Pull the latest changes (existing contributors)
-
-You only need to clone the repository once. To update an existing local copy, run the following from the repository root:
-
-```bash
-git status
-git switch main
-git pull --ff-only origin main
-```
-
-Commit or stash your unfinished work before switching branches or pulling. If `--ff-only` fails, your branch has diverged; ask the project lead before attempting to resolve it. Do not force-push or reset away other people's work.
-
-If backend dependencies changed, reinstall them using `python -m pip install -r requirements.txt` from `backend/` with your virtual environment activated. Keep your own `.env` and local database; Git does not distribute these files.
-
-## 3. Set up the backend (first time only)
-
-All contributors who want to test the Student Hub against a real API should set up their own local backend. You do not need access to anyone else's credentials or database.
-
-### Create and activate a virtual environment
+### Update an existing checkout
 
 From the repository root:
 
-**Windows (PowerShell)**
+```bash
+git status
+git switch develop
+git pull --ff-only origin develop
+```
+
+Commit or safely stash unfinished work before switching branches. If a fast-forward pull fails, coordinate with the project lead; do not force-push or discard other contributors' work. Reinstall dependencies when `requirements.txt` changes. Keep your own local `.env` and database.
+
+## 2. Set up the backend
+
+Each contributor can run an independent backend and seeded SQLite database. No shared password, real student records or separate database server is needed.
+
+### Create a virtual environment and install dependencies
+
+**Windows (PowerShell)** — from the repository root:
 
 ```powershell
 python -m venv .venv
@@ -104,7 +185,7 @@ cd backend
 python -m pip install -r requirements.txt
 ```
 
-**macOS / Linux**
+**macOS / Linux** — from the repository root:
 
 ```bash
 python3 -m venv .venv
@@ -113,13 +194,11 @@ cd backend
 python -m pip install -r requirements.txt
 ```
 
-If PowerShell prevents script activation, use Command Prompt (`.venv\Scripts\activate.bat` from the repository root) or invoke the virtual environment's Python directly. Do not disable system-wide security settings.
+If PowerShell prevents activation, use Command Prompt (`.venv\Scripts\activate.bat` from the repository root) or invoke the virtual environment's Python executable directly. Do not disable system-wide security settings.
 
-If the requirements file is not yet present in your checkout, ask the backend developer for the current dependency list before proceeding.
+### Configure the environment
 
-### Configure environment variables
-
-While inside `backend/`, copy the configuration template if it is available:
+From `backend/`, copy the provided template **only if `.env` does not already exist**:
 
 **Windows (PowerShell)**
 
@@ -133,7 +212,7 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Only do this if `.env` does not already exist. If the template is not yet present, create `backend/.env` with the following initial configuration:
+Review these local settings in `backend/.env`. Preserve other settings from the provided template.
 
 ```dotenv
 APP_NAME=DNSC e-Clearance Hub
@@ -149,45 +228,39 @@ SLIP_SIGNING_KEY=
 FERNET_KEY=
 ```
 
-Generate your own development keys:
+Generate unique local development keys:
 
 ```bash
 python -m scripts.generate_keys
 ```
 
-Copy the generated values into the four corresponding empty key fields in `.env`. Keep them private. Do not regenerate the Fernet key for an existing database containing encrypted records, or those records may become unreadable.
+Copy the generated values into their corresponding four empty fields. Never commit or share your `.env`. Do not regenerate a Fernet key for an existing database containing encrypted records, because those records may become unreadable. Changing signing keys also invalidates previously signed material.
 
-The Registrar and holiday settings are placeholders for upcoming integrations. No external mock Registrar server is required for the initial seeded authentication and student endpoints.
+### Seed development data
 
-### Seed local development data
-
-Run these commands from `backend/`:
+From `backend/` with the virtual environment activated:
 
 ```bash
 python -m scripts.seed_students
 python -m scripts.seed_users
 ```
 
-The student seed script creates fictional students, a demonstration clearance period and sample clearance records. Note the clearance period ID printed in the terminal (often `1` on a fresh database).
+The scripts create fictional students, a demonstration clearance period, sample clearance records and development accounts. Note the seeded clearance period ID, usually `1` on a fresh database. The account script prompts for passwords of 12–128 characters.
 
-The user seed script prompts you to create and confirm a password for each account. Use local development passwords of 12–128 characters.
-
-| Username | Role | Assigned office / student |
+| Username | Role | Office / student |
 | --- | --- | --- |
 | `student01` | STUDENT | 2023-0104 |
-| `library01` | STAFF | Library |
-| `accounting01` | STAFF | Accounting |
-| `registrar01` | STAFF | Registrar |
-| `affairs01` | STAFF | Student Affairs |
+| `library01` | STAFF | LIBRARY |
+| `accounting01` | STAFF | ACCOUNTING |
+| `registrar01` | STAFF | REGISTRAR |
+| `affairs01` | STAFF | STUDENT_AFFAIRS |
 | `admin01` | ADMIN | Administration |
 
-For Student Hub development, use `student01` and the password you entered. No shared default password is required.
+Use the passwords you entered locally. Do not reseed every time you start the server: student seeding can overwrite demonstration clearance statuses, and existing usernames are skipped rather than having their passwords reset.
 
-**Do not reseed every time you start the server.** Student seeding can overwrite demonstration clearance statuses; user seeding skips existing usernames and does not reset passwords.
+## 3. Run the application locally
 
-## 4. Run the backend and frontend
-
-Use two separate terminals in VS Code. Start both from the repository root.
+Open separate terminals from the repository root.
 
 ### Terminal 1 — FastAPI backend
 
@@ -207,9 +280,9 @@ cd backend
 python -m uvicorn app.main:app --reload
 ```
 
-The backend automatically initializes missing SQLite tables on startup. Always run Python backend commands from `backend/` because the database path and environment file are relative to this working directory.
+The backend initializes missing SQLite tables at startup. Run backend Python commands from `backend/` so relative configuration and database paths resolve correctly.
 
-### Terminal 2 — Student Hub frontend
+### Terminal 2 — Unified web frontend
 
 From the repository root:
 
@@ -217,195 +290,331 @@ From the repository root:
 python -m http.server 5500 --bind 127.0.0.1 --directory frontend
 ```
 
-Use `python3` on macOS/Linux if needed. Alternatively, use VS Code Live Server configured to serve **only** `frontend/` on port `5500`. Never serve the entire repository, as it contains private backend files.
+Alternatively, configure VS Code Live Server to serve only `frontend/` on port 5500. Never serve the entire repository. Do not open HTML pages using `file://`; native JavaScript modules and browser API requests should run over HTTP.
 
-### Terminal 3 - Register Mock External API
+### Terminal 3 — Mock Registrar API
+
+Required when testing Registrar synchronization, not for ordinary seeded login or clearance requests.
 
 **Windows (PowerShell)**
+
 ```powershell
 .\.venv\Scripts\Activate.ps1
 cd backend
 python -m uvicorn mock_sources.registrar_api:app --port 9000 --reload
 ```
 
-| Service | Local URL |
-| --- | --- |
-| FastAPI | http://127.0.0.1:8000/ |
-| Health check | http://127.0.0.1:8000/health |
-| Swagger API documentation | http://127.0.0.1:8000/docs |
-| Student Hub (once index.html exists) | http://127.0.0.1:5500/student-hub/ |
-| Temporary integration test (if present) | http://127.0.0.1:5500/student-hub/integration-test.html |
+**macOS / Linux**
 
-Open the integration test page and sign in using `student01` to verify that the frontend can retrieve the authenticated account and student profile. You can also test these endpoints directly in Swagger UI: log in, copy the `access_token`, click **Authorize**, paste the token, and execute a protected endpoint.
-
-Press `Ctrl+C` in each terminal to stop its server.
-
-## 5. Current API contract
-
-Local base URL: `http://127.0.0.1:8000/api/v1`
-
-| Method | Endpoint | Access | Purpose |
-| --- | --- | --- | --- |
-| POST | `/auth/login` | Public | Create a session |
-| GET | `/auth/me` | Authenticated | Get current account and role |
-| POST | `/auth/logout` | Authenticated | Revoke current session |
-| GET | `/students/me` | STUDENT | Get own student profile |
-| GET | `/clearance/me?period_id=1` | STUDENT | Get own clearance summary |
-
-Replace `1` with your actual seeded period ID. The current-period/deadline endpoint is planned but not yet available.
-
-Login accepts a JSON body with `username` and `password`. Successful login returns `access_token`, `token_type`, and `expires_in`. Protected requests require the header `Authorization: Bearer <access_token>`.
-
-Frontend developers should reuse `frontend/student-hub/assets/js/api.js` and `config.js` instead of creating separate API clients per page. The shared API client stores the bearer token in `sessionStorage` and attaches it to authenticated requests.
-
-Example:
-
-```javascript
-import { apiRequest } from "./api.js";
-
-const student = await apiRequest("/students/me");
-const clearance = await apiRequest("/clearance/me?period_id=1");
+```bash
+source .venv/bin/activate
+cd backend
+python -m uvicorn mock_sources.registrar_api:app --port 9000 --reload
 ```
 
-Adjust the relative import path to match the calling file. Use `overall_status` returned by the backend as the authoritative clearance result. Refer to Swagger UI for the actual request/response schemas. For endpoints still under development, use fictional mock JSON with an agreed response structure.
+The holiday integration uses Nager.Date; live clearance-period creation requires access to the configured holidays API unless a suitable cached result is available.
 
-## 6. Team responsibilities and Git workflow
+### Local URLs
 
-The backend developer maintains `backend/` and the API contract. The four frontend contributors currently work on `frontend/student-hub/` only. Staff and admin interfaces remain part of the full project scope and will be assigned separately.
+| Service | URL |
+| --- | --- |
+| Unified application | http://127.0.0.1:5500/ |
+| Login | http://127.0.0.1:5500/login.html |
+| Student dashboard | http://127.0.0.1:5500/pages/student/dashboard.html |
+| Staff dashboard | http://127.0.0.1:5500/pages/staff/dashboard.html |
+| Admin dashboard | http://127.0.0.1:5500/pages/admin/dashboard.html |
+| Temporary API test | http://127.0.0.1:5500/api-test.html |
+| Backend | http://127.0.0.1:8000/ |
+| Backend health | http://127.0.0.1:8000/health |
+| Swagger UI | http://127.0.0.1:8000/docs |
+| OpenAPI specification | http://127.0.0.1:8000/openapi.json |
+| Mock Registrar | http://127.0.0.1:9000/docs |
 
-| Contributor | Assignment | Suggested feature branch |
+Frontend URLs above apply to the unified layout. On a checkout before Tutorial 13.2, the temporary test page is `/student-hub/api-test.html` and the unified login/dashboard pages are not yet available. Use `127.0.0.1` consistently; it refers to your own computer, not another contributor's server.
+
+Press `Ctrl+C` in each terminal to stop the corresponding server.
+
+## 4. Authentication and frontend development
+
+Login is centralized. The shared authentication module submits credentials, stores the returned bearer token in `sessionStorage`, and retrieves the authenticated account through `/auth/me`. Role-based routing sends the user to the appropriate dashboard. Protected pages validate their session and required role before retrieving private data.
+
+| Module | Responsibility |
+| --- | --- |
+| `shared/config.js` | Central API base URL and token storage key |
+| `shared/api.js` | Fetch requests, JSON serialization, bearer headers and error handling |
+| `shared/auth.js` | Login, logout, authenticated account and role checks |
+| `shared/navigation.js` | Login/dashboard redirects and frontend role guards |
+| `shared/dashboard.js` | Shared initial dashboard behavior |
+| `services/student.js` | Student profile, current period, clearance and slip requests |
+
+Do not create separate API clients for individual pages. Add reusable service functions for Staff and Admin in the next API foundation stage. The current client parses JSON responses; report-download support for CSV and XML needs a Blob/file-response extension before the reports UI is implemented.
+
+Example from a JavaScript module in `frontend/pages/student/`:
+
+```javascript
+import { protectPage } from "../../shared/navigation.js";
+import {
+    getStudentProfile,
+    getCurrentPeriod,
+    getMyClearance
+} from "../../services/student.js";
+
+async function loadDashboard() {
+    const user = await protectPage("STUDENT");
+    if (!user) return;
+
+    const [student, period] = await Promise.all([
+        getStudentProfile(),
+        getCurrentPeriod()
+    ]);
+    const clearance = await getMyClearance(period.period_id);
+
+    return { student, period, clearance };
+}
+```
+
+Call this function from the page controller and handle errors with `try/catch`. Use the returned `overall_status`, office statuses and deadline values rather than recalculating business rules. Do not hardcode a period ID in the final UI. Handle HTTP 404 from `/deadlines/current` when no period has started, and show a clear message if slip issuance returns HTTP 409 because clearance is incomplete.
+
+## 5. REST API reference
+
+Base URL: `http://127.0.0.1:8000/api/v1`
+
+The backend defines 18 business API endpoints, in addition to `GET /` and `GET /health`. All role-restricted routes require a valid bearer token.
+
+| Method | Endpoint (relative to base URL) | Access | Success |
+| --- | --- | --- | --- |
+| POST | `/auth/login` | Public | 200 |
+| GET | `/auth/me` | Authenticated | 200 |
+| POST | `/auth/logout` | Authenticated | 200 |
+| GET | `/students/me` | STUDENT | 200 |
+| GET | `/clearance/me` | STUDENT | 200 |
+| GET | `/deadlines/current` | Authenticated | 200 |
+| GET | `/staff/students` | STAFF | 200 |
+| GET | `/staff/clearance/{student_id}` | STAFF | 200 |
+| PATCH | `/staff/clearance/{student_id}` | STAFF | 200 |
+| POST | `/admin/sync/registrar` | ADMIN | 200 |
+| GET | `/admin/sync/registrar/{sync_id}/rejections` | ADMIN | 200 |
+| POST | `/admin/periods` | ADMIN | 201 |
+| GET | `/admin/imports` | ADMIN | 200 |
+| GET | `/admin/rejections` | ADMIN | 200 |
+| GET | `/admin/audit` | ADMIN | 200 |
+| GET | `/reports/clearance` | ADMIN / Registrar STAFF | 200 |
+| POST | `/slips` | STUDENT | 201 |
+| POST | `/slips/verify` | STAFF / ADMIN | 200 |
+
+### Request conventions
+
+- Login accepts a JSON object containing `username` and `password`. The response contains `access_token`, `token_type` and `expires_in`.
+- Protected requests use `Authorization: Bearer <access_token>`.
+- Clearance GET/PATCH routes and the report endpoint require a positive integer `period_id` query parameter.
+- Staff updates accept `status` (`CLEARED` or `HOLD`) and `reason`. A HOLD requires a nonempty reason; CLEARED requires a null or omitted reason. The office is derived from the authenticated account.
+- Administrative history and Registrar rejection endpoints accept `limit` (1–100, default 100) and `offset` (nonnegative, default 0).
+- Report downloads accept `format=csv`, `json` or `xml` (default `csv`). Responses include `Content-Disposition` for the filename.
+- Slip issuance accepts a JSON body with positive integer `period_id`. Verification accepts `token` and returns `valid: true` or `valid: false`; an invalid slip can still produce HTTP 200 for an authorized verification request.
+
+Use [API specification](docs/api_specification.md), [data mapping specification](docs/data_mapping.md) and the running Swagger UI for detailed contracts. To test a protected endpoint in Swagger, log in, copy the `access_token`, select **Authorize**, and paste the raw token without adding a second `Bearer` prefix.
+
+## 6. Automated office imports
+
+Library and Accounting source files must be accompanied by their HMAC-signed manifests. Prepare complete batches in `backend/data/staging/`, then move each completed batch directory into `backend/data/drop/` on the same filesystem.
+
+```text
+backend/data/drop/
+├── accounting-batch-001/
+│   ├── accounting.csv
+│   └── manifest.json
+└── library-batch-001/
+    ├── library.xml
+    └── manifest.json
+```
+
+For local testing with fictional data, generate a new signed Accounting batch from `backend/` (PowerShell):
+
+```powershell
+$batch = "accounting-" + [guid]::NewGuid().ToString()
+New-Item -ItemType Directory -Force -Path "data/staging/$batch", "data/drop"
+Copy-Item mock_sources/accounting.csv "data/staging/$batch/accounting.csv"
+python -m scripts.sign_import "data/staging/$batch/accounting.csv" ACCOUNTING 1 "data/staging/$batch/manifest.json"
+if ($LASTEXITCODE -eq 0) {
+    Move-Item "data/staging/$batch" "data/drop/$batch"
+}
+```
+
+Replace `1` with the correct clearance period ID. For Library, use `mock_sources/library.xml`, filename `library.xml` and office `LIBRARY`. The XML declaration, if included, must be at the beginning of the document. In real exchange workflows the sending office signs the batch; never re-sign untrusted incoming files merely to bypass failed verification.
+
+Run the processor from `backend/`:
+
+```bash
+python -m automation.process_drop
+```
+
+| Location (relative to `backend/`) | Purpose |
+| --- | --- |
+| `data/drop/` | Incoming complete signed batches |
+| `data/archive/` | Successfully imported batches |
+| `data/rejected/` | Invalid or rejected batches |
+| `data/reports/` | Daily masked HOLD summaries |
+| `logs/automation.log` | Timestamped import activity |
+
+Valid records within an accepted batch are imported; rejected records are logged. Temporary processing failures remain in the drop folder for retry. Batch replay and tampering are rejected by the secure import service. If a file is corrected after signing, generate a new signed batch rather than reuse the previous manifest.
+
+### Schedule daily execution
+
+Use Windows Task Scheduler (or cron on Linux) with the virtual environment's Python executable, arguments `-m automation.process_drop`, and the absolute `backend/` directory as the working directory. Choose an appropriate time after office exports are available and prevent overlapping runs. Verify execution using the log, archive directory and daily HOLD summary. Scheduling is configured locally and must be tested separately.
+
+## 7. Team responsibilities and Git workflow
+
+The project retains one backend and one unified frontend, with separate role-specific page directories to support parallel development. The backend/integration lead maintains API contracts and shared technical foundations. The following frontend work allocation is proposed for team agreement.
+
+| Contributor | Implementation ownership | Suggested branch |
 | --- | --- | --- |
-| Backend developer | API, security, database, integration, tests | `feature/backend-api` |
-| Frontend member 1 | Login, authentication and navigation | `feature/student-auth` |
-| Frontend member 2 | Dashboard and clearance progress | `feature/student-dashboard` |
-| Frontend member 3 | Detailed clearance and student profile | `feature/student-clearance-profile` |
-| Frontend member 4 | Clearance slip UI, PWA and frontend QA | `feature/student-slip-pwa` |
+| Backend / integration lead | Backend, shared API services, security, integration and code review | `feature/backend-api` |
+| Member 1 | Shared layout, centralized login UI, navigation and styling | `feature/shared-ui` |
+| Member 2 | Student dashboard, clearance, profile and slip interface | `feature/student-views` |
+| Member 3 | Staff views, sign-offs, holds, Student Affairs and QR verification | `feature/staff-views` |
+| Member 4 | Admin views, reports and monitoring | `feature/admin-views` |
 
-### Create your assigned feature branch
+Coordinate PWA integration and frontend QA across the team. These implementation assignments do not replace the official IT312 roles: Project Lead/Solution Architect, API Developer, Data Integration Engineer, Security Engineer and Frontend/QA Developer. Assign formal ownership of the corresponding deliverables and ensure each member commits their own code.
 
-From the repository root, after updating `development`:
+### Branching convention
+
+Use `develop` as the shared integration branch, `feature/*` for individual work, and `main` for reviewed stable milestones. Confirm the convention with the project lead before merging.
+
+Create a feature branch from the latest development branch:
 
 ```bash
 git switch develop
 git pull --ff-only origin develop
-git switch -c feature/student-dashboard
+git switch -c feature/student-views
 ```
 
-Replace the example branch name with your assigned branch. If it already exists locally, use `git switch feature/student-dashboard` instead.
+If your branch already exists, switch to it instead. Work only on assigned files; coordinate before changing shared modules or backend contracts.
 
 ### Commit and push your work
 
 ```bash
 git status
-git add frontend/student-hub/
+git add frontend/pages/student/
 git diff --cached
-git commit -m "feat: implement student dashboard"
-git push -u origin feature/student-dashboard
+git commit -m "feat: implement student clearance views"
+git push -u origin feature/student-views
 ```
 
-Only stage files you intend to contribute. Backend contributors should stage their own changed files under `backend/` instead. After the first push, `git push` is sufficient on that branch.
+Adjust paths and branch names for your assignment. Only stage intended files. Subsequent pushes on the same branch can use `git push`.
 
-Open a pull request on GitHub from your feature branch into `main`. The project lead will review changes before merging. Do not push directly to `main` unless the team has agreed to do so.
+Open a pull request from your feature branch into `develop` for review. Do not push directly to `main` or overwrite other contributors' changes.
 
-### Keep your feature branch up to date
+### Keep a feature branch synchronized
 
-With your work committed and your feature branch checked out:
+With your own work committed and your feature branch checked out:
 
 ```bash
 git fetch origin
-git merge origin/main
+git merge origin/develop
 ```
 
-Resolve any conflicts with the relevant file owner, run the application/tests, and push your updated branch. Each member should commit their own code so individual contributions are visible in Git history.
+Resolve conflicts with the relevant file owners, test your changes and push the updated branch. Never force-push shared branches.
 
-## 7. Backend testing and local database utilities
+## 8. Testing and local database utilities
 
-Run these commands from `backend/` with the virtual environment activated:
+From `backend/` with the virtual environment activated and local test configuration available:
 
 ```bash
+python -m pytest tests/ --collect-only -q
 python -m pytest tests/ -v
 python -m scripts.check_database
 python -m scripts.check_clearance
 ```
 
-The automated client tests use temporary databases when configured with the tutorial's isolated pytest fixture. They should not require resetting your local development database.
+The backend tests cover authentication, authorization, clearance calculation, source mapping, imports, external APIs, deadlines, automation, reports and signed slips. The client fixture uses temporary SQLite databases. Collect actual execution results for the final test evidence; test files alone do not prove that tests pass.
 
-### Reset the development database (optional, destructive)
+### Frontend integration checks
 
-Only reset if you want to erase all local database records, including accounts and sessions. Stop the backend and any SQLite viewers first. Back up anything you want to retain.
+Use fictional seeded accounts to verify:
+
+- Centralized login routes STUDENT, STAFF and ADMIN to their correct dashboards.
+- All four staff accounts share the Staff dashboard and show the assigned office.
+- Unauthorized role pages redirect to the access-denied view; restricted API requests independently return HTTP 403.
+- Missing or expired sessions redirect to login, and logout removes the local session.
+- Student profile, deadlines and clearance work through the relocated API test page.
+- QR issuance is rejected while on HOLD and succeeds when all required offices are cleared.
+- Invalid, expired or revoked slips fail verification; new holds invalidate verification while unresolved.
+- Server connection errors are displayed without exposing internal details.
+
+Extend these checks to staff/admin workflows, all report formats and PWA behavior as their interfaces are completed. Record expected and actual results in the final test evidence (at least 20 cases for the group project).
+
+### Reset the local database (optional and destructive)
+
+Only use this utility to intentionally erase a development database. Stop the backend and database viewers first; back up data you need to retain.
 
 ```bash
 python -m scripts.reset_db
 ```
 
-Type `RESET` when prompted. Then recreate the demo records and accounts:
+Type `RESET` when prompted, then recreate the fictional records:
 
 ```bash
 python -m scripts.seed_students
 python -m scripts.seed_users
 ```
 
-This assumes the reset utility from the previous tutorial is present in your checkout. Never run it against production or real student data. Your `.env` and encryption keys should remain unchanged.
+Never reset a real student database. Keep existing environment settings and encryption keys unless deliberately performing a separate key-rotation process.
 
-## 8. Security and development guidelines
+## 9. Security and development guidelines
 
-- Never commit `.env`, secret keys, passwords, tokens, SQLite databases, private imports, reports, or logs.
-- Use fictional student records for development and testing.
-- The frontend must use the REST API, not direct database access.
-- Do not store passwords in browser storage or expose backend secrets in JavaScript.
-- Use `textContent` for untrusted values; avoid unsafe HTML injection.
-- Frontend route guards improve navigation but are not authorization controls. The backend enforces permissions.
-- Do not cache authenticated API responses or private clearance slips in a PWA service worker.
-- Use HTTPS in production. The local HTTP servers are for development only.
+- Never commit `.env`, secret keys, passwords, access tokens, local databases, private import files, reports or logs.
+- Use fictional data for development and demonstrations. Treat clearance and audit records as private.
+- All UI data must come from the Hub REST API. Never connect the browser directly to SQLite.
+- Reuse the existing API/authentication modules. Do not expose exchange, signing or encryption keys to JavaScript.
+- Store only the current access token in `sessionStorage`; do not store credentials or log tokens. Browser-accessible tokens remain vulnerable to XSS.
+- Render untrusted data using `textContent` rather than unsafe `innerHTML`.
+- Enforce roles, student ownership and office permissions on the backend, independently of frontend guards.
+- Preserve signed-manifest verification and replay checks; use parameterized SQL and allow-list validation.
+- Mask identifiers in public/posted reports and retain appropriate audit evidence.
+- When adding the PWA, cache public static assets only; exclude authenticated API responses, tokens and private clearance slips.
+- Use HTTPS when deployed. Local HTTP servers are for development only.
 
-## 9. Troubleshooting
+## 10. Troubleshooting
 
 | Problem | What to check |
 | --- | --- |
-| `ModuleNotFoundError: app` | Run Python backend commands from `backend/`. |
-| Missing package | Activate `.venv` and install backend requirements. |
-| Missing environment variable | Check `backend/.env` and generate the required keys. |
-| `no such table` / empty database | Check working directory and `DATABASE_PATH`; initialize/seed your local database. |
-| `401 Unauthorized` | Log in again; check the token and password. |
-| `403 Forbidden` | Check account role; Student Hub requires STUDENT. |
-| `422` validation error | Check JSON fields and the positive clearance period ID. |
-| `429 Too Many Requests` | Wait for the local login throttle window to expire. |
-| CORS error / `Failed to fetch` | Confirm both servers are running, ports are correct, and the frontend origin is allowed. |
-| Frontend page not found | Check that the page exists in `frontend/student-hub/` and the static server serves `frontend/`. |
-| Git pull conflict or divergence | Preserve your work and coordinate with the project lead. |
+| `ModuleNotFoundError: app` | Run backend commands from `backend/`. |
+| Missing dependency | Activate `.venv` and install `requirements.txt`. |
+| Missing environment variable | Check `backend/.env` and the four generated keys. |
+| `no such table` / empty database | Check working directory and `DATABASE_PATH`; initialize/seed local data. |
+| HTTP 401 | Check credentials or log in again if the session expired. |
+| HTTP 403 | Check the authenticated role and assigned office. |
+| HTTP 404 from current deadline | No clearance period has started, or the API URL is incorrect. |
+| HTTP 409 on slip issuance | Resolve all outstanding office holds before issuing a slip. |
+| HTTP 422 | Check request schemas, required parameters and numeric period IDs. |
+| HTTP 429 | Login rate limit reached; retry after the throttle window expires. |
+| CORS / `Failed to fetch` | Check both servers, `API_BASE_URL`, and `FRONTEND_ORIGINS`. |
+| Frontend page or module not found | Check the unified directory structure, relative imports and static server root. |
+| Registrar sync fails | Start the mock Registrar API and check `REGISTRAR_API_URL`. |
+| Malformed or unsafe Library XML | Validate XML syntax; remove leading blank lines before an XML declaration and sign the corrected file again. |
+| Report download produces a JSON error | The current shared client is JSON-oriented; file-response support is planned. |
+| Git divergence or conflicts | Preserve your changes and coordinate with the project lead. |
 
+## 11. Development roadmap
 
-## Automated Office Imports
+| Stage | Scope | Status |
+| --- | --- | --- |
+| Tutorials 1–12 | Backend foundations, integrations, security, reporting and signed slips | Implementation present in previously inspected `develop`; regression testing required |
+| Tutorial 13.1 | Shared frontend API and authentication modules | Implementation present |
+| Tutorial 13.2 | Unified frontend, centralized login and role-based routing | Current stage |
+| Tutorial 13.3 | Staff/Admin API services, shared period operations and report downloads | Next |
+| Tutorial 13.4 | Complete role interfaces and team handoff | Planned |
+| Tutorial 13.5 | Mobile-friendly PWA and QR verification interface | Planned |
+| Tutorial 14 | Security/compliance review, end-to-end tests, final documentation and evaluation | Planned |
 
-Place complete signed batch folders inside:
+Remaining academic deliverables include the solution design document, architecture and data-flow diagrams, emerging technology justification, test evidence, user guide and evaluation appendices. The group project requires 30 external raters: 15 students from other IT312 sets, 3 instructors and 12 students from other year levels and institutes, each with the required signed rating sheet and photo.
 
-`backend/data/drop/`
-
-Each batch must contain one XML or CSV file
-and its `manifest.json`.
-
-Run the automation from the backend directory:
-
-```bash
-python -m automation.process_drop
-```
-
-Successful batches are moved to `data/archive/`.
-Invalid batches are moved to `data/rejected/`.
-
-Temporary processing failures remain in the drop folder.
-
-Logs are written to `logs/automation.log`.
-
-Daily HOLD summaries are generated in `data/reports/`.
-
-The script can be scheduled using Windows Task Scheduler.
-
+Before the final demo, verify scheduled automation, review audit coverage for automated clearance updates, and test all role workflows and security cases. Deployment status is outside the scope of this development README.
 
 ## Repository
 
-[TipTopMaestro/DNSC-eClearance-Hub](https://github.com/TipTopMaestro/DNSC-eClearance-Hub)
+[TipTopMaestro/DNSC-eClearance-Hub](https://github.com/TipTopMaestro/DNSC-eClearance-Hub) · [Development branch](https://github.com/TipTopMaestro/DNSC-eClearance-Hub/tree/develop)
 
 **Course:** IT312 — Integrative Programming and Technologies  
-**Project:** DNSC e-Clearance Hub  
-**Status:** In active development
+**Institution:** Davao del Norte State College  
+**Project:** DNSC e-Clearance Hub

@@ -90,9 +90,53 @@ def import_signed_file(
             len(rejected)
         ))
 
-        # 6. Save accepted clearance records.
+        
+        
+        # 6. Save and audit accepted clearance records.
         for record in accepted:
+            previous = conn.execute("""
+                SELECT status
+                FROM clearance_records
+                WHERE student_id = ?
+                    AND period_id = ?
+                    AND office = ?
+            """, (
+                record.student_id,
+                record.period_id,
+                record.office
+            )).fetchone()
+
+            old_status = (
+                previous["status"]
+                if previous is not None
+                else None
+            )
+
+            # Save the new clearance decision.
+            # The repository also revokes slips on HOLD.
             save_clearance(conn, record)
+
+            # Record the imported decision and its source.
+            conn.execute("""
+                INSERT INTO import_clearance_audits (
+                    batch_id,
+                    student_id,
+                    old_status,
+                    new_status,
+                    reason,
+                    created_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?)
+            """, (
+                batch_id,
+                record.student_id,
+                old_status,
+                record.status,
+                record.reason,
+                utc_now()
+            ))
+
+
 
         # 7. Save rejected-record logs.
         for record in rejected:

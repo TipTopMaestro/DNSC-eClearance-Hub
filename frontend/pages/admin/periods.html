@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clearance Periods | DNSC e-Clearance</title>
+    <link rel="stylesheet" href="../../assets/css/theme.css">
+    <meta name="theme-color" content="#107C54">
+
+    <link rel="manifest"
+          href="../../manifest.json">
+
+    <link rel="apple-touch-icon"
+          href="../../assets/icons/icon-192.png">
+
+    <script type="module"
+            src="../../shared/pwa.js"></script>
+
+</head>
+<body data-role="ADMIN">
+    <div class="container">
+        <p id="message" class="message" role="status"></p>
+        <a id="loginLink" href="../../login.html" hidden>Return to login</a>
+        <noscript>JavaScript is required to use this application.</noscript>
+    </div>
+    <div id="dashboard" class="app-shell" hidden>
+        <header class="app-header">
+            <div class="header-content shell-header">
+                <h1 class="app-title">DNSC e-Clearance Hub</h1>
+                <span class="portal-label">Administrator Portal</span>
+            </div>
+        </header>
+        <div class="shell-layout">
+            <aside class="app-sidebar">
+                <nav aria-label="Admin navigation" class="sidebar-nav">
+                    <p class="sidebar-label">ADMIN PORTAL</p>
+                    <a class="sidebar-link" href="./dashboard.html">Dashboard</a>
+                    <a class="sidebar-link" href="./registrar.html">Registrar Sync</a>
+                    <a class="sidebar-link" href="./periods.html">Clearance Periods</a>
+                    <a class="sidebar-link" href="./imports.html">Import History</a>
+                    <a class="sidebar-link" href="./rejections.html">Rejection Logs</a>
+                    <a class="sidebar-link" href="./audit.html">Audit Logs</a>
+                    <a class="sidebar-link" href="./reports.html">Reports</a>
+                    <a class="sidebar-link" href="./verify.html">Verify Slip</a>
+                </nav>
+                <button id="logoutBtn" class="btn btn-outline sidebar-logout" type="button">Logout</button>
+            </aside>
+            <main class="shell-content page-content">
+                <section class="page-heading">
+                    <h2>Clearance Periods</h2>
+                    <p class="muted">Account: <span id="username"></span> | Role: <span id="role"></span></p>
+                    <p id="officeInfo" hidden>Office: <span id="office"></span></p>
+                    <p id="adminMessage" class="message" role="status"></p>
+                </section>
+                <section class="card">
+                    <h3>Current Clearance Period</h3>
+                    <p id="periodName" class="metric">—</p>
+                    <p>Period ID: <span id="currentId">—</span></p>
+                    <p>Start date: <span id="currentStart">—</span></p>
+                    <p>Deadline: <span id="currentDeadline">—</span></p>
+                    <p id="periodStatus" class="muted"></p>
+                    <button id="refreshBtn" type="button" class="btn btn-outline" disabled>Refresh current period</button>
+                </section>
+                <section class="card">
+                    <h3>Create Clearance Period</h3>
+                    <p class="muted">The backend calculates the deadline using working days and Philippine holidays. Overlapping periods are rejected.</p>
+                    <form id="periodForm">
+                        <div class="form-group">
+                            <label for="name">Period name</label>
+                            <input id="name" class="form-control" maxlength="100" required disabled>
+                        </div>
+                        <div class="grid-two">
+                            <div class="form-group">
+                                <label for="startDate">Start date</label>
+                                <input id="startDate" class="form-control" type="date" min="2000-01-01" max="2098-12-31" required disabled>
+                            </div>
+                            <div class="form-group">
+                                <label for="workingDays">Working days</label>
+                                <input id="workingDays" class="form-control" type="number" min="1" max="365" step="1" value="10" required disabled>
+                            </div>
+                        </div>
+                        <button id="createBtn" class="btn btn-primary" type="submit" disabled>Create period</button>
+                    </form>
+                </section>
+                <section id="createdResult" class="card" hidden>
+                    <h3>Created Period</h3>
+                    <dl class="record-details">
+                        <dt>Period ID</dt><dd id="createdId"></dd>
+                        <dt>Name</dt><dd id="createdName"></dd>
+                        <dt>Start date</dt><dd id="createdStart"></dd>
+                        <dt>Working days</dt><dd id="createdDays"></dd>
+                        <dt>Calculated deadline</dt><dd id="createdDeadline"></dd>
+                    </dl>
+                    <p class="muted">A future period may not appear as the current period until its start date.</p>
+                </section>
+            </main>
+        </div>
+    </div>
+    <script type="module" src="./periods.js"></script>
+    <script type="module" src="../../shared/sidebar.js"></script>
+</body>
+</html>
