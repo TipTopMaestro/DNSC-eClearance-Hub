@@ -7,52 +7,52 @@
           content="width=device-width, initial-scale=1.0">
 
     <title>DNSC API Connection Test</title>
+    <link rel="stylesheet" href="./assets/css/output.css">
 </head>
-<body>
+<body class="api-test-page">
+    <main class="api-test-shell">
+        <header class="page-heading api-test-heading">
+            <h1>DNSC e-Clearance Hub</h1>
+            <p class="muted">Frontend API Connection Test</p>
+        </header>
 
-    <h1>DNSC e-Clearance Hub</h1>
-    <h2>Frontend API Connection Test</h2>
+        <section class="card">
+            <h2>Sign in</h2>
+            <form id="loginForm" class="api-test-form">
+                <div class="grid-two">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input id="username" class="form-control" type="text"
+                               autocomplete="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input id="password" class="form-control" type="password"
+                               autocomplete="current-password" required>
+                    </div>
+                </div>
+                <button class="btn btn-primary" type="submit">Login</button>
+            </form>
+            <p id="message" class="message" role="status"></p>
+        </section>
 
-    <form id="loginForm">
-        <label for="username">Username</label>
+        <section class="card" aria-labelledby="apiActionsTitle">
+            <h2 id="apiActionsTitle">API actions</h2>
+            <div class="api-test-actions">
+                <button id="profileBtn" class="btn btn-outline" type="button">Get Profile</button>
+                <button id="periodBtn" class="btn btn-outline" type="button">Get Current Period</button>
+                <button id="clearanceBtn" class="btn btn-outline" type="button">Get Clearance</button>
+                <button id="slipBtn" class="btn btn-outline" type="button">Generate QR Slip</button>
+                <button id="logoutBtn" class="btn btn-outline" type="button">Logout</button>
+            </div>
+        </section>
 
-        <input
-            id="username"
-            type="text"
-            autocomplete="username"
-            required
-        >
-
-        <label for="password">Password</label>
-
-        <input
-            id="password"
-            type="password"
-            autocomplete="current-password"
-            required
-        >
-
-        <button type="submit">Login</button>
-    </form>
-
-    <hr>
-
-    <button id="profileBtn">Get Profile</button>
-    <button id="periodBtn">Get Current Period</button>
-    <button id="clearanceBtn">Get Clearance</button>
-    <button id="slipBtn">Generate QR Slip</button>
-    <button id="logoutBtn">Logout</button>
-
-    <p id="message" role="status"></p>
-
-    <pre id="output"></pre>
-
-    <img
-        id="qrCode"
-        alt="Clearance QR code"
-        width="200"
-        hidden
-    >
+        <section class="card" aria-labelledby="apiResponseTitle">
+            <h2 id="apiResponseTitle">Response</h2>
+            <pre id="output" class="api-test-output"></pre>
+            <img id="qrCode" class="api-test-qr" alt="Clearance QR code" width="200" hidden>
+        </section>
+    </main>
 
     <script type="module">
         import {
