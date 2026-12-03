@@ -14,7 +14,7 @@ from app.repositories.periods import find_period
 
 from app.schemas import ClearanceRecordInput
 from app.utils.validators import validate_student_id
-
+from app.utils.masking import mask_student_id
 
 MAX_FILE_BYTES = 1_000_000
 
@@ -71,6 +71,13 @@ def prepare_import(
         source_records,
         start=1
     ):
+        raw_student_id = source.get(id_field)
+
+        masked_id = (
+            mask_student_id(raw_student_id.strip())
+            if validate_student_id(raw_student_id)
+            else None
+        )
         try:
             mapped = mapper(source)
 
@@ -95,12 +102,14 @@ def prepare_import(
         except ValidationError:
             rejected.append({
                 "record_number": number,
+                "student_id_masked": masked_id,
                 "reason": "Invalid clearance record."
             })
 
         except ValueError as error:
             rejected.append({
                 "record_number": number,
+                "student_id_masked": masked_id,
                 "reason": str(error)
             })
 

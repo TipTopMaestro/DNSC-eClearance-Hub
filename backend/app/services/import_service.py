@@ -167,13 +167,15 @@ def import_signed_file(
                 INSERT INTO import_rejections (
                     batch_id,
                     record_number,
+                    student_id_masked,
                     reason,
                     rejected_at
                 )
-                VALUES (?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?)
             """, (
                 batch_id,
                 record["record_number"],
+                record["student_id_masked"],
                 record["reason"],
                 utc_now()
             ))
