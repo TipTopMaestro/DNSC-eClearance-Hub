@@ -17,7 +17,7 @@
             src="../../shared/pwa.js"></script>
 
 </head>
-<body data-role="STUDENT">
+<body class="slip-page" data-role="STUDENT">
     <div class="container">
         <p id="message" class="message" role="status"></p>
         <a id="loginLink" href="../../login.html" hidden>Return to login</a>
@@ -61,6 +61,9 @@
                 </p>
                 <button id="generateSlipBtn" class="btn btn-primary" type="button" disabled>
                 Generate clearance slip
+                </button>
+                <button id="printSlipBtn" class="btn btn-outline print-button" type="button" hidden>
+                Print slip
                 </button>
                 <p id="slipMessage" class="message" role="status"></p>
                 <div id="slipPreview" class="slip-preview" hidden>

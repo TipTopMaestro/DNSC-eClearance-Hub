@@ -1,3 +1,4 @@
+import { formatDate, formatDaysRemaining } from "../../shared/format.js";
 import { initializePage, setText, setStatus, loadClearance, resetSummary, renderSummary } from "./student-page.js";
 
 const OFFICE_NAMES = {
@@ -13,7 +14,9 @@ function renderOffices(offices) {
 
     for (const office of offices) {
         const row = document.createElement("li");
-        row.className = "office-row";
+        row.className = office.status === "CLEARED"
+            ? "office-row office-row-cleared"
+            : "office-row office-row-pending";
         const details = document.createElement("div");
         const name = document.createElement("strong");
         const reason = document.createElement("p");
@@ -41,8 +44,8 @@ async function loadPage() {
 
     const { period, clearance } = result;
     setText("periodName", period.name);
-    setText("deadline", period.deadline);
-    setText("daysRemaining", period.days_remaining + " calendar day(s) remaining");
+    setText("deadline", formatDate(period.deadline));
+    setText("daysRemaining", formatDaysRemaining(period.days_remaining));
     setText("deadlineStatus", period.is_open
         ? "Clearance period is open."
         : "Clearance deadline has passed.");
