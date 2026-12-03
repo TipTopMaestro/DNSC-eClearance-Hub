@@ -174,6 +174,16 @@ def init_additional_tables():
                 FOREIGN KEY(period_id)
                     REFERENCES clearance_periods(period_id)
             );
+            CREATE TABLE IF NOT EXISTS import_upload_actors (
+            batch_id TEXT PRIMARY KEY,
+            actor_user_id INTEGER NOT NULL,
+
+            FOREIGN KEY(batch_id)
+                REFERENCES import_batches(batch_id),
+
+            FOREIGN KEY(actor_user_id)
+                REFERENCES users(user_id)
+            );
 
             CREATE TABLE IF NOT EXISTS import_rejections (
                 rejection_id INTEGER PRIMARY KEY AUTOINCREMENT,

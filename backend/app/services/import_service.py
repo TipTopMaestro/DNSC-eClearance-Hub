@@ -1,6 +1,9 @@
 from app.database import get_db
 
-from app.security.manifests import verify_manifest
+from app.security.manifests import (
+    build_manifest,
+    verify_manifest
+)
 
 from app.importers.pipeline import (
     prepare_import,
@@ -10,11 +13,15 @@ from app.importers.pipeline import (
 from app.repositories.clearance import save_clearance
 from app.utils.dates import utc_now
 
+class ImportConflictError(ValueError):
+    pass
 
 def import_signed_file(
     data: bytes,
     manifest: dict,
-    filename: str
+    filename: str,
+    *,
+    actor_user_id: int | None = None
 ):
     if len(data) > MAX_FILE_BYTES:
         raise ValueError("Import file is too large.")
@@ -38,7 +45,9 @@ def import_signed_file(
         """, (batch_id,)).fetchone()
 
         if existing:
-            raise ValueError("Replay detected: batch already imported.")
+            raise ImportConflictError(
+                "Replay detected: batch already imported."
+            )
 
         # 3. Reject outdated batches.
         newer = conn.execute("""
@@ -55,7 +64,7 @@ def import_signed_file(
         )).fetchone()
 
         if newer:
-            raise ValueError("Outdated import batch.")
+            raise ImportConflictError("Outdated import batch.")
 
         # 4. Reuse our existing import pipeline.
         accepted, rejected = prepare_import(
@@ -89,6 +98,21 @@ def import_signed_file(
             len(accepted),
             len(rejected)
         ))
+        
+        # Record browser upload provenance.
+        # Automated signed imports have no human upload actor.
+
+        if actor_user_id is not None:
+            conn.execute("""
+                INSERT INTO import_upload_actors (
+                    batch_id,
+                    actor_user_id
+                )
+                VALUES (?, ?)
+            """, (
+                batch_id,
+                actor_user_id
+        ))
 
         
         
@@ -113,7 +137,6 @@ def import_signed_file(
             )
 
             # Save the new clearance decision.
-            # The repository also revokes slips on HOLD.
             save_clearance(conn, record)
 
             # Record the imported decision and its source.
@@ -161,4 +184,51 @@ def import_signed_file(
         "period_id": period_id,
         "accepted": len(accepted),
         "rejected": len(rejected)
+    }
+
+def import_uploaded_file(
+    data: bytes,
+    filename: str,
+    period_id: int,
+    user: dict
+):
+    office = user["office"]
+
+    if (
+        user["role"] != "STAFF"
+        or office not in {"LIBRARY", "ACCOUNTING"}
+    ):
+        raise PermissionError(
+            "Office is not authorized to import files."
+        )
+
+    if not data:
+        raise ValueError("Import file is empty.")
+
+    if len(data) > MAX_FILE_BYTES:
+        raise ValueError("Import file is too large.")
+
+    if type(period_id) is not int or period_id <= 0:
+        raise ValueError("Invalid clearance period ID.")
+
+    # Create an internal authenticated batch.
+    # The exchange key stays on the backend.
+    manifest = build_manifest(
+        data,
+        office,
+        period_id,
+        filename
+    )
+
+    result = import_signed_file(
+        data,
+        manifest,
+        filename,
+        actor_user_id=user["user_id"]
+    )
+
+    return {
+        **result,
+        "source": "UPLOAD",
+        "actor_user_id": user["user_id"]
     }

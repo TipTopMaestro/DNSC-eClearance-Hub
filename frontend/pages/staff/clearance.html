@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,16 +8,14 @@
     <link rel="stylesheet" href="../../assets/css/theme.css">
     <meta name="theme-color" content="#107C54">
 
-    <link rel="manifest"
-          href="../../manifest.json">
+    <link rel="manifest" href="../../manifest.json">
 
-    <link rel="apple-touch-icon"
-          href="../../assets/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="../../assets/icons/icon-192.png">
 
-    <script type="module"
-            src="../../shared/pwa.js"></script>
+    <script type="module" src="../../shared/pwa.js"></script>
 
 </head>
+
 <body data-role="STAFF">
     <div class="container">
         <p id="message" class="message" role="status"></p>
@@ -37,6 +36,9 @@
                     <a class="sidebar-link" href="./dashboard.html">Dashboard</a>
                     <a class="sidebar-link" href="./students.html">Students</a>
                     <a class="sidebar-link" href="./clearance.html">Manage Clearance</a>
+                    <a class="sidebar-link" href="./imports.html" data-import-only hidden>
+                        Import Records
+                    </a>
                     <a class="sidebar-link" href="./verify.html">Verify Slip</a>
                     <a class="sidebar-link" href="./reports.html" data-registrar-only hidden>Reports</a>
                 </nav>
@@ -59,7 +61,8 @@
                             <option value="">Select a student</option>
                         </select>
                     </div>
-                    <button id="refreshBtn" type="button" class="btn btn-outline" disabled>Refresh period and students</button>
+                    <button id="refreshBtn" type="button" class="btn btn-outline" disabled>Refresh period and
+                        students</button>
                 </section>
                 <section id="recordCard" class="card" hidden>
                     <h3>Office Clearance Record</h3>
@@ -80,8 +83,10 @@
                             <label for="reason">Reason for HOLD (maximum 500 characters)</label>
                             <textarea id="reason" class="form-control" rows="3" maxlength="500" disabled></textarea>
                         </div>
-                        <p class="muted">Changes apply only to your assigned office and are recorded in the backend audit log.</p>
-                        <button id="saveBtn" class="btn btn-primary" type="submit" disabled>Save clearance decision</button>
+                        <p class="muted">Changes apply only to your assigned office and are recorded in the backend
+                            audit log.</p>
+                        <button id="saveBtn" class="btn btn-primary" type="submit" disabled>Save clearance
+                            decision</button>
                     </form>
                 </section>
             </main>
@@ -90,4 +95,5 @@
     <script type="module" src="./clearance.js"></script>
     <script type="module" src="../../shared/sidebar.js"></script>
 </body>
+
 </html>
