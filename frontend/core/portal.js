@@ -17,6 +17,13 @@ const content = document.querySelector("#dashboard");
 const message = document.querySelector("#message");
 const loginLink = document.querySelector("#loginLink");
 
+document.body.classList.add("portal-status-hidden");
+
+function showPortalStatus(text) {
+    document.body.classList.remove("portal-status-hidden");
+    message.textContent = text;
+}
+
 async function initializePortal() {
     try {
         mountPortalShell();
@@ -24,7 +31,7 @@ async function initializePortal() {
         bindPortalLogout(document.querySelector("#logoutBtn"));
     } catch (error) {
         console.error("Portal layout initialization failed.", error);
-        message.textContent = "The portal could not load. Reload this page to try again.";
+        showPortalStatus("The portal could not load. Reload this page to try again.");
         return;
     }
 
@@ -52,7 +59,7 @@ async function initializePortal() {
         return user;
 
     } catch (error) {
-        message.textContent = error.message + " Reload this page to try again.";
+        showPortalStatus(error.message + " Reload this page to try again.");
     }
 }
 
@@ -70,8 +77,7 @@ function bindPortalLogout(logoutBtn) {
             redirectToLogin();
 
         } catch {
-            message.textContent =
-                "Local session cleared. Server logout could not be confirmed.";
+            showPortalStatus("Local session cleared. Server logout could not be confirmed.");
 
             loginLink.hidden = false;
         }

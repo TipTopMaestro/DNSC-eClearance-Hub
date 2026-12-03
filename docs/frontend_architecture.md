@@ -36,8 +36,8 @@ frontend/
 ```
 
 `api-test.html` is a development smoke-test page, not part of the role portals.
-It is kept for checking authenticated API connectivity with fictional
-development accounts.
+It uses the shared stylesheet and is kept for checking authenticated API
+connectivity with fictional development accounts.
 
 ## Architecture and responsibilities
 
@@ -117,6 +117,8 @@ shared `.hub-table` styles. Use `renderTableState` for loading, empty, and
 error rows, and `createHistoryPager` for paginated histories; keep API values
 rendered through safe DOM APIs and do not infer totals the backend does not
 provide.
+Shared table headers and card heading spacing are defined centrally so they
+remain consistent across role portals and standalone pages.
 
 To add a backend endpoint, put a small wrapper in the appropriate service:
 
@@ -144,6 +146,13 @@ bar, a soft neutral canvas, and rounded elevated cards. Repeated controls and
 layout patterns use Tailwind utilities in the component layer; custom CSS is
 retained for print, camera presentation, native dialogs, and responsive
 behaviors that need explicit selectors.
+
+Shared page gutters, card padding, heading spacing, and form spacing scale with
+the viewport. Standalone buttons have consistent margins, buttons following
+explanatory text get additional separation, and button groups use shared gaps
+without extra per-button margins.
+Two-column form and summary layouts collapse before their fields become cramped;
+prefer these shared layout classes over page-specific spacing overrides.
 
 Use semantic tokens such as `bg-primary`, `text-muted`, `border-border`, and
 `rounded-hub`. Prefer complete class names or explicit class maps in
