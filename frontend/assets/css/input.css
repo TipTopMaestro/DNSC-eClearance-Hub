@@ -213,13 +213,14 @@
         grid-template-columns: 248px minmax(0, 1fr);
         grid-template-rows: 68px minmax(0, 1fr);
         border-radius: 18px;
+        overflow: clip;
         background: var(--color-surface);
         box-shadow: 0 12px 40px rgb(9 43 29 / 18%);
         transition: grid-template-columns .2s ease;
     }
 
     body[data-role] {
-        background: var(--color-primary-active);
+        background: var(--color-surface);
     }
 
     .app-shell.sidebar-collapsed {
@@ -1295,6 +1296,7 @@
         min-height: 100vh;
         min-height: 100dvh;
         margin: 0;
+        overflow: visible;
         border-radius: 0;
         box-shadow: none;
     }
