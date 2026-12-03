@@ -288,3 +288,44 @@ textarea.form-control { resize: vertical; }
 .hub-table td .btn { white-space: nowrap; }
 .record-details dt { font-weight: 600; }
 .record-details dd { margin: 0 0 12px; overflow-wrap: anywhere; }
+
+/* PWA installation */
+
+.login-card .pwa-install {
+    width: 100%;
+    margin-top: 12px;
+}
+
+.app-header .pwa-install {
+    font-size: 0.85rem;
+}
+
+
+/* QR camera scanner */
+
+.scanner-container {
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.scanner-video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    background: #172B23;
+    border: 3px solid var(--hub-primary);
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+#scannerMessage {
+    color: var(--hub-muted);
+}
+
+@media (max-width: 640px) {
+    .scanner-container {
+        max-width: 100%;
+    }
+}

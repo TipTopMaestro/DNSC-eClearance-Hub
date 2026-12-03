@@ -1,11 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Verify Clearance Slip | DNSC e-Clearance</title>
     <link rel="stylesheet" href="../../assets/css/theme.css">
+    <meta name="theme-color" content="#107C54">
+
+    <link rel="manifest" href="../../manifest.json">
+
+    <link rel="apple-touch-icon" href="../../assets/icons/icon-192.png">
+
+    <script type="module" src="../../shared/pwa.js"></script>
+
 </head>
+
 <body data-role="ADMIN">
     <div class="container">
         <p id="message" class="message" role="status"></p>
@@ -41,13 +51,51 @@
                     <p id="officeInfo" hidden>Office: <span id="office"></span></p>
                     <p id="adminMessage" class="message" role="status"></p>
                 </section>
+
+                <section class="card">
+
+                    <h3>Scan Clearance QR Code</h3>
+
+                    <p class="muted">
+                        Use your device camera to scan a student's
+                        signed clearance QR code.
+                    </p>
+
+                    <div class="scanner-container">
+
+                        <video id="scannerVideo" class="scanner-video" autoplay playsinline muted
+                            aria-label="QR scanner camera preview" hidden></video>
+
+                    </div>
+
+                    <div class="page-actions">
+
+                        <button id="startCameraBtn" class="btn btn-primary" type="button" disabled>
+                            Start camera
+                        </button>
+
+                        <button id="stopCameraBtn" class="btn btn-outline" type="button" disabled>
+                            Stop camera
+                        </button>
+
+                    </div>
+
+                    <p id="scannerMessage" class="message" role="status"></p>
+
+                </section>
+
                 <section class="card">
                     <h3>Signed verification token</h3>
-                    <p class="muted">Ask the student to provide the token displayed below the QR code on their clearance slip. Camera scanning will be added separately.</p>
+                    <p class="muted">
+                        Scan a clearance QR code or manually enter
+                        the verification token displayed on
+                        the student's clearance slip.
+                    </p>
                     <form id="verifyForm">
                         <div class="form-group">
                             <label for="token">Verification token</label>
-                            <textarea id="token" class="form-control" rows="3" maxlength="128" autocomplete="off" required disabled></textarea>
+                            <textarea id="token" class="form-control" rows="3" maxlength="128" autocomplete="off"
+                                required disabled></textarea>
                         </div>
                         <div class="page-actions">
                             <button id="verifyBtn" type="submit" class="btn btn-primary" disabled>Verify slip</button>
@@ -60,17 +108,25 @@
                     <p><span id="verificationStatus" class="status status-neutral"></span></p>
                     <p id="verificationReason"></p>
                     <dl id="verifiedDetails" class="record-details" hidden>
-                        <dt>Student</dt><dd id="verifiedName"></dd>
-                        <dt>Student ID</dt><dd id="verifiedId"></dd>
-                        <dt>Period</dt><dd id="verifiedPeriod"></dd>
-                        <dt>Issued</dt><dd id="verifiedIssued"></dd>
-                        <dt>Expires</dt><dd id="verifiedExpires"></dd>
+                        <dt>Student</dt>
+                        <dd id="verifiedName"></dd>
+                        <dt>Student ID</dt>
+                        <dd id="verifiedId"></dd>
+                        <dt>Period</dt>
+                        <dd id="verifiedPeriod"></dd>
+                        <dt>Issued</dt>
+                        <dd id="verifiedIssued"></dd>
+                        <dt>Expires</dt>
+                        <dd id="verifiedExpires"></dd>
                     </dl>
                 </section>
             </main>
         </div>
     </div>
+    <script src="../../assets/vendor/jsQR.js"></script>
+
     <script type="module" src="./verify.js"></script>
     <script type="module" src="../../shared/sidebar.js"></script>
 </body>
+
 </html>

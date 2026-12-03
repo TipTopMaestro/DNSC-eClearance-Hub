@@ -1,0 +1,26 @@
+{
+    "id": "./",
+    "name": "DNSC e-Clearance Hub",
+    "short_name": "DNSC Hub",
+    "description": "Digital clearance management system for Davao del Norte State College.",
+    "start_url": "./login.html",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#F5F8F6",
+    "theme_color": "#107C54",
+    "lang": "en-PH",
+    "icons": [
+        {
+            "src": "./assets/icons/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "./assets/icons/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ]
+}
