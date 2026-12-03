@@ -265,3 +265,37 @@ def test_import_rollback(client, monkeypatch):
 
     assert before == after
     assert batch is None
+
+
+def test_rejection_masks_valid_student_id(client):
+    data = (
+        b"student_no,balance\n"
+        b"2023-0104,-100.00\n"
+        b"104,-100.00\n"
+    )
+
+    manifest = make_manifest(data)
+
+    result = import_signed_file(
+        data,
+        manifest,
+        "accounting.csv"
+    )
+
+    assert result["accepted"] == 0
+    assert result["rejected"] == 2
+
+    with get_db() as conn:
+        rows = conn.execute("""
+            SELECT
+                record_number,
+                student_id_masked
+            FROM import_rejections
+            WHERE batch_id = ?
+            ORDER BY record_number
+        """, (
+            manifest["batch_id"],
+        )).fetchall()
+
+    assert rows[0]["student_id_masked"] == "*****0104"
+    assert rows[1]["student_id_masked"] is None

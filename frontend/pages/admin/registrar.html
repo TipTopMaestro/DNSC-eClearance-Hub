@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registrar Synchronization | DNSC e-Clearance</title>
-    <link rel="stylesheet" href="../../assets/css/theme.css">
+    <link rel="stylesheet" href="../../assets/css/output.css">
     <meta name="theme-color" content="#107C54">
 
     <link rel="manifest"
@@ -13,43 +13,22 @@
     <link rel="apple-touch-icon"
           href="../../assets/icons/icon-192.png">
 
-    <script type="module"
-            src="../../shared/pwa.js"></script>
 
 </head>
 <body data-role="ADMIN">
     <div class="container">
-        <p id="message" class="message" role="status"></p>
+        <p id="message" class="message" role="status">Loading the portal. If this message stays on screen, reload the page.</p>
         <a id="loginLink" href="../../login.html" hidden>Return to login</a>
         <noscript>JavaScript is required to use this application.</noscript>
     </div>
     <div id="dashboard" class="app-shell" hidden>
-        <header class="app-header">
-            <div class="header-content shell-header">
-                <h1 class="app-title">DNSC e-Clearance Hub</h1>
-                <span class="portal-label">Administrator Portal</span>
-            </div>
-        </header>
+        <header class="app-header" data-portal-header></header>
         <div class="shell-layout">
-            <aside class="app-sidebar">
-                <nav aria-label="Admin navigation" class="sidebar-nav">
-                    <p class="sidebar-label">ADMIN PORTAL</p>
-                    <a class="sidebar-link" href="./dashboard.html">Dashboard</a>
-                    <a class="sidebar-link" href="./registrar.html">Registrar Sync</a>
-                    <a class="sidebar-link" href="./periods.html">Clearance Periods</a>
-                    <a class="sidebar-link" href="./imports.html">Import History</a>
-                    <a class="sidebar-link" href="./rejections.html">Rejection Logs</a>
-                    <a class="sidebar-link" href="./audit.html">Audit Logs</a>
-                    <a class="sidebar-link" href="./reports.html">Reports</a>
-                    <a class="sidebar-link" href="./verify.html">Verify Slip</a>
-                </nav>
-                <button id="logoutBtn" class="btn btn-outline sidebar-logout" type="button">Logout</button>
-            </aside>
+            <aside class="app-sidebar" data-portal-sidebar></aside>
             <main class="shell-content page-content">
                 <section class="page-heading">
                     <h2>Registrar Synchronization</h2>
-                    <p class="muted">Account: <span id="username"></span> | Role: <span id="role"></span></p>
-                    <p id="officeInfo" hidden>Office: <span id="office"></span></p>
+                    <div data-portal-account></div>
                     <p id="adminMessage" class="message" role="status"></p>
                 </section>
                 <section class="card">
@@ -77,25 +56,26 @@
                         </div>
                         <button id="lookupBtn" class="btn btn-outline" type="submit" disabled>Load rejections</button>
                     </form>
-                    <div class="table-scroll">
-                    <table class="hub-table">
+                    <div class="table-scroll" role="region" aria-label="Registrar rejection records" tabindex="0">
+                    <table class="hub-table hub-table--registrar">
                         <caption class="muted">Rejected Registrar records for selected run</caption>
                         <thead><tr><th scope="col">Record number</th><th scope="col">Reason</th><th scope="col">Rejected at</th></tr></thead>
                         <tbody id="historyRows"></tbody>
                     </table>
                 </div>
-                    <div class="page-actions">
-                    <button id="prevBtn" class="btn btn-outline" type="button" disabled>Previous</button>
-                    <button id="nextBtn" class="btn btn-outline" type="button" disabled>Next</button>
-                    <button id="refreshBtn" class="btn btn-outline" type="button" disabled>Refresh</button>
-                </div>
-                <p id="pageInfo" class="muted message" role="status"></p>
+                    <div class="table-footer">
+                        <div class="table-pagination-controls">
+                            <button id="prevBtn" class="btn btn-outline" type="button" disabled>Previous</button>
+                            <button id="nextBtn" class="btn btn-outline" type="button" disabled>Next</button>
+                            <button id="refreshBtn" class="btn btn-outline" type="button" disabled>Refresh</button>
+                        </div>
+                        <p id="pageInfo" class="muted message" role="status"></p>
+                    </div>
                     <p id="lookupMessage" class="message" role="status"></p>
                 </section>
             </main>
         </div>
     </div>
-    <script type="module" src="./registrar.js"></script>
-    <script type="module" src="../../shared/sidebar.js"></script>
+    <script type="module" src="./js/registrar.js"></script>
 </body>
 </html>
