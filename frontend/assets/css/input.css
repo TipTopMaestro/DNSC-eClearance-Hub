@@ -151,8 +151,7 @@
     }
 
     .app-header {
-        @apply sticky top-0 z-30 border-b border-border bg-surface text-text;
-        top: 12px;
+        @apply relative z-30 border-b border-border bg-surface text-text;
         grid-column: 2;
         grid-row: 1;
         border-top-right-radius: 18px;
@@ -205,8 +204,8 @@
     }
 
     .app-shell {
-        min-height: calc(100vh - 24px);
-        min-height: calc(100dvh - 24px);
+        height: calc(100vh - 24px);
+        height: calc(100dvh - 24px);
         margin: 12px;
         padding: 0;
         display: grid;
@@ -232,12 +231,9 @@
     }
 
     .app-sidebar {
-        @apply sticky top-3 z-40 flex flex-col gap-4;
+        @apply relative z-40 flex flex-col gap-4;
         grid-column: 1;
         grid-row: 1 / span 2;
-        align-self: start;
-        height: calc(100vh - 24px);
-        height: calc(100dvh - 24px);
         min-height: 0;
         overflow-x: hidden;
         overflow-y: auto;
@@ -435,6 +431,8 @@
         @apply mx-auto w-full min-w-0 max-w-[1900px];
         grid-column: 2;
         grid-row: 2;
+        min-height: 0;
+        overflow-y: auto;
         background: var(--color-surface);
         border-radius: 0 0 18px 0;
     }
@@ -1293,6 +1291,7 @@
 
     .app-shell {
         display: block;
+        height: auto;
         min-height: 100vh;
         min-height: 100dvh;
         margin: 0;
@@ -1302,6 +1301,7 @@
     }
 
     .app-header {
+        position: sticky;
         top: 0;
         z-index: 40;
         grid-column: auto;
@@ -1430,6 +1430,7 @@
 
     .shell-content {
         max-width: none;
+        overflow: visible;
         grid-column: auto;
         grid-row: auto;
         border-radius: 0;
@@ -1595,6 +1596,7 @@
 
     body.slip-page #dashboard {
         display: block !important;
+        height: auto;
         min-height: 0;
         margin: 0;
         padding: 0;
@@ -1618,6 +1620,7 @@
         width: 100%;
         max-width: none;
         min-height: 0;
+        overflow: visible;
         margin: 0;
         padding: 0;
         border: 0;
