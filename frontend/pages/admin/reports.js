@@ -1,45 +1,4 @@
-import { downloadClearanceReport } from "../../services/report.js";
-import { startPage, setText, message, currentPeriod, handleError, isPageVisible } from "./admin-page.js";
+import { initializeReportDownload } from "../../features/reports/report-download.js";
+import { startPage, message, handleError, isPageVisible } from "./admin-page.js";
 
-const form = document.querySelector("#reportForm");
-const periodId = document.querySelector("#periodId");
-const format = document.querySelector("#format");
-const download = document.querySelector("#downloadBtn");
-
-function setBusy(value) {
-    const disabled = value || !isPageVisible();
-    periodId.disabled = disabled;
-    format.disabled = disabled;
-    download.disabled = disabled;
-}
-
-form.addEventListener("submit", async event => {
-    event.preventDefault();
-    if (download.disabled) return;
-    const id = Number(periodId.value);
-    if (!Number.isSafeInteger(id) || id <= 0) {
-        message("Enter a positive clearance period ID.");
-        return;
-    }
-    setBusy(true);
-    message("Preparing report...");
-    try {
-        await downloadClearanceReport(id, format.value);
-        message("Report sent to the browser for download.");
-    } catch (error) {
-        handleError(error);
-    } finally {
-        setBusy(false);
-    }
-});
-
-startPage(async () => {
-    const period = await currentPeriod();
-    if (period) {
-        setText("periodName", period.name);
-        periodId.value = String(period.period_id);
-    } else {
-        setText("periodName", "No clearance period has started.");
-    }
-    setBusy(false);
-});
+initializeReportDownload({ startPage, message, handleError, isPageVisible });

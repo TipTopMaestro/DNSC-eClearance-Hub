@@ -1,5 +1,5 @@
 import { getStudentProfile } from "../../services/student.js";
-import { formatDate, formatDaysRemaining } from "../../shared/format.js";
+import { formatDate, formatDaysRemaining } from "../../utils/format.js";
 import { initializePage, setText, loadClearance, resetSummary, renderSummary } from "./student-page.js";
 
 async function loadDashboard() {

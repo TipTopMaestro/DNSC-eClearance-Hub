@@ -1,4 +1,4 @@
-import { formatDate, formatDaysRemaining } from "../../shared/format.js";
+import { formatDate, formatDaysRemaining } from "../../utils/format.js";
 import { initializePage, setText, setStatus, loadClearance, resetSummary, renderSummary } from "./student-page.js";
 
 const OFFICE_NAMES = {

@@ -1,6 +1,6 @@
 import {
     apiRequest
-} from "../shared/api.js";
+} from "../core/api.js";
 
 
 export function getCurrentPeriod() {
@@ -15,4 +15,13 @@ export function verifyClearanceSlip(token) {
             token: token.trim()
         }
     });
+}
+
+export async function currentPeriod() {
+    try {
+        return await getCurrentPeriod();
+    } catch (error) {
+        if (error.status === 404) return null;
+        throw error;
+    }
 }

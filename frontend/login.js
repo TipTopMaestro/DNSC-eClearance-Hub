@@ -3,11 +3,11 @@ import {
     login,
     getCurrentUser,
     isAuthenticated
-} from "./shared/auth.js";
+} from "./core/auth.js";
 
 import {
     redirectToDashboard
-} from "./shared/navigation.js";
+} from "./core/navigation.js";
 
 
 const form = document.querySelector("#loginForm");

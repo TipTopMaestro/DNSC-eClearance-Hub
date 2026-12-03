@@ -14,3 +14,10 @@ export function formatDaysRemaining(days) {
     if (!Number.isInteger(days) || days < 0) return "—";
     return days + " calendar " + (days === 1 ? "day" : "days") + " remaining";
 }
+
+export function formatDateTime(value) {
+    if (!value) return "—";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "—";
+    return date.toLocaleString("en-PH", { timeZone: "Asia/Manila" }) + " (PH time)";
+}

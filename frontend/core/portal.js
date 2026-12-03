@@ -1,4 +1,9 @@
-
+import { mountInstallButton } from "./pwa.js";
+import { updateOfficeNavigation } from "../components/layout/sidebar.js";
+import { bindLogoutDialog } from "../components/dialogs/logout-dialog.js";
+import {
+    mountPortalShell
+} from "../components/layout/portal-shell.js";
 import { logout } from "./auth.js";
 
 import {
@@ -6,6 +11,8 @@ import {
     redirectToLogin
 } from "./navigation.js";
 
+mountPortalShell();
+mountInstallButton(document.querySelector("[data-portal-header] .header-content"));
 
 const requiredRole = document.body.dataset.role;
 
@@ -17,26 +24,6 @@ const office = document.querySelector("#office");
 const officeInfo = document.querySelector("#officeInfo");
 const logoutBtn = document.querySelector("#logoutBtn");
 const loginLink = document.querySelector("#loginLink");
-
-const logoutDialog = document.createElement("dialog");
-logoutDialog.className = "logout-dialog";
-logoutDialog.setAttribute("aria-labelledby", "logoutDialogTitle");
-logoutDialog.innerHTML = `
-    <div class="logout-dialog-content">
-        <div class="logout-dialog-icon" aria-hidden="true">!</div>
-        <h2 id="logoutDialogTitle">Log out?</h2>
-        <p class="muted">Are you sure you want to end your session?</p>
-        <div class="logout-dialog-actions">
-            <button class="btn btn-outline" type="button" data-cancel-logout>Stay signed in</button>
-            <button class="btn btn-danger" type="button" data-confirm-logout>Log out</button>
-        </div>
-    </div>
-`;
-document.body.append(logoutDialog);
-
-const cancelLogoutBtn = logoutDialog.querySelector("[data-cancel-logout]");
-const confirmLogoutBtn = logoutDialog.querySelector("[data-confirm-logout]");
-
 
 async function initializeDashboard() {
     message.textContent = "Checking your session...";
@@ -56,6 +43,8 @@ async function initializeDashboard() {
             officeInfo.hidden = false;
         }
 
+        if (user.role === "STAFF") updateOfficeNavigation(user.office);
+
         message.textContent = "";
         content.hidden = false;
 
@@ -67,23 +56,7 @@ async function initializeDashboard() {
 }
 
 
-logoutBtn.addEventListener("click", () => {
-    logoutDialog.showModal();
-});
-
-cancelLogoutBtn.addEventListener("click", () => {
-    logoutDialog.close();
-});
-
-logoutDialog.addEventListener("keydown", event => {
-    if (event.key === "Escape") {
-        event.preventDefault();
-        logoutDialog.close();
-    }
-});
-
-confirmLogoutBtn.addEventListener("click", async () => {
-    logoutDialog.close();
+bindLogoutDialog(logoutBtn, async () => {
     logoutBtn.disabled = true;
 
     content.hidden = true;

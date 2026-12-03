@@ -109,21 +109,16 @@ DNSC-eClearance-Hub/
 │   ├── login.js                # Authentication and role redirects
 │   ├── forbidden.html          # Access-denied view
 │   ├── api-test.html           # Temporary development test page
-│   ├── shared/
-│   │   ├── config.js           # API base URL and token key
-│   │   ├── api.js              # Shared HTTP client
-│   │   ├── auth.js             # Authentication and session management
-│   │   ├── navigation.js       # Role routing and page guards
-│   │   └── dashboard.js        # Initial shared dashboard controller
-│   ├── services/
-│   │   └── student.js          # Student API operations
-│   └── pages/
-│       ├── student/
-│       │   └── dashboard.html
-│       ├── staff/
-│       │   └── dashboard.html
-│       └── admin/
-│           └── dashboard.html
+│   ├── offline.html            # Public offline fallback
+│   ├── manifest.json
+│   ├── sw.js
+│   ├── assets/                 # Styles, icons, and vendored jsQR
+│   ├── components/             # Layout, dialogs, and shared UI
+│   ├── core/                   # HTTP, authentication, navigation, and PWA
+│   ├── features/               # Clearance, verification, and reports
+│   ├── services/               # REST endpoint wrappers
+│   ├── utils/                  # DOM and formatting helpers
+│   ├── pages/                  # Student, Staff, and Admin routes
 ├── docs/
 │   ├── api_specification.md
 │   └── data_mapping.md
@@ -131,7 +126,7 @@ DNSC-eClearance-Hub/
 └── README.md
 ```
 
-Staff and Admin JavaScript API services, shared styling, complete role pages, `manifest.json` and `sw.js` will be added in subsequent stages. Ignored local files and directories are generated during setup and may not exist immediately after cloning.
+Ignored local files and directories are generated during setup and may not exist immediately after cloning.
 
 ## 1. Getting started
 
@@ -340,40 +335,16 @@ Login is centralized. The shared authentication module submits credentials, stor
 
 | Module | Responsibility |
 | --- | --- |
-| `shared/config.js` | Central API base URL and token storage key |
-| `shared/api.js` | Fetch requests, JSON serialization, bearer headers and error handling |
-| `shared/auth.js` | Login, logout, authenticated account and role checks |
-| `shared/navigation.js` | Login/dashboard redirects and frontend role guards |
-| `shared/dashboard.js` | Shared initial dashboard behavior |
-| `services/student.js` | Student profile, current period, clearance and slip requests |
+| `core/config.js` | Central API base URL and token storage key |
+| `core/api.js` | Fetch requests, JSON serialization, bearer headers and error handling |
+| `core/auth.js` | Login, logout, authenticated account and role checks |
+| `core/navigation.js` | Login/dashboard redirects and frontend role guards |
+| `core/portal.js` | Shared initial dashboard behavior |
+| `services/student.js` | Student profile, clearance and slip requests |
 
-Do not create separate API clients for individual pages. Add reusable service functions for Staff and Admin in the next API foundation stage. The current client parses JSON responses; report-download support for CSV and XML needs a Blob/file-response extension before the reports UI is implemented.
-
-Example from a JavaScript module in `frontend/pages/student/`:
-
-```javascript
-import { protectPage } from "../../shared/navigation.js";
-import {
-    getStudentProfile,
-    getCurrentPeriod,
-    getMyClearance
-} from "../../services/student.js";
-
-async function loadDashboard() {
-    const user = await protectPage("STUDENT");
-    if (!user) return;
-
-    const [student, period] = await Promise.all([
-        getStudentProfile(),
-        getCurrentPeriod()
-    ]);
-    const clearance = await getMyClearance(period.period_id);
-
-    return { student, period, clearance };
-}
-```
-
-Call this function from the page controller and handle errors with `try/catch`. Use the returned `overall_status`, office statuses and deadline values rather than recalculating business rules. Do not hardcode a period ID in the final UI. Handle HTTP 404 from `/deadlines/current` when no period has started, and show a clear message if slip issuance returns HTTP 409 because clearance is incomplete.
+Use the endpoint wrappers in `frontend/services/`. For page scaffolding,
+permission checks, feature reuse, and PWA verification, see the
+[frontend architecture guide](docs/frontend_architecture.md).
 
 ## 5. REST API reference
 

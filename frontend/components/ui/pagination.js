@@ -1,10 +1,12 @@
-import { renderRows, setText, handleError, isPageVisible } from "./admin-page.js";
+import { renderRows } from "./table.js";
+import { setText } from "../../utils/dom.js";
+import { isPageVisible } from "../../core/page-state.js";
 
 // Request one extra row to determine whether another page exists.
 // No invented total counts; the backend supports up to 100 rows per request.
 const PAGE_SIZE = 20;
 
-export function createHistoryPager({ fetchRows, fields, message, onBusy = () => {} }) {
+export function createHistoryPager({ fetchRows, fields, message, handleError, onBusy = () => {} }) {
     const previous = document.querySelector("#prevBtn");
     const next = document.querySelector("#nextBtn");
     const refresh = document.querySelector("#refreshBtn");

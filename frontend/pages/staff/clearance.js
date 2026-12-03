@@ -1,3 +1,4 @@
+import { setStatus } from "../../components/ui/status.js";
 import { getStudents, getOfficeClearance, updateOfficeClearance } from "../../services/staff.js";
 import { startPage, setText, message, currentPeriod, handleError, isPageVisible, formatDateTime } from "./staff-page.js";
 
@@ -48,8 +49,7 @@ function renderRecord(data) {
     setText("selectedStudent", (student?.full_name ?? data.student_id) + " (" + data.student_id + ")");
     setText("recordOffice", data.office);
     const status = document.querySelector("#recordStatus");
-    status.className = "status " + (data.status === "CLEARED" ? "status-cleared" : "status-hold");
-    status.textContent = data.status;
+    setStatus(status, data.status);
     setText("recordReason", data.reason);
     setText("recordUpdated", formatDateTime(data.updated_at));
     decision.value = data.status;

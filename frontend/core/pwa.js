@@ -1,9 +1,7 @@
 
 let installPrompt = null;
 
-const installContainer =
-    document.querySelector(".login-card") ||
-    document.querySelector(".header-content");
+let installContainer;
 
 const installButton = document.createElement("button");
 
@@ -12,9 +10,13 @@ installButton.className = "btn btn-outline pwa-install";
 installButton.textContent = "Install App";
 installButton.hidden = true;
 
-if (installContainer) {
-    installContainer.appendChild(installButton);
+export function mountInstallButton(container) {
+    if (!container || installContainer === container) return;
+    installContainer = container;
+    container.append(installButton);
 }
+
+mountInstallButton(document.querySelector(".login-card"));
 
 
 // Display the installation button when supported.

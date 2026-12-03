@@ -4,17 +4,19 @@ import {
 } from "../../services/admin.js";
 
 import {
+    handleError,
     startPage,
     message
 } from "./admin-page.js";
 
 import {
     createHistoryPager
-} from "./history.js";
+} from "../../components/ui/pagination.js";
 
 
 startPage(async () => {
     const pager = createHistoryPager({
+        handleError,
         fetchRows: getAuditLogs,
 
         fields: [

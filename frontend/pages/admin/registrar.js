@@ -1,6 +1,6 @@
 import { syncRegistrar, getRegistrarRejections } from "../../services/admin.js";
 import { startPage, setText, message, handleError, isPageVisible } from "./admin-page.js";
-import { createHistoryPager } from "./history.js";
+import { createHistoryPager } from "../../components/ui/pagination.js";
 
 const syncButton = document.querySelector("#syncBtn");
 const form = document.querySelector("#lookupForm");
@@ -24,6 +24,7 @@ function controls() {
 
 startPage(() => {
     const pager = createHistoryPager({
+        handleError,
         fetchRows: async (limit, offset) => {
             const response = await getRegistrarRejections(selectedRun, limit, offset);
             return response.items;
