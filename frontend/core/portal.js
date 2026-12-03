@@ -1,5 +1,6 @@
 import { mountInstallButton } from "./pwa.js";
 import { updateOfficeNavigation } from "../components/layout/sidebar.js";
+import { updateHeaderProfile } from "../components/layout/header.js";
 import { bindLogoutDialog } from "../components/dialogs/logout-dialog.js";
 import {
     mountPortalShell
@@ -27,7 +28,7 @@ function showPortalStatus(text) {
 async function initializePortal() {
     try {
         mountPortalShell();
-        mountInstallButton(document.querySelector("[data-portal-header] .header-content"));
+        mountInstallButton(document.querySelector("[data-portal-header] .header-actions"));
         bindPortalLogout(document.querySelector("#logoutBtn"));
     } catch (error) {
         console.error("Portal layout initialization failed.", error);
@@ -43,6 +44,7 @@ async function initializePortal() {
             return;
         }
 
+        updateHeaderProfile(user);
         document.querySelector("#username").textContent = user.username;
         document.querySelector("#role").textContent = user.role;
 

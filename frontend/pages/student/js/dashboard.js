@@ -1,5 +1,6 @@
 import { getStudentProfile } from "../../../services/student.js";
 import { formatDate, formatDaysRemaining } from "../../../utils/format.js";
+import { updateHeaderProfile } from "../../../components/layout/header.js";
 import { initializePage, setText, loadClearance, resetSummary, renderSummary } from "./student-page.js";
 
 async function loadDashboard() {
@@ -18,6 +19,11 @@ async function loadDashboard() {
         ? student.full_name.trim()
         : "Student";
     setText("studentName", fullName);
+    updateHeaderProfile({
+        full_name: fullName,
+        role: "STUDENT",
+        student_id: student.student_id
+    });
     setText("studentId", student.student_id || "—");
     const yearLevels = ["", "First year", "Second year", "Third year", "Fourth year"];
     const yearLevel = Number.isInteger(student.year_level)

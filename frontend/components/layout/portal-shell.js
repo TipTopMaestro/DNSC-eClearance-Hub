@@ -2,7 +2,10 @@ import { createAccountHeading } from "./page-heading.js";
 
 import { createHeader } from "./header.js";
 
-import { createSidebar } from "./sidebar.js";
+import {
+    bindSidebarNavigation,
+    createSidebar
+} from "./sidebar.js";
 
 
 export function mountPortalShell() {
@@ -17,10 +20,11 @@ export function mountPortalShell() {
     );
 
     const account = document.querySelector("[data-portal-account]");
+    const shell = document.querySelector("#dashboard");
 
     if (header?.dataset.mounted === "true") return;
 
-    if (!header || !sidebar || !account) {
+    if (!header || !sidebar || !account || !shell) {
         throw new Error(
             "Portal layout is incomplete."
         );
@@ -42,6 +46,8 @@ export function mountPortalShell() {
     sidebar.replaceChildren(
         createSidebar(role)
     );
+
+    bindSidebarNavigation(shell);
 
     account.replaceWith(createAccountHeading(role));
 

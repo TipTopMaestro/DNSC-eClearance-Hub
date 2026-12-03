@@ -20,7 +20,7 @@ frontend/
   components/
     dialogs/ logout-dialog.js
     layout/ portal-shell.js, header.js, sidebar.js, page-heading.js
-    ui/ status.js, progress.js, table.js, pagination.js
+    ui/ icon.js, status.js, progress.js, table.js, pagination.js
   core/ api.js, auth.js, config.js, navigation.js, portal.js, page-state.js, pwa.js
   features/
     clearance/ clearance-summary.js
@@ -70,6 +70,16 @@ flowchart LR
 
 FastAPI remains authoritative for role and office authorization. Hiding a link
 in the frontend is a usability measure, not an access-control boundary.
+
+The shared portal shell uses a collapsible desktop sidebar. Its preference is
+stored in `localStorage` under `dnsc-e-clearance-sidebar-collapsed`. At widths
+below 1024px, navigation becomes an off-canvas drawer with a backdrop, focus
+containment, Escape/link dismissal, and scroll locking. Role navigation entries
+declare their static SVG icon in `config/navigation.js`; route and office access
+rules remain unchanged. The header account disclosure uses identity fields
+returned by `/api/v1/auth/me`, and the Student dashboard adds the profile name
+from `/api/v1/students/me` when available. It retains the shared logout
+confirmation.
 
 ## Add a protected page
 
@@ -139,7 +149,11 @@ Admin.
 ## Tailwind design system
 
 `assets/css/input.css` imports Tailwind and declares the DNSC semantic tokens
-with Tailwind v4's CSS-first `@theme` syntax. It also registers the HTML and
+with Tailwind v4's CSS-first `@theme` syntax. The current palette uses primary
+`#147352`, dark `#105E44`, deeper green `#0D503B`, neutral background `#F5F7F6`,
+white surfaces, and restrained semantic status colors. The desktop rail is
+248px expanded and 76px collapsed from 1024px up; narrower screens use a
+320px-maximum mobile drawer. It also registers the HTML and
 JavaScript source trees so classes in generated components and controllers are
 discovered. The portal shell uses a deep-green navigation rail, a white top
 bar, a soft neutral canvas, and rounded elevated cards. Repeated controls and
