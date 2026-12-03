@@ -203,6 +203,17 @@
         outline-color: var(--color-primary);
     }
 
+    .app-header .sidebar-control {
+        color: var(--color-primary);
+        border-color: var(--color-control-border);
+        background-color: var(--color-surface);
+    }
+
+    .app-header .sidebar-control:hover:not(:disabled) {
+        border-color: var(--color-primary);
+        background-color: var(--color-primary-soft);
+    }
+
     .app-shell {
         height: calc(100vh - 24px);
         height: calc(100dvh - 24px);
@@ -219,6 +230,11 @@
     }
 
     body[data-role] {
+        display: flow-root;
+        min-height: 0;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
         background: var(--color-surface);
     }
 
@@ -1290,10 +1306,11 @@
     }
 
     .app-shell {
-        display: block;
-        height: auto;
-        min-height: 100vh;
-        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
         margin: 0;
         overflow: visible;
         border-radius: 0;
@@ -1302,6 +1319,7 @@
 
     .app-header {
         position: sticky;
+        flex: 0 0 auto;
         top: 0;
         z-index: 40;
         grid-column: auto;
@@ -1430,7 +1448,10 @@
 
     .shell-content {
         max-width: none;
-        overflow: visible;
+        flex: 1 1 0;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
         grid-column: auto;
         grid-row: auto;
         border-radius: 0;
@@ -1575,7 +1596,10 @@
 
 @media print {
     body.slip-page {
+        min-height: 0;
+        height: auto;
         min-width: 0;
+        overflow: visible;
         color: #111;
         background: #fff;
         font-size: 11pt;

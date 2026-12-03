@@ -46,7 +46,7 @@ export function createSidebar(role) {
 
     const topbar = document.createElement("div");
     topbar.className = "sidebar-topbar";
-    topbar.append(createBrand(), createCollapseToggle(), createCloseToggle());
+    topbar.append(createBrand(), createCloseToggle());
 
     const fragment = document.createDocumentFragment();
     fragment.append(topbar, navigation);
@@ -233,15 +233,6 @@ function createBrand() {
     name.append(subtitle);
     brand.append(mark, name);
     return brand;
-}
-
-function createCollapseToggle() {
-    const toggle = document.createElement("button");
-    toggle.className = "btn btn-outline sidebar-control sidebar-collapse-toggle";
-    toggle.type = "button";
-    toggle.setAttribute("aria-expanded", "true");
-    toggle.replaceChildren(createIcon("chevron-left"));
-    return toggle;
 }
 
 function createCloseToggle() {

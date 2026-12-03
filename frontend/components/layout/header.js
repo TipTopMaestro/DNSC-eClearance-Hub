@@ -26,10 +26,16 @@ export function createHeader(role) {
     menuToggle.setAttribute("aria-expanded", "false");
     menuToggle.append(createIcon("menu"));
 
+    const collapseToggle = document.createElement("button");
+    collapseToggle.className = "btn btn-outline sidebar-control sidebar-collapse-toggle";
+    collapseToggle.type = "button";
+    collapseToggle.setAttribute("aria-expanded", "true");
+    collapseToggle.append(createIcon("chevron-left"));
+
     const title = document.createElement("h1");
     title.className = "app-title";
     title.textContent = "DNSC e-Clearance Hub";
-    start.append(menuToggle, title);
+    start.append(menuToggle, collapseToggle, title);
 
     const actions = document.createElement("div");
     actions.className = "header-actions";

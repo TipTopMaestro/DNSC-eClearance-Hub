@@ -74,12 +74,16 @@ in the frontend is a usability measure, not an access-control boundary.
 The shared portal shell uses a collapsible desktop sidebar. Its preference is
 stored in `localStorage` under `dnsc-e-clearance-sidebar-collapsed`. At widths
 below 1024px, navigation becomes an off-canvas drawer with a backdrop, focus
-containment, Escape/link dismissal, and scroll locking. Role navigation entries
-declare their static SVG icon in `config/navigation.js`; route and office access
-rules remain unchanged. The header account disclosure uses identity fields
+containment, Escape/link dismissal, and scroll locking. The desktop collapse
+control appears in the header immediately before the title. Role navigation
+entries declare their static SVG icon in `config/navigation.js`; route and office
+access rules remain unchanged. The header account disclosure uses identity fields
 returned by `/api/v1/auth/me`, and the Student dashboard adds the profile name
 from `/api/v1/students/me` when available. It retains the shared logout
-confirmation.
+confirmation. Protected pages fit the viewport without document scrolling;
+the main workspace is the keyboard-focusable scroll region when page content
+exceeds the available height. The clearance-slip print stylesheet restores
+normal document flow.
 
 ## Add a protected page
 

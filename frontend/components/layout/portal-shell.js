@@ -39,6 +39,12 @@ export function mountPortalShell() {
         );
     }
 
+    const pageContent = shell.querySelector(".shell-content");
+    if (!pageContent) {
+        throw new Error("Portal page content is missing.");
+    }
+    pageContent.tabIndex = 0;
+
     header.replaceChildren(
         createHeader(role)
     );
