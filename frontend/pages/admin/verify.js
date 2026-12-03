@@ -1,12 +1,13 @@
 import { verifyClearanceSlip } from "../../services/common.js";
 import { startPage, setText, message, handleError, isPageVisible, formatDateTime } from "./admin-page.js";
-
+import {createQrScanner} from "../../shared/qr-scanner.js";
 const form = document.querySelector("#verifyForm");
 const token = document.querySelector("#token");
 const submit = document.querySelector("#verifyBtn");
 const clear = document.querySelector("#clearBtn");
 const result = document.querySelector("#verificationResult");
 const details = document.querySelector("#verifiedDetails");
+let scanner = null;
 
 function resetResult() {
     result.hidden = true;
@@ -16,9 +17,12 @@ function resetResult() {
 
 function setBusy(busy) {
     const disabled = busy || !isPageVisible();
+
     token.disabled = disabled;
     submit.disabled = disabled;
     clear.disabled = disabled;
+
+    scanner?.setBusy(disabled);
 }
 
 form.addEventListener("submit", async event => {
@@ -63,16 +67,52 @@ form.addEventListener("submit", async event => {
     }
 });
 
+
 startPage(() => {
+
+    scanner = createQrScanner({
+
+        onStart() {
+            token.value = "";
+            resetResult();
+            message("");
+        },
+
+        onToken(scannedToken) {
+            token.value = scannedToken;
+
+            resetResult();
+
+            message(
+                "QR token captured successfully. " +
+                "Select Verify slip to continue."
+            );
+
+            token.focus();
+        }
+    });
+
+
     clear.addEventListener("click", () => {
+        scanner?.stop("Scanner cleared.");
+
         token.value = "";
+
         resetResult();
         message("");
+
         token.focus();
     });
+
+
     token.addEventListener("input", () => {
+        scanner?.stop("Manual token entry.");
+
         resetResult();
         message("");
     });
+
+
     setBusy(false);
 });
+
