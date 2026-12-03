@@ -177,6 +177,7 @@ def create_clearance_period(
     }
 
 #BATCH FILES IMPORTS
+
 @router.get("/imports")
 def get_imports(
     limit: int = Query(default=100, ge=1, le=100),
@@ -185,17 +186,45 @@ def get_imports(
 ):
     with get_db() as conn:
         rows = conn.execute("""
-            SELECT batch_id, office, period_id,
-                   filename, source_created_at,
-                   processed_at, accepted_count,
-                   rejected_count
-            FROM import_batches
-            ORDER BY processed_at DESC, batch_id DESC
+            SELECT
+                b.batch_id,
+                b.office,
+                b.period_id,
+                b.filename,
+                b.source_created_at,
+                b.processed_at,
+                b.accepted_count,
+                b.rejected_count,
+
+                CASE
+                    WHEN p.batch_id IS NULL THEN 'IMPORT'
+                    ELSE 'UPLOAD'
+                END AS source,
+
+                p.actor_user_id,
+
+                COALESCE(
+                    u.username,
+                    'SYSTEM_IMPORT'
+                ) AS username
+
+            FROM import_batches AS b
+
+            LEFT JOIN import_upload_actors AS p
+                ON b.batch_id = p.batch_id
+
+            LEFT JOIN users AS u
+                ON p.actor_user_id = u.user_id
+
+            ORDER BY
+                b.processed_at DESC,
+                b.batch_id DESC
+
             LIMIT ? OFFSET ?
         """, (limit, offset)).fetchall()
 
         return [dict(row) for row in rows]
-    
+
 #Rejected Logs
 @router.get("/rejections")
 def get_rejections(
@@ -257,8 +286,8 @@ def get_audit_logs(
 
                 SELECT
                     a.audit_id,
-                    NULL AS actor_user_id,
-                    'SYSTEM_IMPORT' AS username,
+                    p.actor_user_id,
+                    COALESCE(u.username, 'SYSTEM_IMPORT') AS username,
                     a.student_id,
                     b.period_id,
                     b.office,
@@ -273,13 +302,22 @@ def get_audit_logs(
                     a.new_status,
                     a.reason,
                     a.created_at,
-                    'IMPORT' AS source,
+                    CASE
+                        WHEN p.batch_id IS NULL THEN 'IMPORT'
+                        ELSE 'UPLOAD'
+                    END AS source,
                     a.batch_id
 
                 FROM import_clearance_audits AS a
 
                 JOIN import_batches AS b
                     ON a.batch_id = b.batch_id
+                    
+                LEFT JOIN import_upload_actors AS p
+                    ON a.batch_id = p.batch_id
+
+                LEFT JOIN users AS u
+                    ON p.actor_user_id = u.user_id
             )
 
             ORDER BY

@@ -44,3 +44,22 @@ export function updateOfficeClearance(
         }
     );
 }
+
+
+export function uploadOfficeImport(
+    file,
+    periodId
+) {
+    const params = new URLSearchParams({
+        period_id: String(periodId),
+        filename: file.name
+    });
+
+    return apiRequest(
+        `/staff/imports?${params}`,
+        {
+            method: "POST",
+            body: file
+        }
+    );
+}
