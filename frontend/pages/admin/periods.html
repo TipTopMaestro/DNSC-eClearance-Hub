@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,17 +8,17 @@
     <link rel="stylesheet" href="../../assets/css/output.css">
     <meta name="theme-color" content="#147352">
 
-    <link rel="manifest"
-          href="../../manifest.json">
+    <link rel="manifest" href="../../manifest.json">
 
-    <link rel="apple-touch-icon"
-          href="../../assets/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="../../assets/icons/icon-192.png">
 
 
 </head>
+
 <body data-role="ADMIN">
     <div class="container">
-        <p id="message" class="message" role="status">Loading the portal. If this message stays on screen, reload the page.</p>
+        <p id="message" class="message" role="status">Loading the portal. If this message stays on screen, reload the
+            page.</p>
         <a id="loginLink" href="../../login.html" hidden>Return to login</a>
         <noscript>JavaScript is required to use this application.</noscript>
     </div>
@@ -38,43 +39,136 @@
                     <p>Start date: <span id="currentStart">—</span></p>
                     <p>Deadline: <span id="currentDeadline">—</span></p>
                     <p id="periodStatus" class="muted"></p>
-                    <button id="refreshBtn" type="button" class="btn btn-outline" disabled>Refresh current period</button>
+                    <button id="refreshBtn" type="button" class="btn btn-outline" disabled>Refresh current
+                        period</button>
                 </section>
+
                 <section class="card">
-                    <h3>Create Clearance Period</h3>
-                    <p class="muted">The backend calculates the deadline using working days and Philippine holidays. Overlapping periods are rejected.</p>
+
+                    <h3 id="formTitle">
+                        Create Clearance Period
+                    </h3>
+
+                    <p class="muted">
+                        Create a new period or update an existing one.
+                        Deadlines are calculated using working days
+                        and Philippine holidays.
+                    </p>
+
+                    <div class="form-group">
+
+                        <label for="periodSelector">
+                            Select clearance period
+                        </label>
+
+                        <select id="periodSelector" class="form-control" disabled>
+                            <option value="">
+                                Create a new period
+                            </option>
+                        </select>
+
+                    </div>
+
+                    <p id="existingDeadline" class="muted" hidden></p>
+
                     <form id="periodForm">
+
                         <div class="form-group">
-                            <label for="name">Period name</label>
+
+                            <label for="name">
+                                Period name
+                            </label>
+
                             <input id="name" class="form-control" maxlength="100" required disabled>
+
                         </div>
+
                         <div class="grid-two">
+
                             <div class="form-group">
-                                <label for="startDate">Start date</label>
-                                <input id="startDate" class="form-control" type="date" min="2000-01-01" max="2098-12-31" required disabled>
+
+                                <label for="startDate">
+                                    Start date
+                                </label>
+
+                                <input id="startDate" class="form-control" type="date" min="2000-01-01" max="2098-12-31"
+                                    required disabled>
+
+                                <p id="startDateHelp" class="muted"></p>
+
                             </div>
+
                             <div class="form-group">
-                                <label for="workingDays">Working days</label>
-                                <input id="workingDays" class="form-control" type="number" min="1" max="365" step="1" value="10" required disabled>
+
+                                <label for="workingDays">
+                                    Working days
+                                </label>
+
+                                <input id="workingDays" class="form-control" type="number" min="1" max="365" step="1"
+                                    value="10" disabled>
+
+                                <p id="workingDaysHelp" class="muted">
+                                    Enter 1–365 working days.
+                                </p>
+
                             </div>
+
                         </div>
-                        <button id="createBtn" class="btn btn-primary" type="submit" disabled>Create period</button>
+
+                        <div class="page-actions">
+
+                            <button id="createBtn" class="btn btn-primary" type="submit" disabled>
+                                Create period
+                            </button>
+
+                            <button id="cancelEditBtn" class="btn btn-outline" type="button" hidden disabled>
+                                Cancel editing
+                            </button>
+
+                        </div>
+
                     </form>
+
                 </section>
+
+
                 <section id="createdResult" class="card" hidden>
-                    <h3>Created Period</h3>
+
+                    <h3 id="resultTitle">
+                        Clearance Period Saved
+                    </h3>
+
                     <dl class="record-details">
-                        <dt>Period ID</dt><dd id="createdId"></dd>
-                        <dt>Name</dt><dd id="createdName"></dd>
-                        <dt>Start date</dt><dd id="createdStart"></dd>
-                        <dt>Working days</dt><dd id="createdDays"></dd>
-                        <dt>Calculated deadline</dt><dd id="createdDeadline"></dd>
+
+                        <dt>Period ID</dt>
+                        <dd id="createdId"></dd>
+
+                        <dt>Name</dt>
+                        <dd id="createdName"></dd>
+
+                        <dt>Start date</dt>
+                        <dd id="createdStart"></dd>
+
+                        <dt>Working days used</dt>
+                        <dd id="createdDays"></dd>
+
+                        <dt>Deadline</dt>
+                        <dd id="createdDeadline"></dd>
+
                     </dl>
-                    <p class="muted">A future period may not appear as the current period until its start date.</p>
+
+                    <p class="muted">
+                        Future periods become current when their
+                        starting date is reached, subject to the
+                        existing period selection rules.
+                    </p>
+
                 </section>
+
             </main>
         </div>
     </div>
     <script type="module" src="./js/periods.js"></script>
 </body>
+
 </html>

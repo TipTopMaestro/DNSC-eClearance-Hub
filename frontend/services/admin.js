@@ -45,6 +45,28 @@ export function createClearancePeriod(body) {
 }
 
 
+export function getClearancePeriods() {
+    return apiRequest("/admin/periods");
+}
+
+
+export function updateClearancePeriod(
+    periodId,
+    body
+) {
+    const id = encodeURIComponent(periodId);
+
+    return apiRequest(
+        `/admin/periods/${id}`,
+        {
+            method: "PATCH",
+            body
+        }
+    );
+}
+
+
+
 // Library and Accounting import history.
 export function getImportHistory(
     limit = 100,
