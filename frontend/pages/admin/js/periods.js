@@ -48,6 +48,7 @@ const existingDeadline =
 
 let periods = [];
 let busy = false;
+let periodsReady = false;
 
 
 // Return the selected existing period,
@@ -60,14 +61,20 @@ function selectedPeriod() {
 
 
 // Enable and disable controls consistently.
+
 function controls() {
-    const disabled =
+    const unavailable =
         busy || !isPageVisible();
+
+    const disabled =
+        unavailable || !periodsReady;
 
     const selected = selectedPeriod();
 
+    // Refresh remains available after a conflict.
+    refresh.disabled = unavailable;
+
     for (const element of [
-        refresh,
         selector,
         name,
         days,
@@ -81,6 +88,7 @@ function controls() {
         disabled ||
         selected?.start_date_locked === true;
 }
+
 
 
 function setBusy(value) {
@@ -235,24 +243,35 @@ function renderOptions(preferredId = "") {
 
 // Retrieve the complete period list and
 // current period through the existing APIs.
+
 async function loadData(preferredId = "") {
+    periodsReady = false;
+
     const [records, current] =
         await Promise.all([
             getClearancePeriods(),
             currentPeriod()
         ]);
 
-    if (!Array.isArray(records)) {
+    if (
+        !Array.isArray(records) ||
+        records.some(period =>
+            !Number.isSafeInteger(period.version) ||
+            period.version < 1
+        )
+    ) {
         throw new Error(
             "Unexpected clearance period response."
         );
     }
 
     periods = records;
+    periodsReady = true;
 
     renderCurrent(current);
     renderOptions(preferredId);
 }
+
 
 
 // Refresh all period information.
@@ -300,6 +319,21 @@ async function savePeriod(event) {
         start_date: startDate.value,
         working_days: workingDays
     };
+    // Only existing periods require a version.
+    if (selected) {
+        if (
+            !Number.isSafeInteger(selected.version) ||
+            selected.version < 1
+        ) {
+            message(
+                "Invalid period version. Refresh the period list."
+            );
+
+            return;
+        }
+
+        body.version = selected.version;
+    }
 
     if (
         !body.name ||
@@ -423,22 +457,50 @@ async function savePeriod(event) {
         }
 
     } catch (error) {
-        handleError(error);
 
-        if (
-            (error.status === 0 ||
-             error.status >= 500) &&
-            isPageVisible()
-        ) {
+        const staleVersion =
+            error.status === 409 &&
+            error.data?.detail?.code ===
+                "STALE_PERIOD_VERSION";
+
+        if (staleVersion) {
+
+            // Preserve the administrator's draft.
+            // Block further updates until refreshed.
+            periodsReady = false;
+
             message(
-                "The save outcome could not be confirmed. " +
-                "Refresh the period list before retrying."
+                "Another administrator updated this " +
+                "clearance period. Your changes were " +
+                "not saved. Review your draft, then " +
+                "refresh the period before editing again."
             );
+
+        } else {
+
+            handleError(error);
+
+            if (
+                (
+                    error.status === 0 ||
+                    error.status >= 500
+                ) &&
+                isPageVisible()
+            ) {
+                periodsReady = false;
+
+                message(
+                    "The save outcome could not be " +
+                    "confirmed. Refresh the period " +
+                    "list before retrying."
+                );
+            }
         }
 
     } finally {
         setBusy(false);
     }
+
 }
 
 

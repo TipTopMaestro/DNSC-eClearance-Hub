@@ -8,6 +8,9 @@ class PeriodConflictError(Exception):
 class PeriodNotFoundError(Exception):
     pass
 
+class StalePeriodError(PeriodConflictError):
+    pass
+
 from app.utils.dates import today_ph
 
 
@@ -166,13 +169,14 @@ def get_current_period(today: date):
 
 
 
+
 def update_period(
     period_id: int,
     name: str,
     start_date: date,
     deadline: date,
     *,
-    expected: dict
+    expected_version: int
 ):
     name = name.strip()
 
@@ -189,6 +193,7 @@ def update_period(
     with get_db() as conn:
         conn.execute("BEGIN IMMEDIATE")
 
+        # 1. Retrieve the existing period.
         existing = conn.execute("""
             SELECT *
             FROM clearance_periods
@@ -202,20 +207,19 @@ def update_period(
                 "Clearance period not found."
             )
 
-        # Prevent overwriting a concurrent update
-        # made during deadline calculation.
-        if dict(existing) != expected:
-            raise PeriodConflictError(
-                "The period changed during this request. "
-                "Refresh and try again."
+        # 2. Detect stale administrator forms.
+        if existing["version"] != expected_version:
+            raise StalePeriodError(
+                "This clearance period has changed. "
+                "Refresh and review it before saving."
             )
 
+        # 3. Preserve the starting date of
+        # periods that have already started.
         original_start = date.fromisoformat(
             existing["start_date"]
         )
 
-        # Preserve the start date of periods
-        # that have already started.
         if (
             original_start <= today_ph()
             and start_date != original_start
@@ -225,7 +229,7 @@ def update_period(
                 "period cannot be changed."
             )
 
-        # Exclude this period from conflict checks.
+        # 4. Reject conflicts with other periods.
         check_period_conflicts(
             conn,
             name,
@@ -234,20 +238,32 @@ def update_period(
             exclude_id=period_id
         )
 
-        conn.execute("""
+        # 5. Atomically update the matching version.
+        cursor = conn.execute("""
             UPDATE clearance_periods
             SET
                 name = ?,
                 start_date = ?,
-                deadline = ?
+                deadline = ?,
+                version = version + 1
             WHERE period_id = ?
+                AND version = ?
         """, (
             name,
             start_date.isoformat(),
             deadline.isoformat(),
-            period_id
+            period_id,
+            expected_version
         ))
 
+        # 6. Ensure exactly one row was updated.
+        if cursor.rowcount != 1:
+            raise StalePeriodError(
+                "This clearance period has changed. "
+                "Refresh and review it before saving."
+            )
+
+        # 7. Return the committed update's values.
         updated = conn.execute("""
             SELECT *
             FROM clearance_periods
@@ -257,3 +273,4 @@ def update_period(
         )).fetchone()
 
         return dict(updated)
+
