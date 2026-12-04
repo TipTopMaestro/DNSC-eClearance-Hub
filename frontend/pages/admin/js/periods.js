@@ -12,6 +12,7 @@ import {
     handleError,
     isPageVisible
 } from "./admin-page.js";
+import { showNotification } from "../../../components/ui/notification.js";
 
 const refresh = document.querySelector("#refreshBtn");
 const openCreateDialog = document.querySelector("#openCreateDialog");
@@ -265,12 +266,6 @@ async function saveCurrentPeriod(event) {
     }
     body.version = currentRecord.version;
 
-    if (!window.confirm(
-        "Update this clearance period?\n\nExisting clearance records will be preserved."
-    )) {
-        return;
-    }
-
     result.hidden = true;
     setBusy(true);
     message("Updating current clearance period...");
@@ -287,6 +282,7 @@ async function saveCurrentPeriod(event) {
         );
         updateForm.hidden = true;
         message("Clearance period updated.");
+        showNotification("Clearance period updated.");
         await refreshAfterSave();
     } catch (error) {
         const staleVersion =
@@ -343,6 +339,7 @@ async function createPeriod(event) {
         createForm.reset();
         createDays.value = "10";
         message("Clearance period created.");
+        showNotification("Clearance period created.");
         await refreshAfterSave();
     } catch (error) {
         handleError(error, text => {

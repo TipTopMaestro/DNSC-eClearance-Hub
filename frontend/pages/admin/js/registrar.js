@@ -1,6 +1,7 @@
 import { syncRegistrar, getRegistrarRejections } from "../../../services/admin.js";
 import { startPage, setText, message, handleError, isPageVisible } from "./admin-page.js";
 import { createHistoryPager } from "../../../components/ui/pagination.js";
+import { showNotification } from "../../../components/ui/notification.js";
 
 const syncButton = document.querySelector("#syncBtn");
 const form = document.querySelector("#lookupForm");
@@ -54,7 +55,7 @@ startPage(() => {
     });
 
     syncButton.addEventListener("click", async () => {
-        if (syncButton.disabled || !window.confirm("Synchronize the student masterlist from the configured Registrar source?")) return;
+        if (syncButton.disabled) return;
         syncing = true;
         controls();
         pager.clear();
@@ -74,6 +75,10 @@ startPage(() => {
             selectedRun = response.sync_id;
             runInput.value = String(selectedRun);
             message("Synchronization completed.");
+            showNotification(
+                "Registrar sync complete: " + response.accepted +
+                " accepted, " + response.rejected + " rejected."
+            );
             await pager.reset();
         } catch (error) {
             handleError(error);
