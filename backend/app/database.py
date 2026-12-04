@@ -32,6 +32,23 @@ def get_db():
         conn.close()
 
 
+def migrate_clearance_period_version(conn):
+    columns = {
+        row["name"]
+        for row in conn.execute(
+            "PRAGMA table_info(clearance_periods)"
+        ).fetchall()
+    }
+
+    if "version" not in columns:
+        conn.execute("""
+            ALTER TABLE clearance_periods
+            ADD COLUMN version
+                INTEGER NOT NULL DEFAULT 1
+                CHECK(version >= 1)
+        """)
+
+
 def init_db():
     with get_db() as conn:
         conn.executescript("""
@@ -94,7 +111,10 @@ def init_db():
                 period_id INTEGER PRIMARY KEY AUTOINCREMENT,
                 name TEXT UNIQUE NOT NULL,
                 start_date TEXT NOT NULL,
-                deadline TEXT NOT NULL
+                deadline TEXT NOT NULL,
+
+                version INTEGER NOT NULL DEFAULT 1
+                    CHECK(version >= 1)
             );
 
             CREATE TABLE IF NOT EXISTS clearance_records (
@@ -135,6 +155,10 @@ def init_db():
                 )
             );
         """)
+        # Serialize schema migration operations.
+        conn.execute("BEGIN IMMEDIATE")
+
+        migrate_clearance_period_version(conn)
 
 def init_additional_tables():
     with get_db() as conn:
