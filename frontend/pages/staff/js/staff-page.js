@@ -12,8 +12,8 @@ export function message(text) {
   setText("staffMessage", text);
 }
 
-export function handleError(error) {
-  handlePageError(error, message);
+export function handleError(error, notify = message) {
+  handlePageError(error, notify);
 }
 
 export async function startPage(

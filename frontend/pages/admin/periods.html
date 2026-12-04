@@ -109,10 +109,15 @@
 
     <dialog id="createPeriodDialog" class="period-dialog" aria-labelledby="createPeriodTitle">
         <div class="period-dialog-content">
-            <h2 id="createPeriodTitle">Create Clearance Period</h2>
-            <p class="muted">
-                Deadlines are calculated using working days and Philippine holidays.
-            </p>
+            <div class="period-dialog-heading">
+                <span class="period-dialog-icon" aria-hidden="true">+</span>
+                <div>
+                    <h2 id="createPeriodTitle">Create Clearance Period</h2>
+                    <p class="muted">
+                        Deadlines use working days and Philippine holidays.
+                    </p>
+                </div>
+            </div>
             <p id="createDialogMessage" class="message" role="status" aria-live="polite"></p>
             <form id="createPeriodForm">
                 <div class="form-group">

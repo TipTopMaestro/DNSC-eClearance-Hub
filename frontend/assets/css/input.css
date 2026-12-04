@@ -1243,12 +1243,13 @@
 
     .logout-dialog,
     .period-dialog {
-        @apply max-w-none overflow-auto rounded-xl border border-border bg-surface p-0 text-text shadow-xl;
+        @apply max-w-none overflow-auto rounded-2xl border border-border bg-surface p-0 text-text shadow-2xl;
         position: fixed;
         inset: 0;
         margin: auto;
         width: min(440px, calc(100vw - 32px));
         max-height: calc(100vh - 32px);
+        color-scheme: light;
     }
 
     .period-dialog {
@@ -1257,8 +1258,8 @@
 
     .logout-dialog::backdrop,
     .period-dialog::backdrop {
-        background: rgb(15 33 25 / 48%);
-        backdrop-filter: blur(2px);
+        background: rgb(10 27 19 / 58%);
+        backdrop-filter: blur(4px);
     }
 
     .logout-dialog-content {
@@ -1269,14 +1270,28 @@
         padding: clamp(18px, 3vw, 28px);
     }
 
+    .period-dialog-heading {
+        @apply mb-6 flex items-start gap-3.5;
+    }
+
+    .logout-dialog-heading {
+        @apply mb-6 flex items-start gap-3.5;
+    }
+
+    .period-dialog-icon {
+        @apply grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 font-bold text-primary;
+        font-size: 1.3rem;
+    }
+
     .logout-dialog-icon {
-        @apply mb-4 grid size-10 place-items-center rounded-lg border border-danger/20 bg-danger-soft font-extrabold text-danger;
+        @apply grid size-11 shrink-0 place-items-center rounded-xl border border-danger/20 bg-danger-soft font-extrabold text-danger;
     }
 
     .logout-dialog h2,
     .period-dialog h2 {
-        @apply mb-1.5;
-        font-size: 1.3rem;
+        @apply mb-1 font-bold tracking-tight;
+        font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+        line-height: 1.2;
     }
 
     .logout-dialog p,
@@ -1284,9 +1299,53 @@
         @apply mb-5;
     }
 
+    .period-dialog-heading p {
+        @apply m-0 text-muted;
+    }
+
+    .logout-dialog-heading p {
+        @apply m-0 text-muted;
+    }
+
     .logout-dialog-actions,
     .period-dialog-actions {
-        @apply flex flex-wrap justify-end gap-2.5;
+        @apply mt-5 flex flex-wrap justify-end gap-2.5 border-t border-border pt-4;
+    }
+
+    .notification-banner {
+        @apply fixed z-[10000] flex items-center gap-3 rounded-xl border border-success/20 bg-surface px-4 py-3 text-text shadow-xl;
+        bottom: clamp(12px, 2vw, 24px);
+        right: clamp(12px, 2vw, 24px);
+        width: min(420px, calc(100vw - 24px));
+        border-left: 4px solid var(--color-success);
+        opacity: 0;
+        transform: translateY(8px);
+        transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .notification-banner.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .notification-banner-icon {
+        @apply grid size-8 shrink-0 place-items-center rounded-full bg-success-soft font-bold text-success;
+    }
+
+    .notification-banner-text {
+        @apply min-w-0 flex-1;
+        overflow-wrap: anywhere;
+    }
+
+    .notification-banner-close {
+        @apply grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg text-muted transition-colors;
+        border: 0;
+        background: transparent;
+        font-size: 1.25rem;
+    }
+
+    .notification-banner-close:hover {
+        @apply bg-background text-text;
     }
 
     .empty-state-page {
@@ -1591,6 +1650,13 @@
     .logout-dialog-actions .btn,
     .period-dialog-actions .btn {
         @apply w-full;
+    }
+
+    .notification-banner {
+        top: auto;
+        bottom: 12px;
+        right: 12px;
+        width: calc(100vw - 24px);
     }
 }
 

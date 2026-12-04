@@ -7,7 +7,6 @@ export const ROLE_NAVIGATION = {
     STAFF: [
         { label: "Dashboard", path: "./dashboard.html", icon: "dashboard" },
         { label: "Students", path: "./students.html", icon: "students" },
-        { label: "Manage Clearance", path: "./clearance.html", icon: "clipboard" },
         {
             label: "Import Records",
             path: "./imports.html",

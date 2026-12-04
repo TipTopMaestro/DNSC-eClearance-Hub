@@ -11,6 +11,7 @@ import {
     handleError,
     isPageVisible
 } from "./staff-page.js";
+import { showNotification } from "../../../components/ui/notification.js";
 
 
 const MAX_FILE_BYTES = 1_000_000;
@@ -148,19 +149,6 @@ form.addEventListener(
             return;
         }
 
-        const confirmed = window.confirm(
-            "Import " + file.name +
-            " into " + period.name +
-            " (period ID: " +
-            period.period_id + ")?\n\n" +
-            "Accepted records will update existing " +
-            "clearance decisions for your office."
-        );
-
-        if (!confirmed) {
-            return;
-        }
-
         resultCard.hidden = true;
 
         setBusy(true);
@@ -195,6 +183,10 @@ form.addEventListener(
             fileInput.value = "";
 
             message("Import processing completed.");
+            showNotification(
+                "Import completed: " + result.accepted +
+                " accepted, " + result.rejected + " rejected."
+            );
 
         } catch (error) {
             handleError(error);
