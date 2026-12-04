@@ -83,26 +83,36 @@
                         </div>
                     </form>
                 </section>
-                <section id="verificationResult" class="card" hidden>
-                    <h3>Verification Result</h3>
-                    <p><span id="verificationStatus" class="status status-neutral"></span></p>
-                    <p id="verificationReason"></p>
-                    <dl id="verifiedDetails" class="record-details" hidden>
-                        <dt>Student</dt>
-                        <dd id="verifiedName"></dd>
-                        <dt>Student ID</dt>
-                        <dd id="verifiedId"></dd>
-                        <dt>Period</dt>
-                        <dd id="verifiedPeriod"></dd>
-                        <dt>Issued</dt>
-                        <dd id="verifiedIssued"></dd>
-                        <dt>Expires</dt>
-                        <dd id="verifiedExpires"></dd>
-                    </dl>
-                </section>
             </main>
         </div>
     </div>
+    <dialog id="verificationResult" class="period-dialog" aria-labelledby="verificationResultTitle">
+        <div class="period-dialog-content">
+            <div class="period-dialog-heading">
+                <span id="verificationResultIcon" class="period-dialog-icon" aria-hidden="true"></span>
+                <div>
+                    <h2 id="verificationResultTitle">Verification Result</h2>
+                    <p><span id="verificationStatus" class="status status-neutral"></span></p>
+                </div>
+            </div>
+            <p id="verificationReason"></p>
+            <dl id="verifiedDetails" class="record-details" hidden>
+                <dt>Student</dt>
+                <dd id="verifiedName"></dd>
+                <dt>Student ID</dt>
+                <dd id="verifiedId"></dd>
+                <dt>Period</dt>
+                <dd id="verifiedPeriod"></dd>
+                <dt>Issued</dt>
+                <dd id="verifiedIssued"></dd>
+                <dt>Expires</dt>
+                <dd id="verifiedExpires"></dd>
+            </dl>
+            <form method="dialog" class="period-dialog-actions">
+                <button class="btn btn-outline" type="submit" autofocus>Close</button>
+            </form>
+        </div>
+    </dialog>
     <script src="../../assets/vendor/jsQR.js"></script>
 
     <script type="module" src="./js/verify.js"></script>

@@ -14,7 +14,6 @@ export function initializeVerification({ startPage, message, handleError, isPage
     let scanner = null;
 
     function resetResult() {
-        result.hidden = true;
         details.hidden = true;
         for (const id of ["verificationStatus", "verificationReason", "verifiedName", "verifiedId", "verifiedPeriod", "verifiedIssued", "verifiedExpires"]) setText(id, "");
     }
@@ -28,6 +27,10 @@ export function initializeVerification({ startPage, message, handleError, isPage
 
         scanner?.setBusy(disabled);
     }
+
+    result.addEventListener("close", () => {
+        if (!token.disabled) token.focus();
+    });
 
     form.addEventListener("submit", async event => {
         event.preventDefault();
@@ -59,7 +62,8 @@ export function initializeVerification({ startPage, message, handleError, isPage
             } else {
                 throw new Error("Unexpected verification response.");
             }
-            result.hidden = false;
+            setText("verificationResultIcon", response.valid ? "✓" : "×");
+            if (isPageVisible()) result.showModal();
             message("Verification completed.");
         } catch (error) {
             handleError(error);
