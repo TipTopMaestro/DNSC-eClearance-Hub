@@ -219,7 +219,7 @@ function createBrand() {
     brand.className = "sidebar-brand";
 
     const mark = document.createElement("img");
-    mark.src = new URL("../../assets/icons/icon-192.png", import.meta.url).href;
+    mark.src = new URL("../../assets/icons/eClearance-Hub-logo.png", import.meta.url).href;
     mark.alt = "";
     mark.width = 40;
     mark.height = 40;
