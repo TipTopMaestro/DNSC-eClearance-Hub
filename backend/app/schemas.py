@@ -204,6 +204,20 @@ class ClearancePeriodCreate(StrictSchema):
 
         return parsed.isoformat()
 
+
+class ClearancePeriodUpdate(ClearancePeriodCreate):
+    working_days: int | None = Field(
+        default=None,
+        ge=1,
+        le=365
+    )
+
+    version: int = Field(
+        ge=1
+    )
+
+
+
 #SLIP REQUESTS VALIDATIONS
 class SlipIssueRequest(StrictSchema):
     period_id: int = Field(gt=0)

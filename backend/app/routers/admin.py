@@ -24,7 +24,10 @@ from app.integrations.registrar_client import (
     RegistrarAPIError
 )
 
-from app.schemas import ClearancePeriodCreate
+from app.schemas import (
+    ClearancePeriodCreate,
+    ClearancePeriodUpdate
+)
 
 from app.services.deadline_service import (
     calculate_deadline
@@ -32,8 +35,15 @@ from app.services.deadline_service import (
 
 from app.repositories.periods import (
     create_period,
-    PeriodConflictError
+    find_period,
+    list_periods,
+    update_period,
+    PeriodConflictError,
+    PeriodNotFoundError,
+    StalePeriodError
 )
+
+from app.utils.dates import today_ph
 
 from app.integrations.holidays_client import (
     HolidaysAPIError
@@ -125,6 +135,39 @@ def get_registrar_rejections(
         }
 
 #Periods Router
+def stale_period_response():
+    return HTTPException(
+        status_code=409,
+        detail={
+            "code": "STALE_PERIOD_VERSION",
+            "message": (
+                "Another administrator updated this "
+                "clearance period. Refresh and review "
+                "the latest information before saving."
+            )
+        }
+    )
+
+@router.get("/periods")
+def get_clearance_periods(
+    user: dict = Depends(
+        require_roles("ADMIN")
+    )
+):
+    today = today_ph()
+
+    return [
+        {
+            **period,
+            "start_date_locked": (
+                date.fromisoformat(
+                    period["start_date"]
+                ) <= today
+            )
+        }
+        for period in list_periods()
+    ]
+
 
 @router.post("/periods", status_code=201)
 def create_clearance_period(
@@ -173,8 +216,141 @@ def create_clearance_period(
         "name": body.name,
         "start_date": start_date.isoformat(),
         "working_days": body.working_days,
-        "deadline": deadline.isoformat()
+        "deadline": deadline.isoformat(),
+        "version": 1
     }
+
+
+
+@router.patch("/periods/{period_id}")
+def update_clearance_period(
+    body: ClearancePeriodUpdate,
+
+    period_id: int = Path(gt=0),
+
+    user: dict = Depends(
+        require_roles("ADMIN")
+    )
+):
+    existing = find_period(period_id)
+
+    if existing is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Clearance period not found."
+        )
+
+    # 1. Reject stale forms before making
+    # unnecessary external holiday API calls.
+    if body.version != existing["version"]:
+        raise stale_period_response()
+
+    start_date = date.fromisoformat(
+        body.start_date
+    )
+
+    original_start = date.fromisoformat(
+        existing["start_date"]
+    )
+
+    # 2. Preserve started period dates.
+    if (
+        original_start <= today_ph()
+        and start_date != original_start
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "The start date of a started "
+                "period cannot be changed."
+            )
+        )
+
+    try:
+        # 3. Preserve or recalculate deadline.
+        if body.working_days is None:
+
+            if start_date != original_start:
+                raise ValueError(
+                    "Working days are required "
+                    "when changing the start date."
+                )
+
+            deadline = date.fromisoformat(
+                existing["deadline"]
+            )
+
+        else:
+            deadline = calculate_deadline(
+                start_date,
+                body.working_days
+            )
+
+        # 4. Perform the authoritative version check
+        # again inside the write transaction.
+        updated = update_period(
+            period_id=period_id,
+            name=body.name,
+            start_date=start_date,
+            deadline=deadline,
+            expected_version=body.version
+        )
+
+    except HolidaysAPIError as error:
+        raise HTTPException(
+            status_code=error.status_code,
+            detail=str(error)
+        )
+
+    except PeriodNotFoundError as error:
+        raise HTTPException(
+            status_code=404,
+            detail=str(error)
+        )
+
+    except StalePeriodError:
+        raise stale_period_response()
+
+    except PeriodConflictError as error:
+        raise HTTPException(
+            status_code=409,
+            detail=str(error)
+        )
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    # 5. Log the administrator and version change.
+    logger.info(
+        "Clearance period updated: "
+        "actor_user_id=%s period_id=%s "
+        "old_version=%s new_version=%s "
+        "old_start=%s new_start=%s "
+        "old_deadline=%s new_deadline=%s",
+        user["user_id"],
+        period_id,
+        existing["version"],
+        updated["version"],
+        existing["start_date"],
+        updated["start_date"],
+        existing["deadline"],
+        updated["deadline"]
+    )
+
+    return {
+        **updated,
+        "working_days": body.working_days,
+        "start_date_locked": (
+            date.fromisoformat(
+                updated["start_date"]
+            ) <= today_ph()
+        )
+    }
+
+
 
 #BATCH FILES IMPORTS
 

@@ -539,6 +539,7 @@
     .page-actions > *,
     .table-pagination-controls > *,
     .logout-dialog-actions > *,
+    .period-dialog-actions > *,
     .api-test-actions > *,
     .table-toolbar > button,
     .table-toolbar > .btn,
@@ -1240,7 +1241,8 @@
         @apply text-muted;
     }
 
-    .logout-dialog {
+    .logout-dialog,
+    .period-dialog {
         @apply max-w-none overflow-auto rounded-xl border border-border bg-surface p-0 text-text shadow-xl;
         position: fixed;
         inset: 0;
@@ -1249,7 +1251,12 @@
         max-height: calc(100vh - 32px);
     }
 
-    .logout-dialog::backdrop {
+    .period-dialog {
+        width: min(640px, calc(100vw - 32px));
+    }
+
+    .logout-dialog::backdrop,
+    .period-dialog::backdrop {
         background: rgb(15 33 25 / 48%);
         backdrop-filter: blur(2px);
     }
@@ -1258,20 +1265,27 @@
         @apply p-6;
     }
 
+    .period-dialog-content {
+        padding: clamp(18px, 3vw, 28px);
+    }
+
     .logout-dialog-icon {
         @apply mb-4 grid size-10 place-items-center rounded-lg border border-danger/20 bg-danger-soft font-extrabold text-danger;
     }
 
-    .logout-dialog h2 {
+    .logout-dialog h2,
+    .period-dialog h2 {
         @apply mb-1.5;
         font-size: 1.3rem;
     }
 
-    .logout-dialog p {
+    .logout-dialog p,
+    .period-dialog p {
         @apply mb-5;
     }
 
-    .logout-dialog-actions {
+    .logout-dialog-actions,
+    .period-dialog-actions {
         @apply flex flex-wrap justify-end gap-2.5;
     }
 
@@ -1569,11 +1583,13 @@
         @apply px-4.5 py-5.5;
     }
 
-    .logout-dialog-actions {
+    .logout-dialog-actions,
+    .period-dialog-actions {
         @apply flex-col-reverse;
     }
 
-    .logout-dialog-actions .btn {
+    .logout-dialog-actions .btn,
+    .period-dialog-actions .btn {
         @apply w-full;
     }
 }
