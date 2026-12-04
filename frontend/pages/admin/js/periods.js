@@ -1,4 +1,3 @@
-
 import {
     createClearancePeriod,
     getClearancePeriods,
@@ -14,160 +13,65 @@ import {
     isPageVisible
 } from "./admin-page.js";
 
+const refresh = document.querySelector("#refreshBtn");
+const openCreateDialog = document.querySelector("#openCreateDialog");
+const createDialog = document.querySelector("#createPeriodDialog");
+const createForm = document.querySelector("#createPeriodForm");
+const createName = document.querySelector("#createName");
+const createStartDate = document.querySelector("#createStartDate");
+const createDays = document.querySelector("#createWorkingDays");
+const saveCreate = document.querySelector("#saveCreateBtn");
+const createDialogMessage = document.querySelector("#createDialogMessage");
 
-const refresh =
-    document.querySelector("#refreshBtn");
-
-const selector =
-    document.querySelector("#periodSelector");
-
-const form =
-    document.querySelector("#periodForm");
-
-const name =
-    document.querySelector("#name");
-
-const startDate =
-    document.querySelector("#startDate");
-
-const days =
-    document.querySelector("#workingDays");
-
-const save =
-    document.querySelector("#createBtn");
-
-const cancel =
-    document.querySelector("#cancelEditBtn");
-
-const result =
-    document.querySelector("#createdResult");
-
-const existingDeadline =
-    document.querySelector("#existingDeadline");
-
+const editCurrent = document.querySelector("#editCurrentBtn");
+const updateForm = document.querySelector("#updatePeriodForm");
+const updateName = document.querySelector("#updateName");
+const updateStartDate = document.querySelector("#updateStartDate");
+const updateDays = document.querySelector("#updateWorkingDays");
+const saveUpdate = document.querySelector("#saveUpdateBtn");
+const cancelUpdate = document.querySelector("#cancelUpdateBtn");
+const result = document.querySelector("#createdResult");
 
 let periods = [];
+let currentRecord = null;
 let busy = false;
 let periodsReady = false;
 
-
-// Return the selected existing period,
-// or null when creating a new period.
-function selectedPeriod() {
-    return periods.find(period =>
-        String(period.period_id) === selector.value
-    ) ?? null;
-}
-
-
-// Enable and disable controls consistently.
-
 function controls() {
-    const unavailable =
-        busy || !isPageVisible();
+    const unavailable = busy || !isPageVisible();
+    const periodUnavailable = unavailable || !periodsReady || !currentRecord;
 
-    const disabled =
-        unavailable || !periodsReady;
-
-    const selected = selectedPeriod();
-
-    // Refresh remains available after a conflict.
     refresh.disabled = unavailable;
+    openCreateDialog.disabled = unavailable;
+    editCurrent.disabled = periodUnavailable;
 
     for (const element of [
-        selector,
-        name,
-        days,
-        save,
-        cancel
+        updateName,
+        updateDays,
+        saveUpdate,
+        cancelUpdate
     ]) {
-        element.disabled = disabled;
+        element.disabled = periodUnavailable;
     }
 
-    startDate.disabled =
-        disabled ||
-        selected?.start_date_locked === true;
+    updateStartDate.disabled =
+        periodUnavailable || currentRecord?.start_date_locked === true;
+
+    for (const element of [
+        createName,
+        createStartDate,
+        createDays,
+        saveCreate
+    ]) {
+        element.disabled = unavailable;
+    }
 }
-
-
 
 function setBusy(value) {
     busy = value;
     controls();
 }
 
-
-// Populate the form using the selected period.
-function renderForm() {
-    const selected = selectedPeriod();
-
-    if (!selected) {
-        setText(
-            "formTitle",
-            "Create Clearance Period"
-        );
-
-        name.value = "";
-        startDate.value = "";
-        days.value = "10";
-        days.required = true;
-
-        existingDeadline.hidden = true;
-        cancel.hidden = true;
-
-        setText("startDateHelp", "");
-
-        setText(
-            "workingDaysHelp",
-            "Enter 1–365 working days."
-        );
-
-        save.textContent = "Create period";
-
-    } else {
-        setText(
-            "formTitle",
-            "Update Clearance Period"
-        );
-
-        name.value = selected.name;
-        startDate.value = selected.start_date;
-
-        // Do not guess the original working-day count.
-        days.value = "";
-        days.required = false;
-
-        setText(
-            "existingDeadline",
-            "Existing deadline: " +
-            selected.deadline
-        );
-
-        existingDeadline.hidden = false;
-        cancel.hidden = false;
-
-        setText(
-            "startDateHelp",
-
-            selected.start_date_locked
-                ? "This period has already started."
-                : "The start date may be updated."
-        );
-
-        setText(
-            "workingDaysHelp",
-            "Leave blank to retain the deadline. " +
-            "Enter a new total to recalculate it."
-        );
-
-        save.textContent = "Save changes";
-    }
-
-    controls();
-}
-
-
-// Render current clearance period information.
 function renderCurrent(period) {
     for (const id of [
         "periodName",
@@ -179,355 +83,300 @@ function renderCurrent(period) {
     }
 
     setText("periodStatus", "");
+    currentRecord = null;
 
     if (!period) {
-        setText(
-            "periodStatus",
-            "No clearance period has started."
-        );
-
+        setText("periodStatus", "No clearance period has started.");
+        editCurrent.disabled = true;
+        updateForm.hidden = true;
         return;
     }
+
+    currentRecord = periods.find(record =>
+        String(record.period_id) === String(period.period_id)
+    ) ?? null;
 
     setText("periodName", period.name);
     setText("currentId", period.period_id);
     setText("currentStart", period.start_date);
     setText("currentDeadline", period.deadline);
-
     setText(
         "periodStatus",
-
         period.is_open
             ? "Clearance period is open."
             : "Clearance deadline has passed."
     );
-}
 
-
-// Populate the period selector safely.
-function renderOptions(preferredId = "") {
-    const defaultOption =
-        document.createElement("option");
-
-    defaultOption.value = "";
-    defaultOption.textContent =
-        "Create a new period";
-
-    selector.replaceChildren(defaultOption);
-
-    for (const period of periods) {
-        const option =
-            document.createElement("option");
-
-        option.value =
-            String(period.period_id);
-
-        option.textContent =
-            period.name +
-            " — ID " +
-            period.period_id;
-
-        selector.append(option);
+    if (currentRecord) {
+        updateName.value = currentRecord.name;
+        updateStartDate.value = currentRecord.start_date;
+        updateDays.value = "";
+        setText(
+            "updateStartDateHelp",
+            currentRecord.start_date_locked
+                ? "This period has already started."
+                : "The start date may be updated."
+        );
+        setText(
+            "existingDeadline",
+            "Existing deadline: " + currentRecord.deadline
+        );
     }
 
-    selector.value = periods.some(period =>
-        String(period.period_id) ===
-        String(preferredId)
-    )
-        ? String(preferredId)
-        : "";
-
-    renderForm();
+    editCurrent.disabled =
+        !periodsReady ||
+        !currentRecord ||
+        !Number.isSafeInteger(currentRecord.version) ||
+        currentRecord.version < 1;
 }
 
-
-// Retrieve the complete period list and
-// current period through the existing APIs.
-
-async function loadData(preferredId = "") {
+async function loadData() {
     periodsReady = false;
+    controls();
 
-    const [records, current] =
-        await Promise.all([
-            getClearancePeriods(),
-            currentPeriod()
-        ]);
+    const [records, current] = await Promise.all([
+        getClearancePeriods(),
+        currentPeriod()
+    ]);
 
     if (
         !Array.isArray(records) ||
         records.some(period =>
-            !Number.isSafeInteger(period.version) ||
-            period.version < 1
+            !Number.isSafeInteger(period.version) || period.version < 1
         )
     ) {
-        throw new Error(
-            "Unexpected clearance period response."
-        );
+        throw new Error("Unexpected clearance period response.");
     }
 
     periods = records;
     periodsReady = true;
-
     renderCurrent(current);
-    renderOptions(preferredId);
+    controls();
 }
 
-
-
-// Refresh all period information.
 async function load() {
     if (busy) return;
-
-    const preferredId = selector.value;
 
     setBusy(true);
     message("Loading clearance periods...");
 
     try {
-        await loadData(preferredId);
-
+        await loadData();
         message("Clearance periods loaded.");
-
     } catch (error) {
         periods = [];
-        renderOptions();
+        periodsReady = false;
         renderCurrent(null);
-
+        controls();
         handleError(error);
-
     } finally {
         setBusy(false);
     }
 }
 
-
-// Handle both creation and updating.
-async function savePeriod(event) {
-    event.preventDefault();
-
-    if (busy || save.disabled) return;
-
-    const selected = selectedPeriod();
-
-    const workingDays =
-        days.value.trim() === ""
-            ? null
-            : Number(days.value);
-
-    const body = {
-        name: name.value.trim(),
-        start_date: startDate.value,
-        working_days: workingDays
-    };
-    // Only existing periods require a version.
-    if (selected) {
-        if (
-            !Number.isSafeInteger(selected.version) ||
-            selected.version < 1
-        ) {
-            message(
-                "Invalid period version. Refresh the period list."
-            );
-
-            return;
-        }
-
-        body.version = selected.version;
-    }
+function validatePeriod(nameValue, dateValue, daysValue, requireDays, notify = message) {
+    const workingDays = daysValue.trim() === "" ? null : Number(daysValue);
 
     if (
-        !body.name ||
-        body.name.length > 100 ||
-        !body.start_date ||
-        body.start_date < "2000-01-01" ||
-        body.start_date > "2098-12-31"
+        !nameValue ||
+        nameValue.length > 100 ||
+        !dateValue ||
+        dateValue < "2000-01-01" ||
+        dateValue > "2098-12-31"
     ) {
-        message("Enter a valid name and start date.");
-        return;
+        notify("Enter a valid name and start date.");
+        return null;
     }
 
     if (
         workingDays !== null &&
-        (
-            !Number.isInteger(workingDays) ||
-            workingDays < 1 ||
-            workingDays > 365
-        )
+        (!Number.isInteger(workingDays) || workingDays < 1 || workingDays > 365)
     ) {
-        message("Enter 1–365 working days.");
-        return;
+        notify("Enter 1–365 working days.");
+        return null;
     }
 
-    if (!selected && workingDays === null) {
-        message(
-            "Working days are required for a new period."
-        );
+    if (requireDays && workingDays === null) {
+        notify("Working days are required for a new period.");
+        return null;
+    }
 
+    return {
+        name: nameValue,
+        start_date: dateValue,
+        working_days: workingDays
+    };
+}
+
+function showSavedPeriod(saved, title, daysText) {
+    setText("resultTitle", title);
+    setText("createdId", saved.period_id);
+    setText("createdName", saved.name);
+    setText("createdStart", saved.start_date);
+    setText("createdDays", daysText);
+    setText("createdDeadline", saved.deadline);
+    result.hidden = false;
+}
+
+async function refreshAfterSave() {
+    try {
+        await loadData();
+    } catch (error) {
+        periods = [];
+        periodsReady = false;
+        renderCurrent(null);
+        controls();
+        handleError(error);
+
+        if (isPageVisible()) {
+            message(
+                "Period saved successfully, but the current period could not be refreshed."
+            );
+        }
+    }
+}
+
+async function saveCurrentPeriod(event) {
+    event.preventDefault();
+    if (busy || saveUpdate.disabled || !currentRecord) return;
+
+    const body = validatePeriod(
+        updateName.value.trim(),
+        updateStartDate.value,
+        updateDays.value,
+        false
+    );
+    if (!body) return;
+
+    if (
+        body.start_date !== currentRecord.start_date &&
+        body.working_days === null
+    ) {
+        message("Enter working days when changing the start date.");
         return;
     }
 
     if (
-        selected &&
-        body.start_date !== selected.start_date &&
-        workingDays === null
+        !Number.isSafeInteger(currentRecord.version) ||
+        currentRecord.version < 1
     ) {
-        message(
-            "Enter working days when changing " +
-            "the start date."
-        );
+        message("Invalid period version. Refresh the current period.");
+        return;
+    }
+    body.version = currentRecord.version;
 
+    if (!window.confirm(
+        "Update this clearance period?\n\nExisting clearance records will be preserved."
+    )) {
         return;
     }
 
-    const confirmed = window.confirm(
-        selected
-            ? "Update this clearance period?\n\n" +
-              "Existing clearance records will be preserved."
-            : "Create this clearance period?"
-    );
-
-    if (!confirmed) return;
-
     result.hidden = true;
     setBusy(true);
-
-    message(
-        selected
-            ? "Updating clearance period..."
-            : "Creating clearance period..."
-    );
+    message("Updating current clearance period...");
 
     try {
-        const saved = selected
-
-            ? await updateClearancePeriod(
-                selected.period_id,
-                body
-            )
-
-            : await createClearancePeriod(body);
-
-        setText(
-            "resultTitle",
-
-            selected
-                ? "Updated Clearance Period"
-                : "Created Clearance Period"
+        const saved = await updateClearancePeriod(
+            currentRecord.period_id,
+            body
         );
-
-        setText("createdId", saved.period_id);
-        setText("createdName", saved.name);
-        setText("createdStart", saved.start_date);
-
-        setText(
-            "createdDays",
-            saved.working_days ??
-            "Existing deadline retained"
+        showSavedPeriod(
+            saved,
+            "Updated Clearance Period",
+            saved.working_days ?? "Existing deadline retained"
         );
-
-        setText(
-            "createdDeadline",
-            saved.deadline
-        );
-
-        result.hidden = false;
-
-        message(
-            selected
-                ? "Clearance period updated."
-                : "Clearance period created."
-        );
-
-        try {
-            await loadData(saved.period_id);
-
-        } catch (error) {
-            periods = [];
-            renderOptions();
-            renderCurrent(null);
-
-            handleError(error);
-
-            if (isPageVisible()) {
-                message(
-                    "Period saved successfully, " +
-                    "but the period list could not be refreshed."
-                );
-            }
-        }
-
+        updateForm.hidden = true;
+        message("Clearance period updated.");
+        await refreshAfterSave();
     } catch (error) {
-
         const staleVersion =
             error.status === 409 &&
-            error.data?.detail?.code ===
-                "STALE_PERIOD_VERSION";
+            error.data?.detail?.code === "STALE_PERIOD_VERSION";
 
         if (staleVersion) {
-
-            // Preserve the administrator's draft.
-            // Block further updates until refreshed.
             periodsReady = false;
-
             message(
-                "Another administrator updated this " +
-                "clearance period. Your changes were " +
-                "not saved. Review your draft, then " +
-                "refresh the period before editing again."
+                "Another administrator updated this clearance period. Your changes were not saved. Review your draft, then refresh before editing again."
             );
-
         } else {
-
             handleError(error);
-
             if (
-                (
-                    error.status === 0 ||
-                    error.status >= 500
-                ) &&
+                (error.status === 0 || error.status >= 500) &&
                 isPageVisible()
             ) {
                 periodsReady = false;
-
                 message(
-                    "The save outcome could not be " +
-                    "confirmed. Refresh the period " +
-                    "list before retrying."
+                    "The save outcome could not be confirmed. Refresh the current period before retrying."
                 );
             }
         }
-
     } finally {
         setBusy(false);
     }
-
 }
 
+async function createPeriod(event) {
+    event.preventDefault();
+    if (busy || saveCreate.disabled) return;
 
-// Initialize only after Admin authorization.
-startPage(async () => {
-
-    refresh.addEventListener("click", load);
-
-    selector.addEventListener("change", () => {
-        result.hidden = true;
-        message("");
-        renderForm();
-    });
-
-    cancel.addEventListener("click", () => {
-        selector.value = "";
-        result.hidden = true;
-
-        message("Editing cancelled.");
-
-        renderForm();
-    });
-
-    form.addEventListener(
-        "submit",
-        savePeriod
+    const body = validatePeriod(
+        createName.value.trim(),
+        createStartDate.value,
+        createDays.value,
+        true,
+        text => {
+            createDialogMessage.textContent = text;
+        }
     );
+    if (!body) return;
+
+    createDialogMessage.textContent = "";
+    result.hidden = true;
+    setBusy(true);
+    createDialogMessage.textContent = "Creating clearance period...";
+    message("Creating clearance period...");
+
+    try {
+        const saved = await createClearancePeriod(body);
+        showSavedPeriod(saved, "Created Clearance Period", saved.working_days);
+        createDialog.close();
+        createForm.reset();
+        createDays.value = "10";
+        message("Clearance period created.");
+        await refreshAfterSave();
+    } catch (error) {
+        handleError(error, text => {
+            createDialogMessage.textContent = text;
+        });
+    } finally {
+        setBusy(false);
+    }
+}
+
+startPage(async () => {
+    refresh.addEventListener("click", load);
+    openCreateDialog.addEventListener("click", () => {
+        if (!busy) {
+            createDialogMessage.textContent = "";
+            createDialog.showModal();
+        }
+    });
+    document.querySelector("#cancelCreateBtn").addEventListener("click", () => {
+        createDialog.close();
+    });
+    editCurrent.addEventListener("click", () => {
+        if (!busy && currentRecord) {
+            updateForm.hidden = false;
+            updateName.focus();
+        }
+    });
+    cancelUpdate.addEventListener("click", () => {
+        updateForm.hidden = true;
+        renderCurrent(currentRecord);
+        message("Editing cancelled.");
+    });
+    updateForm.addEventListener("submit", saveCurrentPeriod);
+    createForm.addEventListener("submit", createPeriod);
 
     await load();
 });
