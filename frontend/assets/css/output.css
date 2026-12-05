@@ -11,7 +11,6 @@
       --tw-rotate-z: initial;
       --tw-skew-x: initial;
       --tw-skew-y: initial;
-      --tw-border-style: solid;
       --tw-blur: initial;
       --tw-brightness: initial;
       --tw-contrast: initial;
@@ -27,6 +26,7 @@
       --tw-drop-shadow-size: initial;
       --tw-leading: initial;
       --tw-outline-style: solid;
+      --tw-border-style: solid;
       --tw-shadow: 0 0 #0000;
       --tw-shadow-color: initial;
       --tw-shadow-alpha: 100%;
@@ -632,6 +632,7 @@
   .sidebar-brand {
     align-items: center;
     gap: calc(var(--spacing) * 2.5);
+    border-radius: 2147483647px;
     flex: 1;
     min-width: 0;
     display: flex;
@@ -1961,10 +1962,10 @@
     width: calc(var(--spacing) * 14);
     height: calc(var(--spacing) * 14);
     border-style: var(--tw-border-style);
+    border-width: 1px;
     border-color: var(--color-border);
     background-color: var(--color-white);
     object-fit: contain;
-    padding: var(--spacing);
     border-radius: 2147483647px;
     flex-shrink: 0;
   }
@@ -2398,9 +2399,6 @@
   .contents {
     display: contents;
   }
-  .flex {
-    display: flex;
-  }
   .hidden {
     display: none;
   }
@@ -2412,10 +2410,6 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     overflow: hidden;
-  }
-  .border {
-    border-style: var(--tw-border-style);
-    border-width: 1px;
   }
   .invert {
     --tw-invert: invert(100%);
@@ -2788,11 +2782,6 @@
   syntax: "*";
   inherits: false;
 }
-@property --tw-border-style {
-  syntax: "*";
-  inherits: false;
-  initial-value: solid;
-}
 @property --tw-blur {
   syntax: "*";
   inherits: false;
@@ -2851,6 +2840,11 @@
   inherits: false;
 }
 @property --tw-outline-style {
+  syntax: "*";
+  inherits: false;
+  initial-value: solid;
+}
+@property --tw-border-style {
   syntax: "*";
   inherits: false;
   initial-value: solid;
