@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Clearance Slip | DNSC e-Clearance</title>
+    <link rel="stylesheet" href="../../assets/css/output.css">
+    <meta name="theme-color" content="#147352">
+
+    <link rel="manifest" href="../../manifest.json">
+
+    <link rel="apple-touch-icon" href="../../assets/icons/eClearance-Hub-logo.png">
+
+
+</head>
+
+<body data-role="STAFF">
+    <div class="container">
+        <p id="message" class="message" role="status">Loading the portal. If this message stays on screen, reload the page.</p>
+        <a id="loginLink" href="../../login.html" hidden>Return to login</a>
+        <noscript>JavaScript is required to use this application.</noscript>
+    </div>
+    <div id="dashboard" class="app-shell" hidden>
+        <header class="app-header" data-portal-header></header>
+        <div class="shell-layout">
+            <aside class="app-sidebar" data-portal-sidebar></aside>
+            <main class="shell-content page-content">
+                <section class="page-heading">
+                    <h2>Verify Clearance Slip</h2>
+                    <div data-portal-account></div>
+                    <p id="staffMessage" class="message" role="status"></p>
+                </section>
+
+                <section class="card">
+
+                    <h3>Scan Clearance QR Code</h3>
+
+                    <p class="muted">
+                        Use your device camera to scan a student's
+                        signed clearance QR code.
+                    </p>
+
+                    <div class="scanner-container">
+
+                        <video id="scannerVideo" class="scanner-video" autoplay playsinline muted
+                            aria-label="QR scanner camera preview" hidden></video>
+
+                    </div>
+
+                    <div class="page-actions">
+
+                        <button id="startCameraBtn" class="btn btn-primary" type="button" disabled>
+                            Start camera
+                        </button>
+
+                        <button id="stopCameraBtn" class="btn btn-outline" type="button" disabled>
+                            Stop camera
+                        </button>
+
+                    </div>
+
+                    <p id="scannerMessage" class="message" role="status"></p>
+
+                </section>
+
+                <section class="card">
+                    <h3>Signed verification token</h3>
+                    <p class="muted">
+                        Scan a clearance QR code or manually enter
+                        the verification token displayed on
+                        the student's clearance slip.
+                    </p>
+                    <form id="verifyForm">
+                        <div class="form-group">
+                            <label for="token">Verification token</label>
+                            <textarea id="token" class="form-control" rows="3" maxlength="128" autocomplete="off"
+                                required disabled></textarea>
+                        </div>
+                        <div class="page-actions">
+                            <button id="verifyBtn" type="submit" class="btn btn-primary" disabled>Verify slip</button>
+                            <button id="clearBtn" type="button" class="btn btn-outline" disabled>Clear</button>
+                        </div>
+                    </form>
+                </section>
+            </main>
+        </div>
+    </div>
+    <dialog id="verificationResult" class="period-dialog" aria-labelledby="verificationResultTitle">
+        <div class="period-dialog-content">
+            <div class="period-dialog-heading">
+                <span id="verificationResultIcon" class="period-dialog-icon" aria-hidden="true"></span>
+                <div>
+                    <h2 id="verificationResultTitle">Verification Result</h2>
+                    <p><span id="verificationStatus" class="status status-neutral"></span></p>
+                </div>
+            </div>
+            <p id="verificationReason"></p>
+            <dl id="verifiedDetails" class="record-details" hidden>
+                <dt>Student</dt>
+                <dd id="verifiedName"></dd>
+                <dt>Student ID</dt>
+                <dd id="verifiedId"></dd>
+                <dt>Period</dt>
+                <dd id="verifiedPeriod"></dd>
+                <dt>Issued</dt>
+                <dd id="verifiedIssued"></dd>
+                <dt>Expires</dt>
+                <dd id="verifiedExpires"></dd>
+            </dl>
+            <form method="dialog" class="period-dialog-actions">
+                <button class="btn btn-outline" type="submit" autofocus>Close</button>
+            </form>
+        </div>
+    </dialog>
+    <script src="../../assets/vendor/jsQR.js"></script>
+
+    <script type="module" src="./js/verify.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clearance Slip | DNSC e-Clearance</title>
+    <link rel="stylesheet" href="../../assets/css/output.css">
+    <meta name="theme-color" content="#147352">
+    <link rel="manifest" href="../../manifest.json">
+    <link rel="apple-touch-icon" href="../../assets/icons/eClearance-Hub-logo.png">
+</head>
+
+<body class="slip-page" data-role="STUDENT">
+    <div class="container">
+        <p id="message" class="message" role="status">Loading the portal. If this message stays on screen, reload the page.</p>
+        <a id="loginLink" href="../../login.html" hidden>Return to login</a>
+        <noscript>JavaScript is required to use this application.</noscript>
+    </div>
+    <div id="dashboard" class="app-shell" hidden>
+        <header class="app-header" data-portal-header></header>
+        <div class="shell-layout">
+            <aside class="app-sidebar" data-portal-sidebar></aside>
+            <main class="shell-content page-content">
+                <section class="page-heading">
+                    <div class="page-heading-top">
+                        <div>
+                            <p class="eyebrow">Student portal</p>
+                            <h2>Clearance slip</h2>
+                        </div>
+                        <button id="refreshBtn" class="btn btn-outline" type="button" disabled>
+                            Refresh status
+                        </button>
+                    </div>
+                    <div data-portal-account></div>
+                    <p id="studentMessage" class="message" role="status"></p>
+                </section>
+
+                <section class="slip-eligibility-card card" aria-labelledby="eligibilityTitle">
+                    <div>
+                        <p class="eyebrow">Current clearance</p>
+                        <h3 id="eligibilityTitle">Slip eligibility</h3>
+                        <p>Clearance period: <strong id="periodName">—</strong></p>
+                    </div>
+                    <div class="slip-eligibility-status">
+                        <span class="muted">Overall status</span>
+                        <span id="overallStatus" class="status status-neutral">Loading</span>
+                    </div>
+                    <a class="btn btn-outline" href="./clearance.html">Review clearance details</a>
+                </section>
+
+                <section id="slip-section" class="card">
+                    <div class="slip-section-heading">
+                        <div>
+                            <p class="eyebrow">Verified identity</p>
+                            <h3>Digital Clearance Slip</h3>
+                            <p class="muted">
+                                Generate a signed QR slip after all office clearances are complete.
+                            </p>
+                        </div>
+                        <div class="page-actions slip-actions">
+                            <button id="generateSlipBtn" class="btn btn-primary" type="button" disabled>
+                                Generate slip
+                            </button>
+                            <button id="printSlipBtn" class="btn btn-outline print-button" type="button" hidden>
+                                Print slip
+                            </button>
+                            <button id="downloadSlipBtn" class="btn btn-outline" type="button" hidden>
+                                Download PNG
+                            </button>
+                        </div>
+                    </div>
+                    <p id="slipEligibility" class="muted">
+                        Complete all office clearances to generate your signed QR clearance slip.
+                    </p>
+                    <p id="downloadHint" class="muted" hidden>
+                        Downloads a PNG image. Use Print for a paper or PDF copy.
+                    </p>
+                    <p id="slipMessage" class="message" role="status"></p>
+
+                    <article id="slipPreview" class="slip-preview" aria-labelledby="slipTitle" hidden>
+                        <header class="slip-document-header">
+                            <div class="slip-document-identity">
+                                <img id="slipBrandLogo" class="slip-brand-mark"
+                                    src="../../assets/icons/dnsc-logo.png"
+                                    alt="Davao del Norte State College seal" width="56" height="56">
+                                <div>
+                                    <p class="eyebrow">Official digital document</p>
+                                    <h2 id="slipTitle">Digital Clearance Slip</h2>
+                                    <p class="muted">Davao del Norte State College</p>
+                                </div>
+                            </div>
+                            <img id="slipAppLogo" class="slip-app-logo"
+                                src="../../assets/icons/eClearance-Hub-logo.png"
+                                alt="eClearance Hub logo" width="64" height="64">
+                        </header>
+                        <div class="slip-document-status">
+                            <span class="status status-cleared">Cleared at issuance</span>
+                            <span class="muted">Digitally signed and verifiable</span>
+                        </div>
+                        <dl class="slip-facts">
+                            <div>
+                                <dt>Student name</dt>
+                                <dd id="slipName"></dd>
+                            </div>
+                            <div>
+                                <dt>Student ID</dt>
+                                <dd id="slipStudentId"></dd>
+                            </div>
+                            <div>
+                                <dt>Clearance period</dt>
+                                <dd id="slipPeriod"></dd>
+                            </div>
+                            <div>
+                                <dt>Valid until</dt>
+                                <dd id="slipExpires"></dd>
+                            </div>
+                        </dl>
+                        <figure class="slip-qr-panel">
+                            <img id="qrCode" class="qr-image" alt="Signed clearance QR code">
+                            <figcaption>Scan the QR code to verify this clearance slip.</figcaption>
+                        </figure>
+                        <div class="slip-verification">
+                            <label for="slipToken">Verification token</label>
+                            <textarea id="slipToken" class="form-control" rows="3" readonly></textarea>
+                            <p class="muted">
+                                Present this slip to an authorized office. Validity depends on the verification result.
+                            </p>
+                        </div>
+                    </article>
+                </section>
+            </main>
+        </div>
+    </div>
+    <script type="module" src="./js/slip.js"></script>
+</body>
+
+</html>

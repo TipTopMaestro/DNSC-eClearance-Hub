@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Clearance &amp; Deadline | DNSC e-Clearance</title>
+    <link rel="stylesheet" href="../../assets/css/output.css">
+    <meta name="theme-color" content="#147352">
+
+    <link rel="manifest"
+          href="../../manifest.json">
+
+    <link rel="apple-touch-icon"
+          href="../../assets/icons/eClearance-Hub-logo.png">
+
+
+</head>
+<body data-role="STUDENT">
+    <div class="container">
+        <p id="message" class="message" role="status">Loading the portal. If this message stays on screen, reload the page.</p>
+        <a id="loginLink" href="../../login.html" hidden>Return to login</a>
+        <noscript>JavaScript is required to use this application.</noscript>
+    </div>
+    <div id="dashboard" class="app-shell" hidden>
+        <header class="app-header" data-portal-header></header>
+        <div class="shell-layout">
+            <aside class="app-sidebar" data-portal-sidebar></aside>
+            <main class="shell-content page-content">
+                <section class="page-heading">
+                    <h2>My Clearance &amp; Deadline</h2>
+                    <div data-portal-account></div>
+                    <button id="refreshBtn" class="btn btn-outline" type="button" disabled>Refresh</button>
+                    <p id="studentMessage" class="message" role="status"></p>
+                </section>
+                <p class="muted">Clearance period: <strong id="periodName">—</strong></p>
+                <div class="grid-two">
+                <section class="card">
+                <h3>Overall Clearance</h3>
+                <p><span id="overallStatus" class="status status-neutral">Loading</span></p>
+                <p id="progressText" class="muted">Awaiting clearance data</p>
+                <div id="progressBar" class="progress-bar" role="progressbar"
+                aria-label="Clearance progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div id="progressFill" class="progress-fill"></div>
+                </div>
+                </section>
+                <section id="deadline-section" class="card">
+                <h3>Clearance Deadline</h3>
+                <p id="deadline" class="metric">—</p>
+                <p id="daysRemaining" class="muted">—</p>
+                <p id="deadlineStatus"></p>
+                </section>
+                </div>
+                <section id="clearance" class="card">
+                <h3>Office Clearance Status</h3>
+                <ul id="officeList" class="office-list"></ul>
+                </section>
+                <p><a class="btn btn-outline" href="./slip.html">Go to clearance slip</a></p>
+            </main>
+        </div>
+    </div>
+    <script type="module" src="./js/clearance.js"></script>
+</body>
+</html>
