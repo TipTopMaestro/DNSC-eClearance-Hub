@@ -154,7 +154,7 @@ function createProfileControl(role) {
     const logout = document.createElement("button");
     logout.id = "logoutBtn";
     logout.type = "button";
-    logout.className = "btn btn-outline profile-logout";
+    logout.className = "btn profile-logout";
     logout.append(createIcon("logout"), document.createTextNode("Log out"));
 
     menu.append(identity, logout);

@@ -986,14 +986,19 @@
   .profile-menu-text small:empty {
     display: none;
   }
-  .profile-logout {
-    margin: 0;
+  .btn.profile-logout {
     margin-top: calc(var(--spacing) * 3);
-    justify-content: center;
-    align-items: center;
-    gap: calc(var(--spacing) * 2);
+    margin-right: 0px;
+    margin-bottom: 0px;
+    margin-left: 0px;
     width: 100%;
-    display: flex;
+    border-color: var(--color-danger);
+    background-color: var(--color-danger-soft);
+    color: var(--color-danger);
+  }
+  .btn.profile-logout:hover:not(:disabled) {
+    background-color: var(--color-danger);
+    color: var(--color-white);
   }
   .shell-content {
     background: var(--color-surface);

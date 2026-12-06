@@ -439,8 +439,12 @@
         display: none;
     }
 
-    .profile-logout {
-        @apply m-0 mt-3 flex w-full items-center justify-center gap-2;
+    .btn.profile-logout {
+        @apply mt-3 mr-0 mb-0 ml-0 w-full border-danger bg-danger-soft text-danger;
+    }
+
+    .btn.profile-logout:hover:not(:disabled) {
+        @apply bg-danger text-white;
     }
 
     .shell-content {
