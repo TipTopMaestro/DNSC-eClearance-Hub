@@ -2,10 +2,12 @@ import csv
 import json
 import pytest
 
+from datetime import date
 from io import StringIO
 from xml.etree import ElementTree as ET
 
 from app.database import get_db
+from app.repositories.periods import create_period
 from app.repositories.users import create_user
 from app.repositories.clearance import save_clearance
 from app.schemas import ClearanceRecordInput
@@ -17,6 +19,7 @@ from app.services.report_service import (
 
 
 URL = "/api/v1/reports/clearance"
+PERIODS_URL = f"{URL}/periods"
 
 
 def login_headers(client, username):
@@ -122,18 +125,39 @@ def test_registrar_can_download(client):
     assert response.status_code == 200
 
 
+def test_report_period_options(client):
+    period_id = create_period("Historical Semester", date(2025, 1, 1), date(2025, 5, 31))
+    create_user(
+        username="reportregistrar",
+        password="TestPassword123!",
+        role="STAFF",
+        office="REGISTRAR"
+    )
+    expected = [
+        {"period_id": 1, "name": "Test Semester"},
+        {"period_id": period_id, "name": "Historical Semester"}
+    ]
+
+    for headers in (admin_headers(client), login_headers(client, "reportregistrar")):
+        response = client.get(PERIODS_URL, headers=headers)
+        assert response.status_code == 200
+        assert response.json() == expected
+
+
 @pytest.mark.parametrize(
     "username",
     ["student01", "library01"]
 )
 def test_unauthorized_roles(client, username):
+    headers = login_headers(client, username)
     response = client.get(
         URL,
         params={"period_id": 1},
-        headers=login_headers(client, username)
+        headers=headers
     )
 
     assert response.status_code == 403
+    assert client.get(PERIODS_URL, headers=headers).status_code == 403
 
 
 def test_missing_token(client):
@@ -143,6 +167,7 @@ def test_missing_token(client):
     )
 
     assert response.status_code == 401
+    assert client.get(PERIODS_URL).status_code == 401
 
 
 def test_invalid_format(client):

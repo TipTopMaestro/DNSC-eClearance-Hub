@@ -8,6 +8,7 @@ from fastapi import (
     Response
 )
 
+from app.repositories.periods import list_periods
 from app.security.permissions import require_roles
 
 from app.services.report_service import (
@@ -24,16 +25,7 @@ router = APIRouter(
 )
 
 
-@router.get("/clearance")
-def download_clearance_report(
-    period_id: int = Query(gt=0),
-    format: Literal["csv", "json", "xml"] = "csv",
-    user: dict = Depends(
-        require_roles("ADMIN", "STAFF")
-    )
-):
-    # Only administrators and Registrar staff
-    # are authorized to download reports.
+def require_report_access(user: dict = Depends(require_roles("ADMIN", "STAFF"))):
     if (
         user["role"] == "STAFF"
         and user["office"] != "REGISTRAR"
@@ -43,6 +35,20 @@ def download_clearance_report(
             detail="Report access denied."
         )
 
+
+@router.get("/clearance/periods", dependencies=[Depends(require_report_access)])
+def list_clearance_report_periods():
+    return [
+        {"period_id": period["period_id"], "name": period["name"]}
+        for period in list_periods()
+    ]
+
+
+@router.get("/clearance", dependencies=[Depends(require_report_access)])
+def download_clearance_report(
+    period_id: int = Query(gt=0),
+    format: Literal["csv", "json", "xml"] = "csv",
+):
     try:
         report = build_clearance_report(period_id)
 

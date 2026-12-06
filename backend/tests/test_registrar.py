@@ -229,6 +229,34 @@ def test_admin_sync(client, monkeypatch):
     assert len(result.json()["items"]) == 1
 
 
+def test_admin_can_list_registrar_runs_with_cursor(client, monkeypatch):
+    monkeypatch.setattr(service, "fetch_registrar_students", lambda: [valid_source()])
+    path = "/api/v1/admin/sync/registrar"
+    assert client.get(path).status_code == 401
+
+    headers = admin_headers(client)
+    assert client.get(path, headers=headers).json() == {"items": [], "next_before": None}
+
+    first = client.post(path, headers=headers).json()
+    second = client.post(path, headers=headers).json()
+    page = client.get(path, params={"limit": 1}, headers=headers)
+    assert page.status_code == 200
+    assert page.json() == {
+        "items": [{
+            "sync_id": second["sync_id"],
+            "completed_at": second["completed_at"],
+            "rejected_count": 0
+        }],
+        "next_before": second["sync_id"]
+    }
+
+    client.post(path, headers=headers)
+    older = client.get(path, params={"limit": 1, "before": second["sync_id"]}, headers=headers)
+    assert older.status_code == 200
+    assert [run["sync_id"] for run in older.json()["items"]] == [first["sync_id"]]
+    assert older.json()["next_before"] is None
+
+
 def test_repeated_sync_no_duplicate(
     client,
     monkeypatch
