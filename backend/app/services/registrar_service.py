@@ -125,17 +125,19 @@ def perform_sync(actor_user_id: int):
                 utc_now()
             ))
 
+        completed_at = utc_now()
         conn.execute("""
             UPDATE registrar_sync_runs
             SET completed_at = ?
             WHERE sync_id = ?
         """, (
-            utc_now(),
+            completed_at,
             sync_id
         ))
 
     return {
         "sync_id": sync_id,
+        "completed_at": completed_at,
         "message": "Registrar synchronization completed.",
         "received": len(source_records),
         "accepted": len(accepted),
