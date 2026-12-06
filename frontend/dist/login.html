@@ -36,8 +36,20 @@
             </div>
             <div class="form-group">
                 <label for="password">Password</label>
-                <input id="password" name="password" class="form-control" type="password"
-                       autocomplete="current-password" maxlength="128" required>
+                <div class="login-password-field">
+                    <input id="password" name="password" class="form-control" type="password"
+                           autocomplete="current-password" maxlength="128" required>
+                    <button id="passwordToggle" class="login-password-toggle" type="button"
+                            aria-label="Show password" aria-controls="password" disabled>
+                        <svg class="hub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                             aria-hidden="true" focusable="false">
+                            <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/>
+                            <circle cx="12" cy="12" r="2.5"/>
+                            <path class="login-password-slash" d="m3 3 18 18" hidden/>
+                        </svg>
+                    </button>
+                </div>
             </div>
             <button id="loginBtn" class="btn btn-primary full-width" type="submit" disabled>
                 Sign in
@@ -48,6 +60,6 @@
         <p class="muted login-access-caption">Student, Staff and Administrator access</p>
         </section>
     </main>
-    <script type="module" src="./pages/auth/login.js"></script>
+    <script type="module" src="./pages/auth/login.js?v=2"></script>
 </body>
 </html>

@@ -17,7 +17,17 @@ const message = document.querySelector("#message");
 
 const username = document.querySelector("#username");
 const password = document.querySelector("#password");
+const passwordToggle = document.querySelector("#passwordToggle");
+const passwordSlash = passwordToggle.querySelector(".login-password-slash");
 
+function setPasswordVisibility(visible) {
+    password.type = visible ? "text" : "password";
+    passwordToggle.setAttribute("aria-label", visible ? "Hide password" : "Show password");
+    passwordSlash.toggleAttribute("hidden", !visible);
+}
+
+passwordToggle.addEventListener("click", () => setPasswordVisibility(password.type === "password"));
+passwordToggle.disabled = false;
 
 async function initializeLogin() {
     if (!isAuthenticated()) {
@@ -50,6 +60,8 @@ form.addEventListener("submit", async (event) => {
     if (button.disabled) return;
 
     button.disabled = true;
+    setPasswordVisibility(false);
+    passwordToggle.disabled = true;
     message.textContent = "Logging in...";
 
     let credentialsAccepted = false;
@@ -76,6 +88,7 @@ form.addEventListener("submit", async (event) => {
 
     } finally {
         password.value = "";
+        passwordToggle.disabled = false;
     }
 });
 
