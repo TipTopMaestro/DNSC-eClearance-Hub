@@ -1,12 +1,13 @@
 {
-  "name": "dnsc-eclearance-frontend",
-  "private": true,
-  "scripts": {
-    "dev": "tailwindcss -i ./assets/css/input.css -o ./assets/css/output.css --watch=always",
-    "build": "tailwindcss -i ./assets/css/input.css -o ./assets/css/output.css --minify"
-  },
-  "devDependencies": {
-    "@tailwindcss/cli": "4.3.5",
-    "tailwindcss": "4.3.5"
-  }
+    "name": "dnsc-eclearance-frontend",
+    "private": true,
+    "scripts": {
+        "dev": "tailwindcss -i ./assets/css/input.css -o ./assets/css/output.css --watch=always",
+        "build": "tailwindcss -i ./assets/css/input.css -o ./assets/css/output.css --minify",
+        "build:public": "npm run build && node scripts/build-public.mjs"
+    },
+    "devDependencies": {
+        "@tailwindcss/cli": "4.3.5",
+        "tailwindcss": "4.3.5"
+    }
 }

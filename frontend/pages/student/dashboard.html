@@ -25,54 +25,54 @@
         <header class="app-header" data-portal-header></header>
         <div class="shell-layout">
             <aside class="app-sidebar" data-portal-sidebar></aside>
-            <main class="shell-content page-content">
-                <section class="page-heading">
-                    <div class="page-heading-top">
-                        <div>
-                            <p class="eyebrow">Student portal</p>
-                            <h2>Dashboard</h2>
+            <main class="shell-content page-content student-dashboard">
+                <div class="student-dashboard-content">
+                    <header class="student-dashboard-intro">
+                        <div class="student-dashboard-heading">
+                            <div>
+                                <p class="eyebrow">Student dashboard</p>
+                                <h2>Hi, <span id="studentName">Student</span></h2>
+                                <p id="studentSummary" class="muted"></p>
+                            </div>
+                            <button id="refreshBtn" class="btn btn-outline" type="button" disabled>Refresh</button>
                         </div>
-                        <button id="refreshBtn" class="btn btn-outline" type="button" disabled>Refresh</button>
+                        <div hidden><div data-portal-account></div></div>
+                        <dl class="student-dashboard-facts">
+                            <div><dt>Student ID</dt><dd id="studentId">—</dd></div>
+                            <div><dt>Clearance period</dt><dd id="periodName">—</dd></div>
+                        </dl>
+                        <p id="studentMessage" class="message muted" role="status"></p>
+                    </header>
+
+                    <div class="summary-grid">
+                        <section class="card clearance-progress-card">
+                            <div class="summary-card-heading">
+                                <h3>Clearance progress</h3>
+                                <span id="overallStatus" class="status status-neutral">Loading</span>
+                            </div>
+                            <p id="progressText">Awaiting clearance data</p>
+                            <div id="progressBar" class="progress-bar" role="progressbar" aria-label="Clearance progress"
+                                aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                                <div id="progressFill" class="progress-fill"></div>
+                            </div>
+                            <p id="pendingSummary" class="muted">Checking office requirements…</p>
+                        </section>
+                        <section class="card student-dashboard-deadline">
+                            <h3>Clearance deadline</h3>
+                            <p id="deadline">—</p>
+                            <p id="daysRemaining" class="muted"></p>
+                        </section>
+                        <section class="card student-dashboard-slip">
+                            <div>
+                                <h3>Digital clearance slip</h3>
+                                <p id="slipSummary" class="muted">Checking slip availability…</p>
+                            </div>
+                            <div class="page-actions">
+                                <a class="btn btn-outline" href="./clearance.html">Review requirements</a>
+                                <a class="btn btn-primary" href="./slip.html">View slip</a>
+                            </div>
+                        </section>
                     </div>
-                    <div data-portal-account></div>
-                    <p id="studentMessage" class="message" role="status"></p>
-                </section>
-                <section class="welcome-panel" aria-labelledby="welcomeTitle">
-                    <div>
-                        <p class="eyebrow">Your clearance overview</p>
-                        <h2 id="welcomeTitle">Welcome back, <b><span id="studentName">Student</span></b></h2>
-                        <p id="studentSummary" class="muted">Your profile and current clearance details.</p>
-                    </div>
-                    <dl class="welcome-facts">
-                        <div><dt>Student ID</dt><dd id="studentId">—</dd></div>
-                        <div><dt>Clearance period</dt><dd id="periodName">—</dd></div>
-                    </dl>
-                </section>
-                <div class="dashboard-summary-grid">
-                    <section class="card dashboard-status-card">
-                        <h3>Overall clearance</h3>
-                        <p><span id="overallStatus" class="status status-neutral">Loading</span></p>
-                        <p id="progressText" class="muted">Awaiting clearance data</p>
-                        <div id="progressBar" class="progress-bar" role="progressbar"
-                             aria-label="Clearance progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                            <div id="progressFill" class="progress-fill"></div>
-                        </div>
-                        <p id="pendingSummary" class="dashboard-pending muted">Checking office requirements…</p>
-                    </section>
-                    <section class="card dashboard-deadline-card">
-                        <h3>Clearance deadline</h3>
-                        <p id="deadline" class="metric">—</p>
-                        <p id="daysRemaining" class="muted">—</p>
-                        <p id="deadlineStatus" class="muted"></p>
-                    </section>
-                    <section class="card dashboard-action-card">
-                        <h3>Digital clearance slip</h3>
-                        <p id="slipSummary" class="muted">Review your clearance status and access your signed slip.</p>
-                        <div class="page-actions">
-                            <a class="btn btn-primary" href="./slip.html">View slip status</a>
-                            <a class="btn btn-outline" href="./clearance.html">Review requirements</a>
-                        </div>
-                    </section>
                 </div>
             </main>
         </div>

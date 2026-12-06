@@ -87,6 +87,28 @@ def sync_registrar(
         )
 
 
+@router.get("/sync/registrar")
+def list_registrar_sync_runs(
+    limit: int = Query(default=50, ge=1, le=100),
+    before: int | None = Query(default=None, gt=0, le=2**63 - 1),
+    user: dict = Depends(require_roles("ADMIN"))
+):
+    last_id = before - 1 if before is not None else 2**63 - 1
+    with get_db() as conn:
+        rows = conn.execute("""
+            SELECT sync_id, completed_at, rejected_count
+            FROM registrar_sync_runs
+            WHERE sync_id <= ?
+            ORDER BY sync_id DESC
+            LIMIT ?
+        """, (last_id, limit + 1)).fetchall()
+
+    return {
+        "items": [dict(row) for row in rows[:limit]],
+        "next_before": rows[limit - 1]["sync_id"] if len(rows) > limit else None
+    }
+
+
 @router.get("/sync/registrar/{sync_id}/rejections")
 def get_registrar_rejections(
     sync_id: int = Path(gt=0),

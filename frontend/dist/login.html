@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | DNSC e-Clearance Hub</title>
+    <link rel="stylesheet" href="./assets/css/output.css">
+    <meta name="theme-color" content="#147352">
+
+    <link rel="manifest"
+          href="./manifest.json">
+
+    <link rel="apple-touch-icon"
+          href="./assets/icons/eClearance-Hub-logo.png">
+
+    <script type="module"
+            src="./core/pwa.js"></script>
+
+</head>
+<body class="login-page">
+    <main class="login-shell">
+        <section class="card login-card">
+        <header class="login-brand">
+            <img class="login-brand-logo" src="./assets/icons/eClearance-Hub-logo.png"
+                 width="56" height="56" alt="">
+            <h1>DNSC e-Clearance Hub</h1>
+            <p class="muted">Davao del Norte State College</p>
+        </header>
+        <h2>Sign in</h2>
+        <p class="muted">Enter your account credentials to continue.</p>
+        <form id="loginForm" method="post">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input id="username" name="username" class="form-control" type="text"
+                       autocomplete="username" minlength="3" maxlength="80" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input id="password" name="password" class="form-control" type="password"
+                       autocomplete="current-password" maxlength="128" required>
+            </div>
+            <button id="loginBtn" class="btn btn-primary full-width" type="submit" disabled>
+                Sign in
+            </button>
+        </form>
+        <p id="message" class="message" role="status"></p>
+        <noscript>JavaScript is required to use this application.</noscript>
+        <p class="muted login-access-caption">Student, Staff and Administrator access</p>
+        </section>
+    </main>
+    <script type="module" src="./pages/auth/login.js"></script>
+</body>
+</html>
