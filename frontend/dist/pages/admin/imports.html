@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Import History | DNSC e-Clearance</title>
+    <link rel="stylesheet" href="../../assets/css/output.css">
+    <meta name="theme-color" content="#147352">
+
+    <link rel="manifest" href="../../manifest.json">
+
+    <link rel="apple-touch-icon" href="../../assets/icons/eClearance-Hub-logo.png">
+
+
+</head>
+
+<body data-role="ADMIN">
+    <div class="container">
+        <p id="message" class="message" role="status">Loading the portal. If this message stays on screen, reload the page.</p>
+        <a id="loginLink" href="../../login.html" hidden>Return to login</a>
+        <noscript>JavaScript is required to use this application.</noscript>
+    </div>
+    <div id="dashboard" class="app-shell" hidden>
+        <header class="app-header" data-portal-header></header>
+        <div class="shell-layout">
+            <aside class="app-sidebar" data-portal-sidebar></aside>
+            <main class="shell-content page-content">
+                <section class="page-heading">
+                    <h2>Import History</h2>
+                    <div data-portal-account></div>
+                    <p id="adminMessage" class="message" role="status"></p>
+                </section>
+                <section class="card">
+                    <h3>Import History</h3>
+                    <p class="muted">Signed Library XML and Accounting CSV import batches. File processing is performed
+                        by the backend automation, not by this browser.</p>
+                    <div class="table-scroll" role="region" aria-label="Import history records" tabindex="0">
+                        <table class="hub-table hub-table--imports">
+                            <caption class="muted">Import History — 20 records per page</caption>
+
+                            <thead>
+                                <tr>
+                                    <th scope="col">Batch ID</th>
+                                    <th scope="col">Office</th>
+                                    <th scope="col">Period ID</th>
+                                    <th scope="col">Filename</th>
+                                    <th scope="col">Source</th>
+                                    <th scope="col">Actor</th>
+                                    <th scope="col">Source created</th>
+                                    <th scope="col">Processed</th>
+                                    <th scope="col">Accepted</th>
+                                    <th scope="col">Rejected</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="historyRows"></tbody>
+                        </table>
+                    </div>
+                    <div class="table-footer">
+                        <div class="table-pagination-controls">
+                            <button id="prevBtn" class="btn btn-outline" type="button" disabled>Previous</button>
+                            <button id="nextBtn" class="btn btn-outline" type="button" disabled>Next</button>
+                            <button id="refreshBtn" class="btn btn-outline" type="button" disabled>Refresh</button>
+                        </div>
+                        <p id="pageInfo" class="muted message" role="status"></p>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+    <script type="module" src="./js/imports.js"></script>
+</body>
+
+</html>

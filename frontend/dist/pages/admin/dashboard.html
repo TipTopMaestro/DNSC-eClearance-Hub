@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | DNSC e-Clearance</title>
+    <link rel="stylesheet" href="../../assets/css/output.css">
+    <meta name="theme-color" content="#147352">
+
+    <link rel="manifest"
+          href="../../manifest.json">
+
+    <link rel="apple-touch-icon"
+          href="../../assets/icons/eClearance-Hub-logo.png">
+
+
+</head>
+<body data-role="ADMIN">
+    <div class="container">
+        <p id="message" class="message" role="status">Loading the portal. If this message stays on screen, reload the page.</p>
+        <a id="loginLink" href="../../login.html" hidden>Return to login</a>
+        <noscript>JavaScript is required to use this application.</noscript>
+    </div>
+    <div id="dashboard" class="app-shell" hidden>
+        <header class="app-header" data-portal-header></header>
+        <div class="shell-layout">
+            <aside class="app-sidebar" data-portal-sidebar></aside>
+            <main class="shell-content page-content">
+                <section class="page-heading">
+                    <h2>Admin Dashboard</h2>
+                    <div data-portal-account></div>
+                    <p id="adminMessage" class="message" role="status"></p>
+                </section>
+                <div class="grid-two">
+                    <section class="card">
+                        <h3>Current Clearance Period</h3>
+                        <p id="periodName" class="metric">—</p>
+                        <p id="periodStatus" class="muted"></p>
+                    </section>
+                    <section class="card">
+                        <h3>Clearance Deadline</h3>
+                        <p id="deadline" class="metric">—</p>
+                        <p id="daysRemaining" class="muted">—</p>
+                    </section>
+                </div>
+                <section class="card">
+                    <h3>Quick Actions</h3>
+                    <div class="page-actions">
+                        <a class="btn btn-primary" href="./registrar.html">Synchronize Registrar</a>
+                        <a class="btn btn-outline" href="./periods.html">Create period</a>
+                        <a class="btn btn-outline" href="./reports.html">Export report</a>
+                        <button id="refreshBtn" type="button" class="btn btn-outline" disabled>Refresh</button>
+                    </div>
+                </section>
+                <section class="card">
+                    <h3>Recent Import Batches</h3>
+                    <div class="table-scroll" role="region" aria-label="Recent import batches" tabindex="0">
+                    <table class="hub-table hub-table--dashboard-imports">
+                        <caption class="muted">Up to five latest Library and Accounting import batches</caption>
+                        <thead><tr><th scope="col">Office</th><th scope="col">Filename</th><th scope="col">Accepted</th><th scope="col">Rejected</th><th scope="col">Processed</th></tr></thead>
+                        <tbody id="recentImports"></tbody>
+                    </table>
+                </div>
+                    <p id="importInfo" class="muted"></p>
+                    <a href="./imports.html">View import history</a>
+                </section>
+                <section class="card">
+                    <h3>Recent Audit Entries</h3>
+                    <div class="table-scroll" role="region" aria-label="Recent audit entries" tabindex="0">
+                    <table class="hub-table hub-table--dashboard-audit">
+                        <caption class="muted">Up to five latest audit entries</caption>
+                        <thead><tr><th scope="col">Actor</th><th scope="col">Office</th><th scope="col">Action</th><th scope="col">Created</th></tr></thead>
+                        <tbody id="recentAudit"></tbody>
+                    </table>
+                </div>
+                    <p id="auditInfo" class="muted"></p>
+                    <a href="./audit.html">View audit logs</a>
+                </section>
+            </main>
+        </div>
+    </div>
+    <script type="module" src="./js/dashboard.js"></script>
+</body>
+</html>
