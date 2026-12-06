@@ -1217,6 +1217,34 @@
         box-shadow: 0 0 0 3px rgb(18 64 43 / 18%);
     }
 
+    .login-password-field {
+        @apply relative;
+    }
+
+    .login-card .login-password-field .form-control {
+        @apply pe-12;
+    }
+
+    .login-password-field input::-ms-reveal {
+        display: none;
+    }
+
+    .login-password-toggle {
+        @apply absolute inset-y-0 end-0 m-0 grid w-11 cursor-pointer place-items-center rounded-lg border-0 bg-transparent p-0 text-primary;
+    }
+
+    .login-password-toggle:hover:not(:disabled) {
+        @apply text-primary-hover;
+    }
+
+    .login-password-toggle:focus-visible {
+        outline-offset: -4px;
+    }
+
+    .login-password-toggle:disabled {
+        @apply cursor-not-allowed opacity-60;
+    }
+
     .login-card .btn-primary {
         width: 100%;
         height: 44px;

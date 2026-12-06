@@ -1,6 +1,6 @@
 
 const CACHE_PREFIX = "dnsc-hub-static-";
-const CACHE_NAME = `${CACHE_PREFIX}v23`;
+const CACHE_NAME = `${CACHE_PREFIX}v24`;
 
 const SCOPE_URL = new URL(self.registration.scope);
 
