@@ -22,6 +22,7 @@ __pycache__/
 
 # Frontend dependencies, if used
 node_modules/
+frontend/dist/
 
 # IDE settings
 .vscode/
