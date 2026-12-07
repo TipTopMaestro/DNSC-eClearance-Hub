@@ -1,6 +1,6 @@
 
 const CACHE_PREFIX = "dnsc-hub-static-";
-const CACHE_NAME = `${CACHE_PREFIX}v24`;
+const CACHE_NAME = `${CACHE_PREFIX}v25`;
 
 const SCOPE_URL = new URL(self.registration.scope);
 
@@ -92,7 +92,7 @@ async function handleNavigation(request) {
 // Only approved static assets may use a cached fallback.
 async function handleStaticAsset(request) {
     try {
-        return await fetch(request);
+        return await fetch(request, { cache: "no-cache" });
     } catch {
         const cache = await caches.open(CACHE_NAME);
 
