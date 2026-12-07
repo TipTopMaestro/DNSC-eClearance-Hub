@@ -266,7 +266,9 @@
         overscroll-behavior: contain;
         padding: 18px 14px;
         color: #f5fffa;
-        background: var(--color-primary);
+        background:
+            radial-gradient(ellipse at 16% 0%, rgb(161 255 212 / 58%), transparent 56%) top / 100% 230px no-repeat,
+            linear-gradient(180deg, #159263 0%, #08714d 20%, #073a2a 54%, #031510 100%);
         border-radius: 18px 0 0 18px;
     }
 
