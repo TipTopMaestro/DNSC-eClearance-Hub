@@ -1,21 +1,55 @@
-
 import re
 
 from pydantic import ValidationError
 
 from app.schemas import StudentRecord
 
+from app.utils.validators import (
+    validate_student_id,
+    REGISTRAR_PROGRAM_MAP,
+    PROGRAMS
+)
+
 
 EXPECTED_FIELDS = {
-    "id",
-    "name",
-    "program",
-    "year",
-    "email"
+    "student_id",
+    "last_name",
+    "first_name",
+    "middle_initial",
+    "program_code",
+    "program_name",
+    "year_level",
+    "email",
+    "status"
 }
 
 
+def validate_name(value):
+    if (
+        not isinstance(value, str)
+        or not value.strip()
+        or len(value.strip()) > 100
+        or not value.isprintable()
+    ):
+        raise ValueError("Invalid student name.")
+
+    name = value.strip()
+
+    if not any(char.isalpha() for char in name):
+        raise ValueError("Invalid student name.")
+
+    if not all(
+        char.isalpha()
+        or char in " -'’."
+        for char in name
+    ):
+        raise ValueError("Invalid student name.")
+
+    return name
+
+
 def map_registrar_record(source) -> StudentRecord:
+
     # 1. Validate source structure.
     if not isinstance(source, dict):
         raise ValueError(
@@ -27,39 +61,95 @@ def map_registrar_record(source) -> StudentRecord:
             "Missing or unexpected Registrar fields."
         )
 
-    # 2. Validate text fields.
-    for field in ("id", "name", "program", "email"):
+    for field in EXPECTED_FIELDS - {"year_level"}:
         if not isinstance(source[field], str):
             raise ValueError(
                 f"Invalid type for {field}."
             )
 
-    # 3. Validate and convert year level.
-    year = source["year"]
+    # 2. Validate official student identifier.
+    student_id = source["student_id"].strip()
 
-    if isinstance(year, str):
-        year = year.strip()
+    if not validate_student_id(student_id):
+        raise ValueError("Invalid student ID.")
 
-        if not re.fullmatch(r"[1-4]", year):
+    # 3. Normalize the official student name.
+    first_name = validate_name(
+        source["first_name"]
+    )
+
+    last_name = validate_name(
+        source["last_name"]
+    )
+
+    middle = source["middle_initial"].strip()
+
+    if middle:
+        if not re.fullmatch(
+            r"[A-Za-z]\.?",
+            middle
+        ):
             raise ValueError(
-                "Year level is not a valid whole number."
+                "Invalid middle initial."
             )
 
-        year = int(year)
+        middle = middle[0].upper() + "."
 
-    elif type(year) is not int:
+    full_name = " ".join(
+        part for part in (
+            first_name,
+            middle,
+            last_name
+        )
+        if part
+    )
+
+    # 4. Convert program to the common code.
+    source_program = (
+        source["program_code"]
+        .strip()
+        .upper()
+    )
+
+    program = REGISTRAR_PROGRAM_MAP.get(
+        source_program
+    )
+
+    if program is None:
         raise ValueError(
-            "Year level must be an integer."
+            "Unknown Registrar program code."
         )
 
-    # 4. Transform and validate the target schema.
+    if source["program_name"].strip() != PROGRAMS[program]:
+        raise ValueError(
+            "Program code and name do not match."
+        )
+
+    # 5. Validate academic year.
+    year = source["year_level"]
+
+    if type(year) is not int or not 1 <= year <= 4:
+        raise ValueError(
+            "Invalid year level."
+        )
+
+    # 6. Preserve official enrollment status.
+    enrollment = source["status"].strip().upper()
+
+    if enrollment not in {"ENROLLED", "LOA"}:
+        raise ValueError(
+            "Invalid enrollment status."
+        )
+
+    # 7. Transform into the common student schema.
     try:
         return StudentRecord(
-            student_id=source["id"].strip(),
-            full_name=source["name"].strip(),
-            program=source["program"].strip().upper(),
+            student_id=student_id,
+            full_name=full_name,
+            program=program,
             year_level=year,
-            email=source["email"].strip()
+            email=source["email"].strip(),
+            enrollment_status=enrollment
         )
 
     except ValidationError as error:

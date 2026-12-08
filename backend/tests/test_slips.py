@@ -38,7 +38,7 @@ def clear_student():
             save_clearance(
                 conn,
                 ClearanceRecordInput(
-                    student_id="2023-0104",
+                    student_id="2023-00104",
                     period_id=1,
                     office=office,
                     status="CLEARED",
@@ -79,7 +79,7 @@ def test_issue_and_verify_slip(client, username):
     slip = create_slip(client)
 
     assert slip["status"] == "CLEARED"
-    assert slip["student_id"] == "2023-0104"
+    assert slip["student_id"] == "2023-00104"
 
     prefix, encoded = slip["qr_code"].split(",", 1)
 
@@ -188,7 +188,7 @@ def test_new_hold_invalidates_verification(client):
     headers = login_headers(client, "library01")
 
     update = client.patch(
-        "/api/v1/staff/clearance/2023-0104",
+        "/api/v1/staff/clearance/2023-00104",
         params={"period_id": 1},
         json={
             "status": "HOLD",
@@ -223,7 +223,7 @@ def test_student_cannot_issue_for_another_student(client):
         ISSUE_URL,
         json={
             "period_id": 1,
-            "student_id": "2023-0105"
+            "student_id": "2023-00105"
         },
         headers=login_headers(client, "student01")
     )

@@ -215,7 +215,7 @@ Review these local settings in `backend/.env`. Preserve other settings from the 
 ```dotenv
 APP_NAME=DNSC e-Clearance Hub
 DATABASE_PATH=data/clearance.db
-REGISTRAR_API_URL=http://127.0.0.1:9000
+REGISTRAR_API_URL=http://127.0.0.1:8001
 HOLIDAYS_API_URL=https://date.nager.at/api/v3
 CLEARANCE_WORKING_DAYS=10
 TOKEN_EXPIRY_MINUTES=30
@@ -239,7 +239,6 @@ Copy the generated values into their corresponding four empty fields. Never comm
 From `backend/` with the virtual environment activated:
 
 ```bash
-python -m scripts.seed_students
 python -m scripts.seed_users
 ```
 
@@ -247,7 +246,7 @@ The scripts create fictional students, a demonstration clearance period, sample 
 
 | Username | Role | Office / student |
 | --- | --- | --- |
-| `student01` | STUDENT | 2023-0104 |
+| `student01` | STUDENT | 2026-29417 |
 | `library01` | STAFF | LIBRARY |
 | `accounting01` | STAFF | ACCOUNTING |
 | `registrar01` | STAFF | REGISTRAR |
@@ -314,7 +313,7 @@ Required when testing Registrar synchronization, not for ordinary seeded login o
 ```powershell
 .\.venv\Scripts\Activate.ps1
 cd backend
-python -m uvicorn mock_sources.registrar_api:app --port 9000 --reload
+python registrar_mock_api.py
 ```
 
 **macOS / Linux**
@@ -322,7 +321,7 @@ python -m uvicorn mock_sources.registrar_api:app --port 9000 --reload
 ```bash
 source .venv/bin/activate
 cd backend
-python -m uvicorn mock_sources.registrar_api:app --port 9000 --reload
+python registrar_mock_api.py
 ```
 
 The holiday integration uses Nager.Date; live clearance-period creation requires access to the configured holidays API unless a suitable cached result is available.

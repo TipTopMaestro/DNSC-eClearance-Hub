@@ -10,6 +10,9 @@ const REPORT_FORMATS = [
     "xml"
 ];
 
+export function getReportPeriods() {
+    return apiRequest("/reports/clearance/periods");
+}
 
 export async function downloadClearanceReport(
     periodId,

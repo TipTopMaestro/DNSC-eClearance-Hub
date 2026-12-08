@@ -15,7 +15,7 @@
 
 
 </head>
-<body data-role="STAFF">
+<body class="portal-loading" data-role="STAFF">
     <div class="container">
         <p id="message" class="message" role="status">Loading the portal. If this message stays on screen, reload the page.</p>
         <a id="loginLink" href="../../login.html" hidden>Return to login</a>
@@ -54,24 +54,30 @@
             </main>
         </div>
     </div>
-    <dialog id="clearanceDialog" class="period-dialog" aria-labelledby="clearanceDialogTitle">
+    <dialog id="clearanceDialog" class="period-dialog dialog-form clearance-manage-dialog" aria-labelledby="clearanceDialogTitle">
         <div class="period-dialog-content">
             <div class="period-dialog-heading">
                 <span class="period-dialog-icon" aria-hidden="true">✓</span>
                 <div>
                     <h2 id="clearanceDialogTitle">Manage student clearance</h2>
-                    <p class="muted">Update clearance for your assigned office.</p>
                 </div>
             </div>
-            <p>Student: <strong id="selectedStudent"></strong></p>
-            <p>Office: <strong id="recordOffice"></strong></p>
-            <p>Period: <strong id="periodName">—</strong></p>
+            <dl class="clearance-dialog-summary">
+                <div><dt>Student</dt><dd id="selectedStudent"></dd></div>
+                <div><dt>Office</dt><dd id="recordOffice"></dd></div>
+                <div><dt>Period</dt><dd id="periodName">&mdash;</dd></div>
+            </dl>
             <p id="periodStatus" class="muted"></p>
             <p id="clearanceMessage" class="message" role="status" aria-live="polite"></p>
             <section id="recordCard" hidden>
-                <p>Current status: <span id="recordStatus" class="status status-neutral">—</span></p>
-                <p>Current reason: <span id="recordReason">—</span></p>
-                <p class="muted">Last updated: <span id="recordUpdated">—</span></p>
+                <dl class="record-details clearance-record-summary">
+                    <dt>Status</dt>
+                    <dd><span id="recordStatus" class="status status-neutral">&mdash;</span></dd>
+                    <dt>Reason</dt>
+                    <dd id="recordReason">&mdash;</dd>
+                    <dt>Last updated</dt>
+                    <dd id="recordUpdated">&mdash;</dd>
+                </dl>
                 <form id="clearanceForm">
                     <div class="form-group">
                         <label for="decision">New clearance status</label>
@@ -82,16 +88,16 @@
                     </div>
                     <div id="reasonGroup" class="form-group" hidden>
                         <label for="reason">Reason for HOLD (maximum 500 characters)</label>
-                        <textarea id="reason" class="form-control" rows="3" maxlength="500" disabled></textarea>
+                        <textarea id="reason" class="form-control" rows="2" maxlength="500" disabled></textarea>
                     </div>
                     <p class="muted">
-                        Changes apply only to your assigned office and are recorded in the backend audit log.
+                        Changes apply to your office and are logged.
                     </p>
                 </form>
             </section>
             <div class="period-dialog-actions">
                 <button id="saveBtn" class="btn btn-primary" type="submit" form="clearanceForm" disabled>
-                    Save clearance decision
+                    Save decision
                 </button>
                 <button id="refreshRecordBtn" class="btn btn-outline" type="button" disabled>
                     Refresh record

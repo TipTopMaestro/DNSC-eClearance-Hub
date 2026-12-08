@@ -63,10 +63,19 @@ export function initializeVerification({ startPage, message, handleError, isPage
                 throw new Error("Unexpected verification response.");
             }
             setText("verificationResultIcon", response.valid ? "✓" : "×");
+            result.dataset.outcome = response.valid ? "success" : "error";
             if (isPageVisible()) result.showModal();
             message("Verification completed.");
         } catch (error) {
-            handleError(error);
+            handleError(error, () => {
+                result.dataset.outcome = "error";
+                setStatus(document.querySelector("#verificationStatus"), "INVALID");
+                setText("verificationStatus", "Verification unavailable");
+                setText("verificationResultIcon", "!");
+                setText("verificationReason", "We could not check this slip right now. Close this dialog and try again.");
+                message("");
+                if (isPageVisible()) result.showModal();
+            });
         } finally {
             token.value = "";
             setBusy(false);

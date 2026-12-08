@@ -48,17 +48,49 @@ def migrate_clearance_period_version(conn):
                 CHECK(version >= 1)
         """)
 
+def migrate_student_enrollment_status(conn):
+    columns = {
+        row["name"]
+        for row in conn.execute(
+            "PRAGMA table_info(students)"
+        ).fetchall()
+    }
+
+    if "enrollment_status" not in columns:
+        conn.execute("""
+            ALTER TABLE students
+            ADD COLUMN enrollment_status
+                TEXT NOT NULL
+                DEFAULT 'UNKNOWN'
+                CHECK(enrollment_status IN (
+                    'ENROLLED',
+                    'LOA',
+                    'UNKNOWN'
+                ))
+        """)
 
 def init_db():
     with get_db() as conn:
         conn.executescript("""
             CREATE TABLE IF NOT EXISTS students (
                 student_id TEXT PRIMARY KEY,
+
                 full_name TEXT NOT NULL,
+
                 program TEXT NOT NULL,
+
                 year_level INTEGER NOT NULL
                     CHECK(year_level BETWEEN 1 AND 4),
-                email_encrypted TEXT NOT NULL
+
+                email_encrypted TEXT NOT NULL,
+
+                enrollment_status TEXT NOT NULL
+                    DEFAULT 'UNKNOWN'
+                    CHECK(enrollment_status IN (
+                        'ENROLLED',
+                        'LOA',
+                        'UNKNOWN'
+                    ))
             );
 
             CREATE TABLE IF NOT EXISTS users (
@@ -159,6 +191,8 @@ def init_db():
         conn.execute("BEGIN IMMEDIATE")
 
         migrate_clearance_period_version(conn)
+        
+        migrate_student_enrollment_status(conn)
 
 def init_additional_tables():
     with get_db() as conn:
@@ -197,6 +231,17 @@ def init_additional_tables():
 
                 FOREIGN KEY(period_id)
                     REFERENCES clearance_periods(period_id)
+            );
+            CREATE TABLE IF NOT EXISTS starter_import_receipts (
+                source_nonce TEXT PRIMARY KEY NOT NULL,
+
+                batch_id TEXT NOT NULL UNIQUE,
+
+                record_count INTEGER NOT NULL
+                    CHECK(record_count > 0),
+
+                FOREIGN KEY(batch_id)
+                    REFERENCES import_batches(batch_id)
             );
             CREATE TABLE IF NOT EXISTS import_upload_actors (
             batch_id TEXT PRIMARY KEY,

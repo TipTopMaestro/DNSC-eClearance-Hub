@@ -82,6 +82,7 @@ function bindPortalLogout(logoutBtn) {
             showPortalStatus("Local session cleared. Server logout could not be confirmed.");
 
             loginLink.hidden = false;
+            return false;
         }
     });
 }

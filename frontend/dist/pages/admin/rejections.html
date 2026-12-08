@@ -15,7 +15,7 @@
 
 
 </head>
-<body data-role="ADMIN">
+<body class="portal-loading" data-role="ADMIN">
     <div class="container">
         <p id="message" class="message" role="status">Loading the portal. If this message stays on screen, reload the page.</p>
         <a id="loginLink" href="../../login.html" hidden>Return to login</a>
@@ -32,15 +32,26 @@
                     <p id="adminMessage" class="message" role="status"></p>
                 </section>
                 <section class="card">
-                    <h3>Rejection Logs</h3>
                     <p class="muted">Rejected Library and Accounting import records. Registrar rejections are available in Registrar Sync.</p>
                     <div class="table-scroll" role="region" aria-label="Import rejection records" tabindex="0">
-                    <table class="hub-table hub-table--rejections">
-                        <caption class="muted">Rejection Logs — 20 records per page</caption>
-                        <thead><tr><th scope="col">Rejection ID</th><th scope="col">Batch ID</th><th scope="col">Office</th><th scope="col">Record #</th><th scope="col">Masked student ID</th><th scope="col">Reason</th><th scope="col">Rejected at</th></tr></thead>
-                        <tbody id="historyRows"></tbody>
-                    </table>
-                </div>
+                        <table class="hub-table hub-table--rejections">
+                            <caption class="muted">Rejection Logs — 20 records per page</caption>
+
+                            <thead>
+                                <tr>
+                                    <th scope="col">Rejection ID</th>
+                                    <th scope="col">Batch ID</th>
+                                    <th scope="col">Office</th>
+                                    <th scope="col">Record #</th>
+                                    <th scope="col">Masked student ID</th>
+                                    <th scope="col">Reason</th>
+                                    <th scope="col">Rejected at</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="historyRows"></tbody>
+                        </table>
+                    </div>
                     <div class="table-footer">
                         <div class="table-pagination-controls">
                             <button id="prevBtn" class="btn btn-outline" type="button" disabled>Previous</button>

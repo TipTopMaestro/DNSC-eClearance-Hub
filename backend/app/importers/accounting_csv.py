@@ -2,7 +2,21 @@ import csv
 from io import StringIO
 
 
-def read_accounting_csv(data: bytes) -> list[dict]:
+ACCOUNTING_FIELDS = {
+    "StudentNo",
+    "Name",
+    "Term",
+    "Assessed",
+    "Paid",
+    "Balance",
+    "LastPaymentDate"
+}
+
+
+def read_accounting_csv(
+    data: bytes
+) -> list[dict]:
+
     try:
         text = data.decode("utf-8-sig")
 
@@ -11,16 +25,24 @@ def read_accounting_csv(data: bytes) -> list[dict]:
             strict=True
         )
 
-        expected = {"student_no", "balance"}
         headers = reader.fieldnames or []
 
-        if len(headers) != 2 or set(headers) != expected:
-            raise ValueError("Invalid Accounting CSV headers.")
+        if (
+            len(headers) != len(ACCOUNTING_FIELDS)
+            or set(headers) != ACCOUNTING_FIELDS
+        ):
+            raise ValueError(
+                "Invalid Accounting CSV headers."
+            )
 
         return list(reader)
 
     except UnicodeDecodeError:
-        raise ValueError("CSV must use UTF-8 encoding.") from None
+        raise ValueError(
+            "CSV must use UTF-8 encoding."
+        ) from None
 
     except csv.Error:
-        raise ValueError("Malformed Accounting CSV.") from None
+        raise ValueError(
+            "Malformed Accounting CSV."
+        ) from None

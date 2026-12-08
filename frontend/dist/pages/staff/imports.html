@@ -1,37 +1,30 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Import Records | DNSC e-Clearance</title>
 
-    <link rel="stylesheet"
-          href="../../assets/css/output.css">
+    <link rel="stylesheet" href="../../assets/css/output.css">
 
     <meta name="theme-color" content="#147352">
 
-    <link rel="manifest"
-          href="../../manifest.json">
+    <link rel="manifest" href="../../manifest.json">
 
-    <link rel="apple-touch-icon"
-          href="../../assets/icons/eClearance-Hub-logo.png">
+    <link rel="apple-touch-icon" href="../../assets/icons/eClearance-Hub-logo.png">
 
 </head>
 
-<body data-role="STAFF">
+<body class="portal-loading" data-role="STAFF">
 
     <div class="container">
-        <p id="message"
-           class="message"
-           role="status">Loading the portal. If this message stays on screen, reload the page.</p>
+        <p id="message" class="message" role="status">Loading the portal. If this message stays on screen, reload the
+            page.</p>
 
-        <a id="loginLink"
-           href="../../login.html"
-           hidden>
+        <a id="loginLink" href="../../login.html" hidden>
             Return to login
         </a>
 
@@ -40,9 +33,7 @@
         </noscript>
     </div>
 
-    <div id="dashboard"
-         class="app-shell"
-         hidden>
+    <div id="dashboard" class="app-shell" hidden>
 
         <header class="app-header" data-portal-header></header>
 
@@ -57,33 +48,7 @@
 
                     <div data-portal-account></div>
 
-                    <p id="staffMessage"
-                       class="message"
-                       role="status"></p>
-                </section>
-
-                <section class="card">
-                    <h3>Current Clearance Period</h3>
-
-                    <p id="periodName"
-                       class="metric">—</p>
-
-                    <p>
-                        Period ID:
-                        <strong id="periodId">—</strong>
-                    </p>
-
-                    <p>
-                        Deadline:
-                        <span id="deadline">—</span>
-                    </p>
-
-                    <button id="refreshBtn"
-                            class="btn btn-outline"
-                            type="button"
-                            disabled>
-                        Refresh period
-                    </button>
+                    <p id="staffMessage" class="message" role="status"></p>
                 </section>
 
                 <section class="card">
@@ -93,97 +58,70 @@
                         Loading allowed file format...
                     </p>
 
-                    <form id="importForm" method="post">
+                    <form id="importForm" method="post" enctype="multipart/form-data">
 
-                        <div class="form-group">
+                        <div class="import-file-fields">
+                            <div class="import-file-field">
+                                <label for="importFile">Source file</label>
+                                <p id="importFileHelp">Original office export ? Up to 1 MB</p>
+                                <input id="importFile" name="file" type="file" aria-describedby="importFileHelp" required disabled>
+                            </div>
 
-                            <label for="importFile">
-                                Select source file
-                            </label>
-
-                            <input
-                                id="importFile"
-                                class="form-control"
-                                type="file"
-                                required
-                                disabled
-                            >
-
-                            <p class="muted">
-                                Maximum file size: 1 MB.
-                            </p>
-
+                            <div class="import-file-field">
+                                <label for="manifestFile">Signed manifest</label>
+                                <p id="manifestFileHelp">Matching .manifest.json ? Up to 16 KB</p>
+                                <input id="manifestFile" name="manifest" type="file" accept=".json"
+                                    aria-describedby="manifestFileHelp" required disabled>
+                            </div>
                         </div>
 
-                        <p class="muted">
-                            Accepted records update existing
-                            clearance decisions for your
-                            assigned office and the selected
-                            clearance period.
-                        </p>
+                        <section id="importResult" class="import-response" aria-labelledby="importResponseTitle" hidden>
+                            <div class="import-response-heading">
+                                <span class="import-response-icon" aria-hidden="true"></span>
+                                <div>
+                                    <h4 id="importResponseTitle"></h4>
+                                    <p id="resultMessage"></p>
+                                </div>
+                            </div>
 
-                        <button
-                            id="importBtn"
-                            class="btn btn-primary"
-                            type="submit"
-                            disabled
-                        >
-                            Import records
-                        </button>
+                            <div id="importDetails" hidden>
+                                <dl class="import-counts">
+                                    <div><dt>Accepted records</dt><dd id="acceptedCount"></dd></div>
+                                    <div><dt>Rejected records</dt><dd id="rejectedCount"></dd></div>
+                                </dl>
+                                <details class="import-batch-details">
+                                    <summary>Batch details</summary>
+                                    <dl class="import-metadata">
+                                        <div><dt>Batch ID</dt><dd id="batchId"></dd></div>
+                                        <div><dt>File</dt><dd id="importedFilename"></dd></div>
+                                        <div><dt>Office</dt><dd id="importedOffice"></dd></div>
+                                    </dl>
+                                </details>
+                            </div>
+                        </section>
+                        <p id="importAnnouncement" class="sr-only" role="status" aria-atomic="true"></p>
 
+                        <div class="import-actions">
+                            <button id="importBtn" class="btn btn-primary" type="submit" disabled>
+                                Verify and import records
+                            </button>
+                            <p class="muted">Accepted records update clearance decisions for the current period.</p>
+                        </div>
                     </form>
+
                 </section>
 
-                <section id="importResult"
-                         class="card"
-                         hidden>
 
-                    <h3>Import Result</h3>
-
-                    <p>
-                        Batch ID:
-                        <strong id="batchId"></strong>
-                    </p>
-
-                    <p>
-                        File:
-                        <span id="importedFilename"></span>
-                    </p>
-
-                    <p>
-                        Office:
-                        <span id="importedOffice"></span>
-                    </p>
-
-                    <div class="grid-two">
-
-                        <div>
-                            <p class="muted">
-                                Accepted records
-                            </p>
-
-                            <p id="acceptedCount"
-                               class="metric">0</p>
-                        </div>
-
-                        <div>
-                            <p class="muted">
-                                Rejected records
-                            </p>
-
-                            <p id="rejectedCount"
-                               class="metric">0</p>
-                        </div>
-
+                <section class="card import-period">
+                    <div>
+                        <h3>Current Clearance Period</h3>
+                        <p id="periodName"></p>
                     </div>
-
-                    <p id="resultMessage"></p>
-
-                    <p class="muted">
-                        Import details and rejection logs
-                        are available to the administrator.
-                    </p>
-
+                    <dl class="import-metadata">
+                        <div><dt>Period ID</dt><dd id="periodId"></dd></div>
+                        <div><dt>Deadline</dt><dd id="deadline"></dd></div>
+                    </dl>
+                    <button id="refreshBtn" class="btn btn-outline" type="button" disabled>Refresh period</button>
                 </section>
 
             </main>
@@ -196,4 +134,5 @@
 
 
 </body>
+
 </html>

@@ -15,7 +15,7 @@
 
 
 </head>
-<body data-role="ADMIN">
+<body class="portal-loading" data-role="ADMIN">
     <div class="container">
         <p id="message" class="message" role="status">Loading the portal. If this message stays on screen, reload the page.</p>
         <a id="loginLink" href="../../login.html" hidden>Return to login</a>
@@ -36,18 +36,21 @@
                     <p class="muted">Available to administrators. Student identifiers are masked by the backend.</p>
                     <p>Current period: <strong id="periodName">—</strong></p>
                     <form id="reportForm">
-                        <div class="form-group">
-                            <label for="periodId">Clearance period ID</label>
-                            <input id="periodId" class="form-control" type="number" min="1" step="1" required disabled>
-                            <p class="muted">Defaults to the current period when available. Enter a known historical period ID if needed.</p>
-                        </div>
-                        <div class="form-group">
-                            <label for="format">File format</label>
-                            <select id="format" class="form-control" disabled>
-                                <option value="csv">CSV</option>
-                                <option value="json">JSON</option>
-                                <option value="xml">XML</option>
-                            </select>
+                        <div class="grid-two">
+                            <div class="form-group">
+                                <label for="periodId">Clearance period</label>
+                                <select id="periodId" class="form-control" required disabled>
+                                    <option value="" selected disabled>Loading clearance periods…</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="format">File format</label>
+                                <select id="format" class="form-control" disabled>
+                                    <option value="csv">CSV</option>
+                                    <option value="json">JSON</option>
+                                    <option value="xml">XML</option>
+                                </select>
+                            </div>
                         </div>
                         <button id="downloadBtn" type="submit" class="btn btn-primary" disabled>Download report</button>
                     </form>

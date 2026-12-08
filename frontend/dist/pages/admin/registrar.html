@@ -15,7 +15,7 @@
 
 
 </head>
-<body data-role="ADMIN">
+<body class="portal-loading" data-role="ADMIN">
     <div class="container">
         <p id="message" class="message" role="status">Loading the portal. If this message stays on screen, reload the page.</p>
         <a id="loginLink" href="../../login.html" hidden>Return to login</a>
@@ -40,21 +40,36 @@
                     <h3>Synchronization Result</h3>
                     <p>Run ID: <strong id="syncId">—</strong></p>
                     <p id="syncMessage"></p>
-                    <div class="grid-two">
-                        <div><p class="muted">Received</p><p id="received" class="metric">—</p></div>
-                        <div><p class="muted">Accepted</p><p id="accepted" class="metric">—</p></div>
-                        <div><p class="muted">Rejected</p><p id="rejected" class="metric">—</p></div>
-                    </div>
+                    <dl class="m-0 grid grid-cols-3 divide-x divide-border text-center">
+                        <div class="px-1">
+                            <dt class="muted text-sm">Received</dt>
+                            <dd id="received" class="metric m-0 text-xl sm:text-2xl">—</dd>
+                        </div>
+                        <div class="px-1">
+                            <dt class="muted text-sm">Accepted</dt>
+                            <dd id="accepted" class="metric m-0 text-xl sm:text-2xl">—</dd>
+                        </div>
+                        <div class="px-1">
+                            <dt class="muted text-sm">Rejected</dt>
+                            <dd id="rejected" class="metric m-0 text-xl sm:text-2xl">—</dd>
+                        </div>
+                    </dl>
                 </section>
                 <section class="card">
                     <h3>Registrar Rejections</h3>
-                    <p class="muted">Look up rejection details by a known synchronization run ID. A successful new run automatically loads its rejections.</p>
-                    <form id="lookupForm">
+                    <p class="muted">Choose a sync run to view its rejections.</p>
+                    <form id="lookupForm" class="mb-3">
                         <div class="form-group">
-                            <label for="runId">Synchronization run ID</label>
-                            <input id="runId" class="form-control" type="number" min="1" step="1" required disabled>
+                            <label for="runId">Synchronization run</label>
+                            <select id="runId" class="form-control" required disabled>
+                                <option value="" selected disabled>Loading synchronization runs…</option>
+                            </select>
                         </div>
-                        <button id="lookupBtn" class="btn btn-outline" type="submit" disabled>Load rejections</button>
+                        <div class="page-actions">
+                            <button id="lookupBtn" class="btn btn-outline" type="submit" disabled>Load rejections</button>
+                            <button id="olderRunsBtn" class="btn btn-outline" type="button" hidden disabled>Load older runs</button>
+                        </div>
+                        <p id="runsMessage" class="message" role="status"></p>
                     </form>
                     <div class="table-scroll" role="region" aria-label="Registrar rejection records" tabindex="0">
                     <table class="hub-table hub-table--registrar">

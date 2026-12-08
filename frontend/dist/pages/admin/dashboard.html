@@ -15,7 +15,7 @@
 
 
 </head>
-<body data-role="ADMIN">
+<body class="portal-loading" data-role="ADMIN">
     <div class="container">
         <p id="message" class="message" role="status">Loading the portal. If this message stays on screen, reload the page.</p>
         <a id="loginLink" href="../../login.html" hidden>Return to login</a>
@@ -27,11 +27,14 @@
             <aside class="app-sidebar" data-portal-sidebar></aside>
             <main class="shell-content page-content">
                 <section class="page-heading">
-                    <h2>Admin Dashboard</h2>
+                    <div class="page-heading-top">
+                        <h2>Admin Dashboard</h2>
+                        <button id="refreshBtn" type="button" class="btn btn-outline" disabled>Refresh</button>
+                    </div>
                     <div data-portal-account></div>
                     <p id="adminMessage" class="message" role="status"></p>
                 </section>
-                <div class="grid-two">
+                <div class="summary-grid">
                     <section class="card">
                         <h3>Current Clearance Period</h3>
                         <p id="periodName" class="metric">—</p>
@@ -49,7 +52,6 @@
                         <a class="btn btn-primary" href="./registrar.html">Synchronize Registrar</a>
                         <a class="btn btn-outline" href="./periods.html">Create period</a>
                         <a class="btn btn-outline" href="./reports.html">Export report</a>
-                        <button id="refreshBtn" type="button" class="btn btn-outline" disabled>Refresh</button>
                     </div>
                 </section>
                 <section class="card">

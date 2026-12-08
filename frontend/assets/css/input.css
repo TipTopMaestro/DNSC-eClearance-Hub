@@ -140,6 +140,135 @@
         overflow-wrap: anywhere;
     }
 
+    .import-file-fields {
+        @apply mb-3 grid gap-3 sm:grid-cols-2;
+    }
+
+    .import-file-field {
+        @apply min-w-0 rounded-hub border border-border bg-surface-subtle p-3;
+    }
+
+    .import-file-field label {
+        @apply block font-semibold;
+    }
+
+    .import-file-field p {
+        @apply mb-2 text-sm text-muted;
+    }
+
+    .import-file-field input {
+        @apply block w-full min-w-0 rounded-lg border border-control-border bg-surface text-sm;
+        @apply file:me-2 file:min-h-11 file:border-0 file:bg-primary-soft file:px-3 file:font-semibold file:text-primary;
+        @apply enabled:cursor-pointer disabled:opacity-60;
+    }
+
+    .import-file-field input::file-selector-button {
+        cursor: inherit;
+    }
+
+    .import-actions,
+    .import-period {
+        @apply flex flex-wrap items-center gap-x-4 gap-y-2;
+    }
+
+    .import-actions :is(.btn, p),
+    .import-period :is(.btn, p, h3, dl) {
+        @apply m-0;
+    }
+
+    .import-actions p {
+        @apply text-sm;
+    }
+
+    .import-period .btn {
+        @apply ms-auto;
+    }
+
+    .import-response {
+        --response-color: var(--color-success);
+        --response-tint: var(--color-success-soft);
+        @apply mb-3 rounded-hub border p-3;
+        border-color: color-mix(in srgb, var(--response-color) 24%, var(--color-border));
+        border-inline-start: 4px solid var(--response-color);
+        background: var(--response-tint);
+    }
+
+    .import-response[data-state="pending"] {
+        --response-color: var(--color-primary);
+        --response-tint: var(--color-primary-soft);
+    }
+
+    .import-response[data-state="warning"] {
+        --response-color: var(--color-warning);
+        --response-tint: var(--color-warning-soft);
+    }
+
+    .import-response[data-state="error"] {
+        --response-color: var(--color-danger);
+        --response-tint: var(--color-danger-soft);
+    }
+
+    .import-response-heading {
+        @apply flex items-start gap-3;
+    }
+
+    .import-response-heading h4 {
+        @apply m-0 font-bold;
+        color: var(--response-color);
+    }
+
+    .import-response-heading p {
+        @apply mb-0 mt-1 text-sm;
+    }
+
+    .import-response-icon {
+        @apply grid size-8 shrink-0 place-items-center rounded-full bg-surface font-bold;
+        color: var(--response-color);
+    }
+
+    .import-response[data-state="success"] .import-response-icon::before { content: "✓"; }
+    .import-response[data-state="warning"] .import-response-icon::before { content: "!"; }
+    .import-response[data-state="error"] .import-response-icon::before { content: "×"; }
+
+    .import-response[data-state="pending"] .import-response-icon::before {
+        content: "";
+        @apply size-4 rounded-full border-2 border-current border-r-transparent motion-safe:animate-spin;
+    }
+
+    .import-counts {
+        @apply mb-0 mt-2 flex flex-wrap gap-2;
+    }
+
+    .import-counts > div {
+        @apply flex min-w-0 flex-row-reverse items-baseline gap-2 rounded-lg border border-border bg-surface px-2.5 py-1;
+    }
+
+    .import-counts dt,
+    .import-metadata dt {
+        @apply text-sm text-muted;
+    }
+
+    .import-counts dd {
+        @apply m-0 font-bold tabular-nums;
+    }
+
+    .import-metadata {
+        @apply mb-0 mt-2 flex flex-wrap gap-x-5 gap-y-2;
+        overflow-wrap: anywhere;
+    }
+
+    .import-batch-details {
+        @apply mt-3 border-t border-border pt-2;
+    }
+
+    .import-batch-details summary {
+        @apply cursor-pointer text-sm font-semibold;
+    }
+
+    .import-metadata dd {
+        @apply m-0 text-sm font-semibold;
+    }
+
     .card > h2,
     .card > h3 {
         @apply mb-2 font-semibold;
@@ -1052,6 +1181,46 @@
         text-align: right;
     }
 
+    .current-period-heading {
+        @apply flex flex-wrap items-start justify-between gap-3;
+    }
+
+    .current-period-heading h3 {
+        @apply mb-1 text-sm font-semibold text-muted;
+    }
+
+    .current-period-heading #periodName {
+        @apply m-0 text-2xl font-bold leading-tight tracking-tight text-primary;
+    }
+
+    .current-period-heading #periodStatus {
+        @apply mb-0 mt-1 text-sm text-muted;
+    }
+
+    .current-period-heading .btn {
+        @apply m-0;
+    }
+
+    .current-period-details {
+        @apply mb-0 mt-4 grid gap-2 sm:grid-cols-3;
+    }
+
+    .current-period-details > div {
+        @apply min-w-0 rounded-lg border border-border bg-surface-subtle px-3 py-2;
+    }
+
+    .current-period-details dt {
+        @apply text-sm text-muted;
+    }
+
+    .current-period-details dd {
+        @apply m-0 font-semibold tabular-nums;
+    }
+
+    .current-period #updatePeriodForm {
+        @apply mt-4 border-t border-border pt-4;
+    }
+
     .record-details dt {
         @apply mt-3 font-bold;
     }
@@ -1539,14 +1708,18 @@
         color-scheme: light;
     }
 
-    .period-dialog {
-        width: min(640px, calc(100vw - 32px));
+    .dialog-form {
+        width: min(600px, calc(100vw - 32px));
+    }
+
+    .dialog-result {
+        width: min(490px, calc(100vw - 32px));
     }
 
     .logout-dialog::backdrop,
     .period-dialog::backdrop {
-        background: rgb(10 27 19 / 58%);
-        backdrop-filter: blur(4px);
+        background: rgb(12 33 27 / 48%);
+        backdrop-filter: blur(3px);
     }
 
     .logout-dialog-content {
@@ -1557,12 +1730,17 @@
         padding: clamp(18px, 3vw, 28px);
     }
 
-    .period-dialog-heading {
-        @apply mb-6 flex items-start gap-3.5;
+    .period-dialog-heading,
+    .logout-dialog-heading {
+        @apply mb-4 flex items-start gap-3;
     }
 
-    .logout-dialog-heading {
-        @apply mb-6 flex items-start gap-3.5;
+    .dialog-form .period-dialog-heading {
+        @apply border-b border-border pb-4;
+    }
+
+    .dialog-result .period-dialog-heading {
+        @apply items-center;
     }
 
     .period-dialog-icon {
@@ -1572,6 +1750,98 @@
 
     .logout-dialog-icon {
         @apply grid size-11 shrink-0 place-items-center rounded-xl border border-danger/20 bg-danger-soft font-extrabold text-danger;
+    }
+
+    .dialog-result[data-outcome="success"] .period-dialog-icon {
+        @apply bg-success-soft text-success;
+    }
+
+    .dialog-result[data-outcome="error"] .period-dialog-icon {
+        @apply bg-danger-soft text-danger;
+    }
+
+    .period-dialog .record-details {
+        @apply my-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 rounded-hub border border-border bg-surface-subtle p-3 text-sm;
+    }
+
+    .period-dialog .record-details :is(dt, dd) {
+        @apply m-0;
+    }
+
+    .period-dialog .record-details dt {
+        @apply font-medium text-muted;
+    }
+
+    .period-dialog .record-details dd {
+        @apply font-semibold;
+    }
+
+    .dialog-result .dialog-result-message {
+        @apply mb-3 text-sm;
+    }
+
+    .clearance-manage-dialog {
+        width: min(520px, calc(100vw - 24px));
+    }
+
+    .clearance-manage-dialog .period-dialog-content {
+        @apply p-4;
+    }
+
+    .clearance-manage-dialog .period-dialog-heading {
+        @apply mb-2 items-center pb-2;
+    }
+
+    .clearance-manage-dialog .period-dialog-icon {
+        @apply size-8 text-base;
+    }
+
+    .clearance-manage-dialog :is(h2, .period-dialog-actions .btn) {
+        @apply m-0;
+    }
+
+    .clearance-dialog-summary {
+        @apply my-2 grid gap-y-1 text-sm;
+    }
+
+    .clearance-dialog-summary > div {
+        @apply grid items-baseline gap-x-3;
+        grid-template-columns: 5rem minmax(0, 1fr);
+    }
+
+    .clearance-dialog-summary dt {
+        @apply text-muted;
+    }
+
+    .clearance-dialog-summary dd {
+        @apply m-0 font-semibold;
+        overflow-wrap: anywhere;
+    }
+
+    .clearance-manage-dialog .clearance-record-summary {
+        @apply my-2 items-baseline gap-y-1 py-2;
+    }
+
+    .clearance-manage-dialog :is(.form-group, p) {
+        @apply mb-2;
+    }
+
+    .clearance-manage-dialog p {
+        @apply text-sm;
+    }
+
+    .clearance-manage-dialog p:empty {
+        @apply m-0;
+    }
+
+    .clearance-manage-dialog .period-dialog-actions {
+        @apply mt-2 gap-2 pt-2;
+    }
+
+    .period-dialog .message[data-error]:not(:empty),
+    .logout-dialog .message[data-error]:not(:empty),
+    .dialog-result[data-outcome="error"] .dialog-result-message {
+        @apply mb-3 rounded-lg border border-danger/20 bg-danger-soft px-3 py-2 text-sm text-danger;
     }
 
     .logout-dialog h2,
@@ -1586,17 +1856,14 @@
         @apply mb-5;
     }
 
-    .period-dialog-heading p {
-        @apply m-0 text-muted;
-    }
-
+    .period-dialog-heading p,
     .logout-dialog-heading p {
-        @apply m-0 text-muted;
+        @apply m-0 text-sm text-muted;
     }
 
     .logout-dialog-actions,
     .period-dialog-actions {
-        @apply mt-5 flex flex-wrap justify-end gap-2.5 border-t border-border pt-4;
+        @apply mt-4 flex flex-wrap justify-end gap-2 border-t border-border pt-3;
     }
 
     .notification-banner {
@@ -2127,6 +2394,57 @@
 
 .student-dashboard-slip {
     @apply col-span-full grid gap-3;
+}
+
+.student-clearance-page {
+    padding-block: clamp(12px, 2dvh, 22px);
+}
+
+.student-clearance-page .page-heading {
+    @apply mb-3;
+}
+
+.student-clearance-page .summary-grid,
+.student-clearance-page .office-list {
+    @apply grid gap-2 sm:grid-cols-2;
+}
+
+.student-clearance-page .card {
+    @apply p-3 sm:px-4;
+}
+
+.student-clearance-page #clearance {
+    @apply m-0;
+}
+
+.student-clearance-page #clearance .summary-card-heading {
+    @apply mb-2 flex-wrap;
+}
+
+.student-clearance-page #clearance .btn {
+    @apply m-0;
+}
+
+.student-clearance-page .office-row {
+    @apply gap-2 rounded-lg border border-border bg-surface-subtle px-3 py-2;
+    border-inline-start: 3px solid var(--color-warning);
+}
+
+.student-clearance-page .office-row-cleared {
+    border-inline-start-color: var(--color-success);
+}
+
+.student-clearance-page .office-row p,
+.student-clearance-page #deadline-section p {
+    @apply m-0;
+}
+
+.student-clearance-page .office-row p {
+    @apply text-sm leading-snug;
+}
+
+.clearance-deadline-date {
+    @apply text-xl font-bold tracking-tight text-primary;
 }
 
 .student-dashboard-slip .page-actions {
