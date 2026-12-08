@@ -15,7 +15,7 @@
 
 </head>
 
-<body data-role="ADMIN">
+<body class="portal-loading" data-role="ADMIN">
     <div class="container">
         <p id="message" class="message" role="status">Loading the portal. If this message stays on screen, reload the page.</p>
         <a id="loginLink" href="../../login.html" hidden>Return to login</a>
@@ -86,7 +86,7 @@
             </main>
         </div>
     </div>
-    <dialog id="verificationResult" class="period-dialog" aria-labelledby="verificationResultTitle">
+    <dialog id="verificationResult" class="period-dialog dialog-result" aria-labelledby="verificationResultTitle">
         <div class="period-dialog-content">
             <div class="period-dialog-heading">
                 <span id="verificationResultIcon" class="period-dialog-icon" aria-hidden="true"></span>
@@ -95,7 +95,7 @@
                     <p><span id="verificationStatus" class="status status-neutral"></span></p>
                 </div>
             </div>
-            <p id="verificationReason"></p>
+            <p id="verificationReason" class="dialog-result-message"></p>
             <dl id="verifiedDetails" class="record-details" hidden>
                 <dt>Student</dt>
                 <dd id="verifiedName"></dd>
@@ -109,7 +109,7 @@
                 <dd id="verifiedExpires"></dd>
             </dl>
             <form method="dialog" class="period-dialog-actions">
-                <button class="btn btn-outline" type="submit" autofocus>Close</button>
+                <button class="btn btn-primary" type="submit" autofocus>Done</button>
             </form>
         </div>
     </dialog>
