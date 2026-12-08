@@ -1,37 +1,30 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Import Records | DNSC e-Clearance</title>
 
-    <link rel="stylesheet"
-          href="../../assets/css/output.css">
+    <link rel="stylesheet" href="../../assets/css/output.css">
 
     <meta name="theme-color" content="#147352">
 
-    <link rel="manifest"
-          href="../../manifest.json">
+    <link rel="manifest" href="../../manifest.json">
 
-    <link rel="apple-touch-icon"
-          href="../../assets/icons/eClearance-Hub-logo.png">
+    <link rel="apple-touch-icon" href="../../assets/icons/eClearance-Hub-logo.png">
 
 </head>
 
 <body data-role="STAFF">
 
     <div class="container">
-        <p id="message"
-           class="message"
-           role="status">Loading the portal. If this message stays on screen, reload the page.</p>
+        <p id="message" class="message" role="status">Loading the portal. If this message stays on screen, reload the
+            page.</p>
 
-        <a id="loginLink"
-           href="../../login.html"
-           hidden>
+        <a id="loginLink" href="../../login.html" hidden>
             Return to login
         </a>
 
@@ -40,9 +33,7 @@
         </noscript>
     </div>
 
-    <div id="dashboard"
-         class="app-shell"
-         hidden>
+    <div id="dashboard" class="app-shell" hidden>
 
         <header class="app-header" data-portal-header></header>
 
@@ -57,16 +48,13 @@
 
                     <div data-portal-account></div>
 
-                    <p id="staffMessage"
-                       class="message"
-                       role="status"></p>
+                    <p id="staffMessage" class="message" role="status"></p>
                 </section>
 
                 <section class="card">
                     <h3>Current Clearance Period</h3>
 
-                    <p id="periodName"
-                       class="metric">—</p>
+                    <p id="periodName" class="metric">—</p>
 
                     <p>
                         Period ID:
@@ -78,10 +66,7 @@
                         <span id="deadline">—</span>
                     </p>
 
-                    <button id="refreshBtn"
-                            class="btn btn-outline"
-                            type="button"
-                            disabled>
+                    <button id="refreshBtn" class="btn btn-outline" type="button" disabled>
                         Refresh period
                     </button>
                 </section>
@@ -93,7 +78,7 @@
                         Loading allowed file format...
                     </p>
 
-                    <form id="importForm" method="post">
+                    <form id="importForm" method="post" enctype="multipart/form-data">
 
                         <div class="form-group">
 
@@ -101,42 +86,54 @@
                                 Select source file
                             </label>
 
-                            <input
-                                id="importFile"
-                                class="form-control"
-                                type="file"
-                                required
-                                disabled
-                            >
+                            <input id="importFile" name="file" class="form-control" type="file" required disabled>
 
                             <p class="muted">
+                                Select the original XML or CSV export.
                                 Maximum file size: 1 MB.
                             </p>
 
                         </div>
 
+                        <div class="form-group">
+
+                            <label for="manifestFile">
+                                Select signed manifest
+                            </label>
+
+                            <input id="manifestFile" name="manifest" class="form-control" type="file" accept=".json"
+                                required disabled>
+
+                            <p class="muted">
+                                Select the corresponding
+                                .manifest.json file.
+                                Maximum size: 16 KB.
+                            </p>
+
+                        </div>
+
                         <p class="muted">
-                            Accepted records update existing
-                            clearance decisions for your
-                            assigned office and the selected
+                            Both original files are required.
+                            The system verifies the signature,
+                            file integrity and replay protection
+                            before importing clearance records.
+                        </p>
+
+                        <p class="muted">
+                            Accepted records update clearance decisions
+                            for your assigned office and the permitted
                             clearance period.
                         </p>
 
-                        <button
-                            id="importBtn"
-                            class="btn btn-primary"
-                            type="submit"
-                            disabled
-                        >
-                            Import records
+                        <button id="importBtn" class="btn btn-primary" type="submit" disabled>
+                            Verify and import records
                         </button>
 
                     </form>
+
                 </section>
 
-                <section id="importResult"
-                         class="card"
-                         hidden>
+                <section id="importResult" class="card" hidden>
 
                     <h3>Import Result</h3>
 
@@ -162,8 +159,7 @@
                                 Accepted records
                             </p>
 
-                            <p id="acceptedCount"
-                               class="metric">0</p>
+                            <p id="acceptedCount" class="metric">0</p>
                         </div>
 
                         <div>
@@ -171,8 +167,7 @@
                                 Rejected records
                             </p>
 
-                            <p id="rejectedCount"
-                               class="metric">0</p>
+                            <p id="rejectedCount" class="metric">0</p>
                         </div>
 
                     </div>
@@ -196,4 +191,5 @@
 
 
 </body>
+
 </html>

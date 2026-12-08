@@ -1,29 +1,71 @@
-import { syncRegistrar, getRegistrarRejections } from "../../../services/admin.js";
+import { syncRegistrar, getRegistrarSyncRuns, getRegistrarRejections } from "../../../services/admin.js";
 import { startPage, setText, message, handleError, isPageVisible } from "./admin-page.js";
 import { createHistoryPager } from "../../../components/ui/pagination.js";
 import { showNotification } from "../../../components/ui/notification.js";
+import { formatDateTime } from "../../../utils/format.js";
 
 const syncButton = document.querySelector("#syncBtn");
 const form = document.querySelector("#lookupForm");
-const runInput = document.querySelector("#runId");
+const runSelect = document.querySelector("#runId");
+const placeholder = runSelect.options[0];
 const lookupButton = document.querySelector("#lookupBtn");
+const olderRunsButton = document.querySelector("#olderRunsBtn");
 const result = document.querySelector("#syncResult");
+const knownRunIds = new Set();
 let selectedRun = null;
+let nextRunBefore = null;
 let syncing = false;
 let loading = false;
+let listingRuns = false;
 
 function lookupMessage(text) {
     setText("lookupMessage", text);
 }
 
 function controls() {
-    const disabled = syncing || loading || !isPageVisible();
+    const disabled = syncing || loading || listingRuns || !isPageVisible();
     syncButton.disabled = disabled;
-    runInput.disabled = disabled;
-    lookupButton.disabled = disabled;
+    runSelect.disabled = disabled || knownRunIds.size === 0;
+    lookupButton.disabled = runSelect.disabled || !runSelect.value;
+    olderRunsButton.disabled = disabled;
 }
 
-startPage(() => {
+function addRunOption({ sync_id, completed_at, rejected_count }, newest = false) {
+    const id = String(sync_id);
+    if (knownRunIds.has(id)) return;
+    knownRunIds.add(id);
+    const label = `Run #${id} — ${formatDateTime(completed_at)} — ${rejected_count} rejected`;
+    const option = new Option(label, id);
+    if (newest) placeholder.after(option);
+    else runSelect.append(option);
+    placeholder.textContent = "Choose a synchronization run";
+}
+
+async function loadRunOptions() {
+    const notify = text => setText("runsMessage", text);
+    listingRuns = true;
+    controls();
+    notify("Loading synchronization runs…");
+    try {
+        const { items, next_before } = await getRegistrarSyncRuns(nextRunBefore);
+        for (const run of items) addRunOption(run);
+        nextRunBefore = next_before;
+        olderRunsButton.hidden = nextRunBefore === null;
+        olderRunsButton.textContent = "Load older runs";
+        if (!knownRunIds.size) placeholder.textContent = "No synchronization runs yet";
+        notify("");
+    } catch (error) {
+        handleError(error, notify);
+        olderRunsButton.hidden = false;
+        olderRunsButton.textContent = "Retry loading runs";
+        if (!knownRunIds.size) placeholder.textContent = "Synchronization runs unavailable";
+    } finally {
+        listingRuns = false;
+        controls();
+    }
+}
+
+startPage(async () => {
     const pager = createHistoryPager({
         handleError,
         fetchRows: async (limit, offset) => {
@@ -32,27 +74,25 @@ startPage(() => {
         },
         fields: ["record_number", "reason", "@rejected_at"],
         message: lookupMessage,
-        emptyMessage: "Enter a synchronization run ID to view its rejections.",
+        emptyMessage: "Select a synchronization run and load its rejections.",
         onBusy(value) { loading = value; controls(); }
     });
 
-    runInput.addEventListener("input", () => {
+    runSelect.addEventListener("change", () => {
         selectedRun = null;
         pager.clear();
         lookupMessage("");
+        controls();
     });
 
     form.addEventListener("submit", async event => {
         event.preventDefault();
         if (lookupButton.disabled) return;
-        const id = Number(runInput.value);
-        if (!Number.isSafeInteger(id) || id <= 0) {
-            lookupMessage("Enter a positive synchronization run ID.");
-            return;
-        }
-        selectedRun = id;
+        selectedRun = runSelect.value;
         await pager.reset();
     });
+
+    olderRunsButton.addEventListener("click", loadRunOptions);
 
     syncButton.addEventListener("click", async () => {
         if (syncButton.disabled) return;
@@ -60,7 +100,7 @@ startPage(() => {
         controls();
         pager.clear();
         selectedRun = null;
-        runInput.value = "";
+        runSelect.value = "";
         result.hidden = true;
         lookupMessage("");
         message("Synchronizing Registrar...");
@@ -72,8 +112,9 @@ startPage(() => {
             setText("accepted", response.accepted);
             setText("rejected", response.rejected);
             result.hidden = false;
-            selectedRun = response.sync_id;
-            runInput.value = String(selectedRun);
+            addRunOption({ ...response, rejected_count: response.rejected }, true);
+            selectedRun = String(response.sync_id);
+            runSelect.value = selectedRun;
             message("Synchronization completed.");
             showNotification(
                 "Registrar sync complete: " + response.accepted +
@@ -90,5 +131,5 @@ startPage(() => {
             controls();
         }
     });
-    controls();
+    await loadRunOptions();
 });

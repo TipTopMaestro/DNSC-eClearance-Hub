@@ -6,13 +6,13 @@ import { initializePage, setText, loadClearance, resetSummary, renderSummary } f
 async function loadDashboard() {
     resetSummary();
     setText("studentName", "Student");
-    for (const id of ["studentId", "periodName", "deadline", "daysRemaining"]) {
+    for (const id of ["studentId", "periodName", "deadline"]) {
         setText(id, "—");
     }
-    setText("pendingSummary", "Awaiting current clearance information.");
-    setText("deadlineStatus", "");
-    setText("slipSummary", "A current clearance period is needed to check your slip status.");
-    setText("studentSummary", "Your profile and current clearance details.");
+    setText("daysRemaining", "");
+    setText("pendingSummary", "");
+    setText("slipSummary", "");
+    setText("studentSummary", "");
 
     const student = await getStudentProfile();
     const fullName = typeof student.full_name === "string" && student.full_name.trim()
@@ -32,12 +32,13 @@ async function loadDashboard() {
     const profileSummary = [student.program, yearLevel]
         .filter(value => typeof value === "string" && value.trim())
         .join(" · ");
-    setText("studentSummary", profileSummary || "Your current clearance details are below.");
+    setText("studentSummary", profileSummary);
 
     const result = await loadClearance();
     if (!result) {
-        setText("pendingSummary", "No active clearance period is available.");
-        setText("deadlineStatus", "No current clearance deadline.");
+        setText("progressText", "Progress will appear when a period starts.");
+        setText("daysRemaining", "No deadline set.");
+        setText("slipSummary", "Available after a clearance period starts and all offices clear you.");
         return false;
     }
 
@@ -46,20 +47,17 @@ async function loadDashboard() {
     setText("daysRemaining", result.period.is_open
         ? formatDaysRemaining(result.period.days_remaining)
         : "Clearance deadline has passed.");
-    setText("deadlineStatus", result.period.is_open
-        ? "Clearance period is open."
-        : "Clearance period is closed.");
     renderSummary(result.clearance);
 
     const pendingCount = result.clearance.offices
         .filter(office => office.status !== "CLEARED")
         .length;
     setText("pendingSummary", pendingCount
-        ? pendingCount + " office requirement" + (pendingCount === 1 ? "" : "s") + " need attention."
-        : "All required offices have cleared your account.");
+        ? (pendingCount === 1 ? "1 office needs attention." : `${pendingCount} offices need attention.`)
+        : "All office requirements are complete.");
     setText("slipSummary", result.clearance.overall_status === "CLEARED"
-        ? "Your clearance is marked CLEARED. Open the slip page to check generation and verification details."
-        : "Resolve the outstanding office requirements before checking slip generation.");
+        ? "You can generate your signed clearance slip."
+        : "Available once all office requirements are cleared.");
     return true;
 }
 

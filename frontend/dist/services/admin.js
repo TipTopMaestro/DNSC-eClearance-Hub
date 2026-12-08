@@ -20,6 +20,12 @@ export function syncRegistrar() {
 }
 
 
+export function getRegistrarSyncRuns(before = null) {
+    const query = before === null ? "" : `?${new URLSearchParams({ before })}`;
+    return apiRequest(`/admin/sync/registrar${query}`);
+}
+
+
 // Rejected Registrar records.
 export function getRegistrarRejections(
     syncId,

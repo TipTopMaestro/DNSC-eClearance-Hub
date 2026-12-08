@@ -8,7 +8,8 @@ from app.config import (
 )
 
 from app.security.manifests import (
-    verify_manifest
+    verify_manifest,
+    read_manifest
 )
 
 from app.importers.pipeline import (
@@ -303,13 +304,48 @@ def import_signed_file(
 # The old raw-file Staff endpoint cannot import
 # unsigned data during the contract transition.
 
+
 def import_uploaded_file(
     data: bytes,
+    manifest_data: bytes,
     filename: str,
     period_id: int,
     user: dict
 ):
-    raise ValueError(
-        "An original signed manifest is required. "
-        "The unsigned upload workflow is disabled."
+
+    office = user["office"]
+
+    # 1. Validate the authenticated user's office.
+    if (
+        user["role"] != "STAFF"
+        or office not in {
+            "LIBRARY",
+            "ACCOUNTING"
+        }
+    ):
+        raise PermissionError(
+            "Office is not authorized to import files."
+        )
+
+    # 2. Read the original signed manifest.
+    manifest = read_manifest(
+        manifest_data
     )
+
+    # 3. Reuse the shared secure import service.
+    result = import_signed_file(
+        data,
+        manifest,
+        filename,
+        period_id,
+        actor_user_id=user["user_id"],
+        expected_office=office
+    )
+
+    # 4. Preserve upload provenance.
+    return {
+        **result,
+        "source": "UPLOAD",
+        "actor_user_id": user["user_id"]
+    }
+

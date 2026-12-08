@@ -1,28 +1,26 @@
-import { downloadClearanceReport } from "../../services/report.js";
+import { downloadClearanceReport, getReportPeriods } from "../../services/report.js";
 import { setText } from "../../utils/dom.js";
 import { currentPeriod } from "../../services/common.js";
 
 export function initializeReportDownload({ startPage, message, handleError, isPageVisible, access }) {
     const form = document.querySelector("#reportForm");
-    const periodId = document.querySelector("#periodId");
+    const periodSelect = document.querySelector("#periodId");
+    const placeholder = periodSelect.options[0];
     const format = document.querySelector("#format");
     const download = document.querySelector("#downloadBtn");
 
     function setBusy(value) {
-        const disabled = value || !isPageVisible();
-        periodId.disabled = disabled;
-        format.disabled = disabled;
-        download.disabled = disabled;
+        periodSelect.disabled = value || !isPageVisible() || periodSelect.options.length === 1;
+        format.disabled = periodSelect.disabled || !periodSelect.value;
+        download.disabled = format.disabled;
     }
+
+    periodSelect.addEventListener("change", () => setBusy(false));
 
     form.addEventListener("submit", async event => {
         event.preventDefault();
         if (download.disabled) return;
-        const id = Number(periodId.value);
-        if (!Number.isSafeInteger(id) || id <= 0) {
-            message("Enter a positive clearance period ID.");
-            return;
-        }
+        const id = Number(periodSelect.value);
         setBusy(true);
         message("Preparing report...");
         try {
@@ -36,13 +34,20 @@ export function initializeReportDownload({ startPage, message, handleError, isPa
     });
 
     startPage(async () => {
-        const period = await currentPeriod();
-        if (period) {
-            setText("periodName", period.name);
-            periodId.value = String(period.period_id);
-        } else {
-            setText("periodName", "No clearance period has started.");
+        try {
+            const [periods, current] = await Promise.all([getReportPeriods(), currentPeriod()]);
+            placeholder.textContent = periods.length
+                ? "Choose a clearance period"
+                : "No clearance periods available";
+            for (const { period_id, name } of periods) {
+                periodSelect.add(new Option(`${name} (ID ${period_id})`, String(period_id)));
+            }
+            setText("periodName", current?.name ?? "No clearance period has started.");
+            if (current) periodSelect.value = String(current.period_id);
+            setBusy(false);
+        } catch (error) {
+            placeholder.textContent = "Clearance periods unavailable";
+            throw error;
         }
-        setBusy(false);
     }, access);
 }
