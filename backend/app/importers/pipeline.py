@@ -31,8 +31,7 @@ from app.utils.validators import (
 
 from app.utils.masking import mask_student_id
 
-
-MAX_FILE_BYTES = 1_000_000
+from app.importers import MAX_FILE_BYTES
 
 
 def prepare_import(

@@ -141,3 +141,64 @@ def signed_manifest(monkeypatch):
 
     return create
 
+@pytest.fixture
+def accounting_export():
+
+    import csv
+    from io import StringIO
+
+    def create(balance="1500.00"):
+
+        output = StringIO(newline="")
+
+        writer = csv.writer(output)
+
+        writer.writerow([
+            "StudentNo",
+            "Name",
+            "Term",
+            "Assessed",
+            "Paid",
+            "Balance",
+            "LastPaymentDate"
+        ])
+
+        writer.writerow([
+            "2023-00104",
+            "Reyes, Ana",
+            "1S 2026-2027",
+            balance,
+            "0.00",
+            balance,
+            ""
+        ])
+
+        return output.getvalue().encode("utf-8")
+
+    return create
+
+
+@pytest.fixture
+def library_export():
+
+    def create(books="2", fines="50.00"):
+
+        return f"""
+<borrowers exported="2026-11-20"
+           branch="DNSC Main Library">
+
+    <borrower card="LIB-0001">
+        <name>REYES, Ana M.</name>
+        <studentNo>2023-00104</studentNo>
+        <program>BSIT</program>
+        <yearLevel>3</yearLevel>
+        <email>ana@dnsc.edu.ph</email>
+        <lastBorrowed>10/27/2026</lastBorrowed>
+        <unreturnedBooks>{books}</unreturnedBooks>
+        <unpaidFines>{fines}</unpaidFines>
+    </borrower>
+
+</borrowers>
+""".encode("utf-8")
+
+    return create

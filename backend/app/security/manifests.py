@@ -1,4 +1,3 @@
-import hashlib
 import hmac
 import json
 import re
@@ -15,7 +14,11 @@ from app.config import (
     ENABLE_STARTER_IMPORTS,
     STARTER_HMAC_KEY
 )
-
+from app.security.exchange_crypto import (
+    sha256_of,
+    sign,
+    canonical_json
+)
 
 MAX_MANIFEST_BYTES = 16_384
 
@@ -54,38 +57,20 @@ def get_office_key(office: str) -> bytes:
         "ACCOUNTING": EXCHANGE_KEY_ACCOUNTING
     }
 
-    if office not in keys:
+    value = keys.get(office)
+
+    if not value:
         raise ValueError(
-            "Unsupported import office."
+            "Unsupported office or missing signing key."
         )
 
-    return keys[office].encode("utf-8")
+    if value == "it312-starter-demo-key-change-me":
+        raise ValueError(
+            "The public starter key cannot be "
+            "used as an office exchange key."
+        )
 
-
-def sha256_of(data: bytes) -> str:
-
-    return hashlib.sha256(data).hexdigest()
-
-
-def sign(data: bytes, key: bytes) -> str:
-
-    return hmac.new(
-        key,
-        data,
-        hashlib.sha256
-    ).hexdigest()
-
-
-def canonical_json(data: dict) -> bytes:
-
-    # Match the instructor's reference verifier.
-    return json.dumps(
-        data,
-        sort_keys=True,
-        separators=(",", ":"),
-        ensure_ascii=True,
-        allow_nan=False
-    ).encode("utf-8")
+    return value.encode("utf-8")
 
 
 def read_manifest(data: bytes) -> dict:

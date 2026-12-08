@@ -31,6 +31,22 @@ from app.utils.dates import utc_now
 class ImportConflictError(ValueError):
     pass
 
+def configured_import_period_id() -> int:
+
+    try:
+
+        period_id = int(IMPORT_PERIOD_ID)
+
+        if not 1 <= period_id <= 2**63 - 1:
+            raise ValueError()
+
+    except ValueError:
+
+        raise ValueError(
+            "Import period is not configured."
+        ) from None
+
+    return period_id
 
 def import_signed_file(
     data: bytes,
@@ -39,7 +55,8 @@ def import_signed_file(
     period_id: int,
     *,
     actor_user_id: int | None = None,
-    expected_office: str | None = None
+    expected_office: str | None = None,
+    automation_batch_id: str | None = None
 ):
 
     # 1. Enforce source file limits.
@@ -84,20 +101,7 @@ def import_signed_file(
         )
 
     # 4. Check trusted period configuration.
-    try:
-
-        configured_id = int(
-            IMPORT_PERIOD_ID
-        )
-
-        if not 1 <= configured_id <= 2**63 - 1:
-            raise ValueError()
-
-    except ValueError:
-
-        raise ValueError(
-            "Import period is not configured."
-        ) from None
+    configured_id = configured_import_period_id()
 
     if period_id != configured_id:
         raise ValueError(
@@ -108,26 +112,76 @@ def import_signed_file(
     expected_term = validate_academic_term(
         IMPORT_TERM
     )
-
-    batch_id = str(uuid4())
+#dwad
+    batch_id = automation_batch_id or str(uuid4())
 
     with get_db() as conn:
 
         conn.execute("BEGIN IMMEDIATE")
 
+        
         # 5. Persistent nonce replay protection.
+        
         previous_receipt = conn.execute("""
-            SELECT batch_id
-            FROM starter_import_receipts
-            WHERE source_nonce = ?
+            SELECT
+                b.batch_id,
+                b.office,
+                b.period_id,
+                b.filename,
+                b.file_hash,
+                b.source_created_at,
+                b.accepted_count,
+                b.rejected_count,
+                r.record_count
+
+            FROM starter_import_receipts AS r
+
+            JOIN import_batches AS b
+                ON b.batch_id = r.batch_id
+
+            WHERE r.source_nonce = ?
         """, (nonce,)).fetchone()
 
+
         if previous_receipt:
+
+            # Recovery is permitted only for the same
+            # internally claimed automation directory
+            # and exactly matching authenticated metadata.
+            is_recovery = (
+                automation_batch_id is not None
+                and previous_receipt["batch_id"]
+                    == automation_batch_id
+                and previous_receipt["office"] == office
+                and previous_receipt["period_id"] == period_id
+                and previous_receipt["filename"] == filename
+                and previous_receipt["file_hash"]
+                    == verified["sha256"]
+                and previous_receipt["source_created_at"]
+                    == created_at
+                and previous_receipt["record_count"] == count
+            )
+
+            if is_recovery:
+
+                return {
+                    "batch_id": previous_receipt["batch_id"],
+                    "office": office,
+                    "period_id": period_id,
+                    "accepted": previous_receipt[
+                        "accepted_count"
+                    ],
+                    "rejected": previous_receipt[
+                        "rejected_count"
+                    ],
+                    "recovered": True
+                }
 
             raise ImportConflictError(
                 "Replay detected: "
                 "source nonce already imported."
             )
+
 
         # 6. Validate period and academic term.
         period = conn.execute("""
