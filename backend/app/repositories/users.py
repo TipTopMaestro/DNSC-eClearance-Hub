@@ -1,7 +1,7 @@
 
 from app.database import get_db
 from app.security.passwords import hash_password
-
+from app.utils.validators import validate_student_id
 
 def create_user(
     username: str,
@@ -17,6 +17,12 @@ def create_user(
 
     if role not in ("STUDENT", "STAFF", "ADMIN"):
         raise ValueError("Invalid user role.")
+    
+    if role == "STUDENT":
+        if not validate_student_id(student_id):
+            raise ValueError("Invalid student ID.")
+
+        student_id = student_id.strip()
 
     password_hash = hash_password(password)
 

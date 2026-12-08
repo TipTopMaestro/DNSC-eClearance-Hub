@@ -48,18 +48,34 @@ export function updateOfficeClearance(
 
 export function uploadOfficeImport(
     file,
+    manifest,
     periodId
 ) {
+
     const params = new URLSearchParams({
-        period_id: String(periodId),
-        filename: file.name
+        period_id: String(periodId)
     });
+
+    const formData = new FormData();
+
+    formData.append(
+        "file",
+        file,
+        file.name
+    );
+
+    formData.append(
+        "manifest",
+        manifest,
+        manifest.name
+    );
 
     return apiRequest(
         `/staff/imports?${params}`,
         {
             method: "POST",
-            body: file
+            body: formData
         }
     );
 }
+

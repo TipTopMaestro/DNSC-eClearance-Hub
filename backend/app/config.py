@@ -25,7 +25,12 @@ DATABASE_PATH = os.getenv(
 )
 
 REGISTRAR_API_URL = os.getenv(
-    "REGISTRAR_API_URL", "http://127.0.0.1:9000"
+    "REGISTRAR_API_URL",
+    "http://127.0.0.1:8001/api/v1"
+)
+
+REGISTRAR_API_KEY = os.getenv(
+    "REGISTRAR_API_KEY", ""
 )
 
 HOLIDAYS_API_URL = os.getenv(
@@ -71,10 +76,10 @@ FRONTEND_ORIGINS = [
 #Registrar Pagination
 
 REGISTRAR_PAGE_SIZE = int(
-    os.getenv("REGISTRAR_PAGE_SIZE", "100")
+    os.getenv("REGISTRAR_PAGE_SIZE", "10")
 )
 
-if not 1 <= REGISTRAR_PAGE_SIZE <= 100:
+if not 1 <= REGISTRAR_PAGE_SIZE <= 20:
     raise RuntimeError(
         "Invalid Registrar page size."
     )
@@ -117,3 +122,22 @@ def parse_extra_closures():
 
 
 EXTRA_NON_WORKING_DATES = parse_extra_closures()
+
+IMPORT_PERIOD_ID = os.getenv(
+    "IMPORT_PERIOD_ID", ""
+).strip()
+
+IMPORT_TERM = os.getenv(
+    "IMPORT_TERM", ""
+).strip()
+
+ENABLE_STARTER_IMPORTS = (
+    os.getenv(
+        "ENABLE_STARTER_IMPORTS",
+        "false"
+    ).strip().lower() == "true"
+)
+
+STARTER_HMAC_KEY = os.getenv(
+    "STARTER_HMAC_KEY", ""
+)

@@ -223,12 +223,19 @@ generateSlipBtn.addEventListener("click", async () => {
         setText("slipExpires", expirationLabel);
         document.querySelector("#qrCode").src = slip.qr_code;
         document.querySelector("#slipToken").value = slip.token;
-        document.querySelector("#slipPreview").hidden = false;
+        const slipPreview = document.querySelector("#slipPreview");
+        slipPreview.hidden = false;
         printSlipBtn.hidden = false;
         downloadSlipBtn.hidden = false;
         document.querySelector("#downloadHint").hidden = false;
         document.body.classList.add("slip-ready");
         slipMessage.textContent = "Clearance slip generated successfully.";
+        slipPreview.scrollIntoView({
+            block: "start",
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                ? "instant"
+                : "smooth"
+        });
     } catch (error) {
         if (error.status === 409) {
             resetEligibility();

@@ -60,14 +60,20 @@ export async function apiRequest(
         headers.Authorization = `Bearer ${token}`;
     }
 
-    // 2. Prepare JSON or binary request bodies.
-    const isBinary = body instanceof Blob;
+    
+    // 2. Prepare JSON or multipart request bodies.
+    const isFormData = body instanceof FormData;
 
-    if (body !== undefined) {
-    headers["Content-Type"] = isBinary
-        ? "application/octet-stream"
-        : "application/json";
+    if (body !== undefined && !isFormData) {
+        headers["Content-Type"] = "application/json";
     }
+
+    const requestBody = isFormData
+        ? body
+        : body !== undefined
+            ? JSON.stringify(body)
+            : undefined;
+
 
     // 3. Send the HTTP request.
     let response;
@@ -78,11 +84,7 @@ export async function apiRequest(
             {
                 method,
                 headers,
-                body: isBinary
-                    ? body
-                    : body !== undefined
-                        ? JSON.stringify(body)
-                        : undefined,
+                body: requestBody,
                 cache: "no-store",
                 credentials: "omit",
                 redirect: "error"

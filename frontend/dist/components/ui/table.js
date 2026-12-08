@@ -46,8 +46,11 @@ export function renderTableState(id, text, fields, state = "empty") {
     const cell = document.createElement("td");
     cell.className = `table-state table-state-${state}`;
     cell.colSpan = Math.max(fields.length, 1);
-    cell.textContent = text;
     cell.setAttribute("aria-live", "polite");
+    const message = document.createElement("span");
+    message.className = "table-state-message";
+    message.textContent = text;
+    cell.append(message);
 
     row.append(cell);
     body.append(row);

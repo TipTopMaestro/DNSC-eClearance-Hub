@@ -1,4 +1,3 @@
-
 import {
     uploadOfficeImport
 } from "../../../services/staff.js";
@@ -11,10 +10,14 @@ import {
     handleError,
     isPageVisible
 } from "./staff-page.js";
-import { showNotification } from "../../../components/ui/notification.js";
+
+import {
+    showNotification
+} from "../../../components/ui/notification.js";
 
 
 const MAX_FILE_BYTES = 1_000_000;
+const MAX_MANIFEST_BYTES = 16_384;
 
 const FILENAME_PATTERN =
     /^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/;
@@ -25,6 +28,9 @@ const form =
 
 const fileInput =
     document.querySelector("#importFile");
+
+const manifestInput =
+    document.querySelector("#manifestFile");
 
 const importBtn =
     document.querySelector("#importBtn");
@@ -41,33 +47,53 @@ let extension = null;
 let busy = false;
 
 
-function updateControls() {
-    const unavailable =
-        busy || !isPageVisible();
-
-    refreshBtn.disabled = unavailable;
-
-    fileInput.disabled =
-        unavailable || period === null;
-
-    importBtn.disabled =
-        unavailable ||
-        period === null ||
-        !fileInput.files.length;
+// Clear both file inputs together.
+function clearFiles() {
+    fileInput.value = "";
+    manifestInput.value = "";
 }
 
 
+
+function updateControls() {
+
+    const unavailable =
+        busy || !isPageVisible();
+
+    const canSelectFiles =
+        !unavailable && period !== null;
+
+    refreshBtn.disabled = unavailable;
+
+    fileInput.disabled = !canSelectFiles;
+
+    manifestInput.disabled = !canSelectFiles;
+
+    importBtn.disabled =
+        !canSelectFiles ||
+        !fileInput.files.length ||
+        !manifestInput.files.length;
+}
+
+
+
 function setBusy(value) {
+
     busy = value;
+
     updateControls();
 }
 
 
 async function loadPeriod() {
+
     setBusy(true);
 
     period = null;
-    fileInput.value = "";
+
+    clearFiles();
+
+    resultCard.hidden = true;
 
     setText("periodName", "—");
     setText("periodId", "—");
@@ -76,9 +102,11 @@ async function loadPeriod() {
     message("Loading clearance period...");
 
     try {
+
         period = await currentPeriod();
 
         if (!period) {
+
             message(
                 "No clearance period has started."
             );
@@ -86,26 +114,92 @@ async function loadPeriod() {
             return;
         }
 
-        setText("periodName", period.name);
-        setText("periodId", period.period_id);
-        setText("deadline", period.deadline);
+        setText(
+            "periodName",
+            period.name
+        );
+
+        setText(
+            "periodId",
+            period.period_id
+        );
+
+        setText(
+            "deadline",
+            period.deadline
+        );
 
         message(
-            "Select a file to import."
+            "Select the original source file " +
+            "and its signed manifest."
         );
 
     } catch (error) {
+
         handleError(error);
 
     } finally {
+
         setBusy(false);
     }
+}
+
+
+// Frontend validation provides immediate feedback.
+// The backend remains authoritative.
+function validateFiles(file, manifest) {
+
+    if (!file || !manifest) {
+        return (
+            "Select both the source file " +
+            "and signed manifest."
+        );
+    }
+
+    if (
+        !FILENAME_PATTERN.test(file.name) ||
+        !file.name.endsWith(extension)
+    ) {
+        return (
+            "Select a valid " +
+            extension +
+            " source file."
+        );
+    }
+
+    if (
+        manifest.name !==
+        file.name + ".manifest.json"
+    ) {
+        return (
+            "The manifest must match " +
+            "the selected source filename."
+        );
+    }
+
+    if (
+        file.size === 0 ||
+        manifest.size === 0
+    ) {
+        return "Both files must not be empty.";
+    }
+
+    if (file.size > MAX_FILE_BYTES) {
+        return "The source file exceeds 1 MB.";
+    }
+
+    if (manifest.size > MAX_MANIFEST_BYTES) {
+        return "The manifest exceeds 16 KB.";
+    }
+
+    return null;
 }
 
 
 form.addEventListener(
     "submit",
     async event => {
+
         event.preventDefault();
 
         if (
@@ -118,33 +212,16 @@ form.addEventListener(
 
         const file = fileInput.files[0];
 
-        if (!file) {
-            message("Select a source file.");
-            return;
-        }
+        const manifest = manifestInput.files[0];
 
-        if (
-            !FILENAME_PATTERN.test(file.name) ||
-            !file.name.endsWith(extension)
-        ) {
-            message(
-                "Select a valid " +
-                extension +
-                " file with a supported filename."
-            );
+        const validationError = validateFiles(
+            file,
+            manifest
+        );
 
-            return;
-        }
+        if (validationError) {
 
-        if (file.size === 0) {
-            message("The selected file is empty.");
-            return;
-        }
-
-        if (file.size > MAX_FILE_BYTES) {
-            message(
-                "The file exceeds the 1 MB limit."
-            );
+            message(validationError);
 
             return;
         }
@@ -153,57 +230,93 @@ form.addEventListener(
 
         setBusy(true);
 
-        message("Processing imported records...");
+        message(
+            "Verifying signature and " +
+            "processing records..."
+        );
 
         try {
+
             const result = await uploadOfficeImport(
                 file,
+                manifest,
                 period.period_id
             );
 
-            setText("batchId", result.batch_id);
-            setText("importedFilename", file.name);
-            setText("importedOffice", result.office);
+            setText(
+                "batchId",
+                result.batch_id
+            );
 
-            setText("acceptedCount", result.accepted);
-            setText("rejectedCount", result.rejected);
+            setText(
+                "importedFilename",
+                file.name
+            );
+
+            setText(
+                "importedOffice",
+                result.office
+            );
+
+            setText(
+                "acceptedCount",
+                result.accepted
+            );
+
+            setText(
+                "rejectedCount",
+                result.rejected
+            );
 
             setText(
                 "resultMessage",
 
                 result.accepted === 0
                     ? "No clearance records were accepted."
+
                     : result.rejected > 0
-                        ? "Import processed with some rejected records."
-                        : "All records were accepted successfully."
+                        ? "Verified import completed with some rejected records."
+
+                        : "All records were verified and imported successfully."
             );
 
             resultCard.hidden = false;
 
-            fileInput.value = "";
+            clearFiles();
 
-            message("Import processing completed.");
+            message(
+                "Signed import completed."
+            );
+
             showNotification(
-                "Import completed: " + result.accepted +
-                " accepted, " + result.rejected + " rejected."
+                "Import completed: " +
+                result.accepted +
+                " accepted, " +
+                result.rejected +
+                " rejected."
             );
 
         } catch (error) {
+
             handleError(error);
 
             if (
                 error.status === 0 ||
                 error.status >= 500
             ) {
+
                 if (isPageVisible()) {
+
                     message(
-                        "Import outcome could not be confirmed. " +
-                        "Check Admin Import History before retrying."
+                        "Import outcome could not be " +
+                        "confirmed. Check Admin Import " +
+                        "History before retrying."
                     );
                 }
             }
 
         } finally {
+
             setBusy(false);
         }
     }
@@ -221,9 +334,12 @@ startPage(async user => {
 
     setText(
         "formatInfo",
+
         user.office === "LIBRARY"
-            ? "Upload a Library XML export."
-            : "Upload an Accounting CSV export."
+
+            ? "Upload an original Library XML export and its signed manifest."
+
+            : "Upload an original Accounting CSV export and its signed manifest."
     );
 
     refreshBtn.addEventListener(
@@ -232,6 +348,11 @@ startPage(async user => {
     );
 
     fileInput.addEventListener(
+        "change",
+        updateControls
+    );
+
+    manifestInput.addEventListener(
         "change",
         updateControls
     );
