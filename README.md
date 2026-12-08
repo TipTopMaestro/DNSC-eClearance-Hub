@@ -789,19 +789,19 @@ Use the actual configured period ID. The development reset utility is destructiv
 
 ### Manual acceptance checklist
 
-- [ ] Public HTTPS frontend and backend health work; login reaches the Railway API.
-- [ ] All three roles log in and route correctly; cross-role and cross-office requests are denied.
-- [ ] Registrar sync handles the original 40 students and preserves LOA status.
-- [ ] Current period and holiday-aware working-day deadlines are displayed.
-- [ ] Student can see each office status and HOLD reason; missing decisions are HOLD.
-- [ ] Library and Accounting can import authentic source/manifest pairs; tamper and replay attempts fail.
-- [ ] A genuinely new signed export is processed, archived and audited by automation.
-- [ ] Daily masked HOLD report and scheduled execution are verified.
-- [ ] All four office decisions can be completed and a QR clearance slip can be issued and verified.
-- [ ] A new HOLD invalidates slip verification; expiry and revocation checks behave correctly.
-- [ ] Admin reviews sync history, imports, rejections and audit provenance; CSV/JSON/XML reports download.
-- [ ] Mobile layouts, PWA installation and public offline fallback are tested; no private data is cached.
-- [ ] Database, nonce receipts and archived files persist after redeployment.
+- [✔️] Public HTTPS frontend and backend health work; login reaches the Railway API.
+- [✔️] All three roles log in and route correctly; cross-role and cross-office requests are denied.
+- [✔️] Registrar sync handles the original 40 students and preserves LOA status.
+- [✔️] Current period and holiday-aware working-day deadlines are displayed.
+- [✔️] Student can see each office status and HOLD reason; missing decisions are HOLD.
+- [✔️] Library and Accounting can import authentic source/manifest pairs; tamper and replay attempts fail.
+- [✔️] A genuinely new signed export is processed, archived and audited by automation.
+- [✔️] Daily masked HOLD report and scheduled execution are verified.
+- [✔️] All four office decisions can be completed and a QR clearance slip can be issued and verified.
+- [✔️] A new HOLD invalidates slip verification; expiry and revocation checks behave correctly.
+- [✔️] Admin reviews sync history, imports, rejections and audit provenance; CSV/JSON/XML reports download.
+- [✔️] Mobile layouts, PWA installation and public offline fallback are tested; no private data is cached.
+- [✔️] Database, nonce receipts and archived files persist after redeployment.
 
 Record actual results and screenshots separately. A successful hosting deployment alone does not establish that these acceptance cases have passed.
 
