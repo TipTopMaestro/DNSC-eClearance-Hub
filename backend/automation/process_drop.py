@@ -1,4 +1,4 @@
-
+import os
 import logging
 import sqlite3
 import time
@@ -275,12 +275,19 @@ def process_drop(data_dir=Path("data")):
 
 def main():
 
-    Path("logs").mkdir(exist_ok=True)
+    log_dir = Path(
+    os.getenv("AUTOMATION_LOG_DIR", "logs")
+    )
+
+    log_dir.mkdir(
+        parents=True,
+        exist_ok=True
+    )
 
     logging.Formatter.converter = time.gmtime
 
     logging.basicConfig(
-        filename="logs/automation.log",
+        filename=log_dir / "automation.log",
         level=logging.INFO,
         encoding="utf-8",
         format=(
