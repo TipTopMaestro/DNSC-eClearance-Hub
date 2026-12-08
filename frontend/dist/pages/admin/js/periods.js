@@ -360,11 +360,12 @@ async function createPeriod(event) {
         void load();
     } catch (error) {
         handleError(error, text => {
-            showCreateMessage(error.status === 0 || error.status >= 500
-                ? "We could not confirm whether the period was saved. Close this dialog and refresh before trying again."
+            const detail = error.status === 0 || error.status >= 500
+                ? "We couldn?t confirm whether the period was saved. Close this dialog and refresh before trying again."
                 : error.status === 422
                     ? "Check the period name, start date, and working days, then try again."
-                    : text, true);
+                    : text;
+            showCreateMessage(detail, true);
             message("");
         });
     } finally {

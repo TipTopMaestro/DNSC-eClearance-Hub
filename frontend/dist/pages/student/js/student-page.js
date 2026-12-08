@@ -1,4 +1,4 @@
-import { dashboardReady, finishPortalLoading } from "../../../core/portal.js";
+import { dashboardReady } from "../../../core/portal.js";
 import { handlePageError, isPageVisible } from "../../../core/page-state.js";
 
 export { setText } from "../../../utils/dom.js";
@@ -32,9 +32,5 @@ export async function initializePage(load) {
     }
 
     button.addEventListener("click", refresh);
-    try {
-        await refresh();
-    } finally {
-        finishPortalLoading();
-    }
+    await refresh();
 }
