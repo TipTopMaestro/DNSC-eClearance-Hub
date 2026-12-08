@@ -818,38 +818,6 @@ Record actual results and screenshots separately. A successful hosting deploymen
 - Mask identifiers in posted reports and keep authorized audit histories private. Use HTTPS for deployment.
 - SQLite and the co-located mock are deliberate academic simplicity decisions. Scaling, backups, key management, independent cloud scheduling, institutional data governance and production monitoring require further operational review.
 
-## Team contribution workflow
-
-The group maintains a single frontend and backend, with role-specific directories for parallel work. Suggested implementation ownership (confirm with the team):
-
-| Contributor | Implementation focus |
-| --- | --- |
-| Backend / integration lead | API, database, official source integration, security and review |
-| Member 1 | Shared layout, login, navigation, styling and responsiveness |
-| Member 2 | Student dashboard, profile, clearance and slip interface |
-| Member 3 | Staff dashboards, holds, office sign-offs, signed uploads and QR verification |
-| Member 4 | Admin dashboard, synchronization, periods, reports and monitoring |
-
-Coordinate the official IT312 responsibilities (Project Lead/Solution Architect, API Developer, Data Integration Engineer, Security Engineer and Frontend/QA Developer) separately from frontend task ownership. Each contributor should commit their own work and participate in testing.
-
-`main` is the deployed release branch. Create new feature branches from the current reviewed baseline, or use a synchronized `develop` branch when agreed with the team. The historical `develop` branch may not contain all release changes; verify synchronization before using it as a base.
-
-```powershell
-git switch main
-git pull --ff-only origin main
-git switch -c feature/student-views
-# Make and test the assigned changes.
-git status
-git add frontend/pages/student/
-git diff --cached --check
-git commit -m "feat: improve student clearance views"
-git push -u origin feature/student-views
-```
-
-Open a reviewed pull request into the agreed integration/release branch. Coordinate shared module changes, avoid force pushes and preserve uncommitted work. Before deployment, run the regression suite, rebuild the public frontend, review the diff, and verify environment configuration. Do not commit generated `dist/`, compiled CSS, `node_modules/`, `.env`, SQLite files or private evidence.
-
-Frontend contributors should reuse `core/api.js`, `core/auth.js`, `core/portal.js`, `services/`, `features/` and shared components. `core/config.js` centralizes API addresses. See [frontend architecture](docs/frontend_architecture.md) for the existing design.
-
 ## Troubleshooting
 
 | Symptom | Resolution |
