@@ -21,11 +21,17 @@ import app.services.registrar_service as service
 
 def valid_source():
     return {
-        "id": "2023-0200",
-        "name": "Demo Student",
-        "program": " bsit ",
-        "year": "3",
-        "email": "demo@dnsc.edu.ph"
+        "student_id": "2023-00200",
+        "last_name": "Student",
+        "first_name": "Demo",
+        "middle_initial": "A",
+        "program_code": "IT",
+        "program_name": (
+            "Bachelor of Science in Information Technology"
+        ),
+        "year_level": 3,
+        "email": "demo@dnsc.edu.ph",
+        "status": "ENROLLED"
     }
 
 
@@ -34,21 +40,26 @@ def test_valid_registrar_mapping():
         valid_source()
     )
 
-    assert student.student_id == "2023-0200"
+    assert student.student_id == "2023-00200"
     assert student.year_level == 3
     assert student.program == "BSIT"
+    assert student.full_name == "Demo A. Student"
+    assert student.enrollment_status == "ENROLLED"
 
 
 @pytest.mark.parametrize(
     "field,value",
     [
-        ("id", "104"),
-        ("year", "3rd"),
-        ("year", 7),
-        ("year", True),
-        ("program", "UNKNOWN"),
+        ("student_id", "104"),
+        ("student_id", "2026-1234"),
+        ("year_level", "3rd"),
+        ("year_level", 7),
+        ("year_level", True),
+        ("program_code", "UNKNOWN"),
         ("email", "invalid-email"),
-        ("name", " ")
+        ("first_name", " "),
+        ("middle_initial", "123"),
+        ("status", "INVALID")
     ]
 )
 def test_invalid_registrar_mapping(field, value):
@@ -72,12 +83,13 @@ def test_registrar_pagination():
         return httpx.Response(
             200,
             json={
-                "items": [source],
+                "data": [source],
                 "page": page,
-                "page_size": 1,
-                "total": 2
+                "size": 1,
+                "total": 2,
+                "has_next": page < 2
             }
-        )
+)
 
     transport = httpx.MockTransport(handler)
 
@@ -192,8 +204,9 @@ def admin_headers(client):
 
 def test_admin_sync(client, monkeypatch):
     invalid = valid_source()
-    invalid["id"] = "2023-0201"
-    invalid["year"] = "3rd"
+
+    invalid["student_id"] = "2023-00201"
+    invalid["year_level"] = "3rd"
 
     monkeypatch.setattr(
         service,
@@ -216,8 +229,8 @@ def test_admin_sync(client, monkeypatch):
     assert data["accepted"] == 1
     assert data["rejected"] == 1
 
-    assert find_student("2023-0200") is not None
-    assert find_student("2023-0201") is None
+    assert find_student("2023-00200") is not None
+    assert find_student("2023-00201") is None
 
     result = client.get(
         f"/api/v1/admin/sync/registrar/"
@@ -276,13 +289,14 @@ def test_repeated_sync_no_duplicate(
         )
 
         assert response.status_code == 200
+        assert response.json()["accepted"] == 1
 
     with get_db() as conn:
         row = conn.execute("""
             SELECT COUNT(*) AS total
             FROM students
             WHERE student_id = ?
-        """, ("2023-0200",)).fetchone()
+        """, ("2023-00200",)).fetchone()
 
     assert row["total"] == 1
 
@@ -357,14 +371,15 @@ def test_failed_sync_preserves_data(
             source["year"] = 4
 
             return httpx.Response(
-                200,
-                json={
-                    "items": [source],
-                    "page": 1,
-                    "page_size": 1,
-                    "total": 2
-                }
-            )
+            200,
+            json={
+                "data": [source],
+                "page": 1,
+                "size": 1,
+                "total": 2,
+                "has_next": True
+            }
+        )
 
         return httpx.Response(500)
 

@@ -1,3 +1,4 @@
+
 from getpass import getpass
 
 from app.database import (
@@ -13,20 +14,22 @@ from app.repositories.users import (
 from app.repositories.students import find_student
 
 
+DEMO_STUDENT_ID = "2026-29417"
+
+
 def main():
     init_db()
     init_additional_tables()
 
-    if find_student("2023-0104") is None:
-        raise SystemExit(
-            "Run scripts.seed_students first."
-        )
-
     accounts = [
         {
-            "username": "student01",
-            "role": "STUDENT",
-            "student_id": "2023-0104"
+            "username": "admin01",
+            "role": "ADMIN"
+        },
+        {
+            "username": "registrar01",
+            "role": "STAFF",
+            "office": "REGISTRAR"
         },
         {
             "username": "library01",
@@ -39,25 +42,48 @@ def main():
             "office": "ACCOUNTING"
         },
         {
-            "username": "registrar01",
-            "role": "STAFF",
-            "office": "REGISTRAR"
-        },
-        {
             "username": "affairs01",
             "role": "STAFF",
             "office": "STUDENT_AFFAIRS"
-        },
-        {
-            "username": "admin01",
-            "role": "ADMIN"
         }
     ]
+
+    # The student account can only be created
+    # after the official Registrar sync.
+    if find_student(DEMO_STUDENT_ID) is not None:
+        accounts.append({
+            "username": "student01",
+            "role": "STUDENT",
+            "student_id": DEMO_STUDENT_ID
+        })
+
+    else:
+        print(
+            "Student account deferred. "
+            "Synchronize the Registrar masterlist "
+            "and run this script again."
+        )
 
     for account in accounts:
         username = account["username"]
 
-        if find_user_by_username(username):
+        existing = find_user_by_username(username)
+
+        if existing:
+            if (
+                existing["role"] != account["role"]
+                or existing["student_id"]
+                    != account.get("student_id")
+                or existing["office"]
+                    != account.get("office")
+            ):
+                print(
+                    f"{username} already exists "
+                    "with different account details. "
+                    "Review manually."
+                )
+                continue
+
             print(f"{username} already exists.")
             continue
 
@@ -65,7 +91,9 @@ def main():
             f"Password for {username}: "
         )
 
-        confirm = getpass("Confirm password: ")
+        confirm = getpass(
+            "Confirm password: "
+        )
 
         if password != confirm:
             print("Passwords do not match.")
@@ -77,7 +105,9 @@ def main():
                 **account
             )
 
-            print(f"{username} created successfully.")
+            print(
+                f"{username} created successfully."
+            )
 
         except ValueError as error:
             print(error)

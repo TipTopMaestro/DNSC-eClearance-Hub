@@ -8,7 +8,8 @@ from pydantic import (
 )
 from app.utils.validators import (
     validate_email,
-    PROGRAMS
+    PROGRAMS,
+    HUB_STUDENT_ID_PATTERN
 )
 from datetime import date
 from app.config import CLEARANCE_WORKING_DAYS
@@ -74,16 +75,17 @@ class ClearanceUpdate(StrictSchema):
 #extended schema so that the validation requiring reason still hold    
 class ClearanceRecordInput(ClearanceUpdate):
     student_id: str = Field(
-        pattern=r"^[0-9]{4}-[0-9]{4}$"
+        pattern=HUB_STUDENT_ID_PATTERN
     )
 
     period_id: int = Field(gt=0)
 
     office: Office
 
+
 class StudentRecord(StrictSchema):
     student_id: str = Field(
-        pattern=r"^[0-9]{4}-[0-9]{4}$"
+        pattern=HUB_STUDENT_ID_PATTERN
     )
 
     full_name: str = Field(
@@ -106,11 +108,19 @@ class StudentRecord(StrictSchema):
         max_length=255
     )
 
+    enrollment_status: Literal[
+        "ENROLLED",
+        "LOA",
+        "UNKNOWN"
+    ] = "UNKNOWN"
+
     @field_validator("email")
     @classmethod
     def check_email(cls, value):
         if not validate_email(value):
-            raise ValueError("Invalid email address.")
+            raise ValueError(
+                "Invalid email address."
+            )
 
         return value.strip()
 
@@ -118,7 +128,9 @@ class StudentRecord(StrictSchema):
     @classmethod
     def check_program(cls, value):
         if value not in PROGRAMS:
-            raise ValueError("Unknown program code.")
+            raise ValueError(
+                "Unknown program code."
+            )
 
         return value
 
@@ -127,10 +139,13 @@ class StudentRecord(StrictSchema):
     def check_name(cls, value):
         value = value.strip()
 
-        if not value:
-            raise ValueError("Name cannot be empty.")
+        if not value or not value.isprintable():
+            raise ValueError(
+                "Invalid student name."
+            )
 
         return value
+
 
 
 #TOKEN AUTHENTICATION

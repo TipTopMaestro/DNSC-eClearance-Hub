@@ -25,7 +25,12 @@ DATABASE_PATH = os.getenv(
 )
 
 REGISTRAR_API_URL = os.getenv(
-    "REGISTRAR_API_URL", "http://127.0.0.1:9000"
+    "REGISTRAR_API_URL",
+    "http://127.0.0.1:8001/api/v1"
+)
+
+REGISTRAR_API_KEY = os.getenv(
+    "REGISTRAR_API_KEY", ""
 )
 
 HOLIDAYS_API_URL = os.getenv(
@@ -71,10 +76,10 @@ FRONTEND_ORIGINS = [
 #Registrar Pagination
 
 REGISTRAR_PAGE_SIZE = int(
-    os.getenv("REGISTRAR_PAGE_SIZE", "100")
+    os.getenv("REGISTRAR_PAGE_SIZE", "10")
 )
 
-if not 1 <= REGISTRAR_PAGE_SIZE <= 100:
+if not 1 <= REGISTRAR_PAGE_SIZE <= 20:
     raise RuntimeError(
         "Invalid Registrar page size."
     )
