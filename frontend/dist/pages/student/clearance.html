@@ -15,7 +15,7 @@
 
 
 </head>
-<body data-role="STUDENT">
+<body class="portal-loading" data-role="STUDENT">
     <div class="container">
         <p id="message" class="message" role="status">Loading the portal. If this message stays on screen, reload the page.</p>
         <a id="loginLink" href="../../login.html" hidden>Return to login</a>
@@ -25,10 +25,10 @@
         <header class="app-header" data-portal-header></header>
         <div class="shell-layout">
             <aside class="app-sidebar" data-portal-sidebar></aside>
-            <main class="shell-content page-content">
+            <main class="shell-content page-content student-clearance-page">
                 <section class="page-heading">
                     <div class="page-heading-top">
-                        <h2>My Clearance</h2>
+                        <h2>My Clearance &amp; Deadline</h2>
                         <button id="refreshBtn" class="btn btn-outline" type="button" disabled>Refresh</button>
                     </div>
                     <div data-portal-account></div>
@@ -49,17 +49,17 @@
                     </section>
                     <section id="deadline-section" class="card">
                         <h3>Clearance deadline</h3>
-                        <p id="deadline" class="metric">—</p>
+                        <p id="deadline" class="clearance-deadline-date">—</p>
                         <p id="daysRemaining" class="muted">—</p>
                         <p id="deadlineStatus"></p>
                     </section>
                 </div>
                 <section id="clearance" class="card">
-                    <h3>Office clearance status</h3>
-                    <ul id="officeList" class="office-list"></ul>
-                    <div class="page-actions">
+                    <div class="summary-card-heading">
+                        <h3>Office clearance status</h3>
                         <a class="btn btn-outline" href="./slip.html">View slip</a>
                     </div>
+                    <ul id="officeList" class="office-list"></ul>
                 </section>
             </main>
         </div>

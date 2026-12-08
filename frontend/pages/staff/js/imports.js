@@ -11,11 +11,6 @@ import {
     isPageVisible
 } from "./staff-page.js";
 
-import {
-    showNotification
-} from "../../../components/ui/notification.js";
-
-
 const MAX_FILE_BYTES = 1_000_000;
 const MAX_MANIFEST_BYTES = 16_384;
 
@@ -85,6 +80,28 @@ function setBusy(value) {
 }
 
 
+function showImportResponse(state, title, detail, result, filename) {
+    resultCard.dataset.state = state;
+    setText("importResponseTitle", title);
+    setText("resultMessage", detail);
+    document.querySelector("#importDetails").hidden = !result;
+
+    if (result) {
+        setText("batchId", result.batch_id);
+        setText("importedFilename", filename);
+        setText("importedOffice", result.office);
+        setText("acceptedCount", result.accepted);
+        setText("rejectedCount", result.rejected);
+    }
+
+    resultCard.hidden = false;
+    const announcement = result
+        ? `${title}. ${result.accepted} accepted, ${result.rejected} rejected. ${detail}`
+        : `${title}. ${detail}`;
+    setText("importAnnouncement", announcement);
+}
+
+
 async function loadPeriod() {
 
     setBusy(true);
@@ -129,10 +146,7 @@ async function loadPeriod() {
             period.deadline
         );
 
-        message(
-            "Select the original source file " +
-            "and its signed manifest."
-        );
+        message("");
 
     } catch (error) {
 
@@ -219,102 +233,44 @@ form.addEventListener(
             manifest
         );
 
+        message("");
+
         if (validationError) {
-
-            message(validationError);
-
+            showImportResponse("error", "Check your files", validationError);
             return;
         }
 
-        resultCard.hidden = true;
-
         setBusy(true);
-
-        message(
-            "Verifying signature and " +
-            "processing records..."
+        showImportResponse(
+            "pending",
+            "Import in progress",
+            "Verifying the signature and processing your records."
         );
 
         try {
+            const result = await uploadOfficeImport(file, manifest, period.period_id);
 
-            const result = await uploadOfficeImport(
-                file,
-                manifest,
-                period.period_id
-            );
-
-            setText(
-                "batchId",
-                result.batch_id
-            );
-
-            setText(
-                "importedFilename",
-                file.name
-            );
-
-            setText(
-                "importedOffice",
-                result.office
-            );
-
-            setText(
-                "acceptedCount",
-                result.accepted
-            );
-
-            setText(
-                "rejectedCount",
-                result.rejected
-            );
-
-            setText(
-                "resultMessage",
-
-                result.accepted === 0
-                    ? "No clearance records were accepted."
-
-                    : result.rejected > 0
-                        ? "Verified import completed with some rejected records."
-
-                        : "All records were verified and imported successfully."
-            );
-
-            resultCard.hidden = false;
-
-            clearFiles();
-
-            message(
-                "Signed import completed."
-            );
-
-            showNotification(
-                "Import completed: " +
-                result.accepted +
-                " accepted, " +
-                result.rejected +
-                " rejected."
-            );
-
-        } catch (error) {
-
-            handleError(error);
-
-            if (
-                error.status === 0 ||
-                error.status >= 500
-            ) {
-
-                if (isPageVisible()) {
-
-                    message(
-                        "Import outcome could not be " +
-                        "confirmed. Check Admin Import " +
-                        "History before retrying."
-                    );
-                }
+            if (result.accepted === 0) {
+                showImportResponse("warning", "No records imported",
+                    "Ask an administrator to review the batch before submitting again.", result, file.name);
+            } else if (result.rejected > 0) {
+                showImportResponse("warning", "Import completed with rejections",
+                    "Accepted records were saved. Ask an administrator to review the rejected rows.", result, file.name);
+            } else {
+                showImportResponse("success", "Import complete",
+                    "All records were accepted and saved.", result, file.name);
             }
 
+            clearFiles();
+        } catch (error) {
+            handleError(error, detail => {
+                if (error.status === 0 || error.status >= 500) {
+                    showImportResponse("warning", "Import outcome unconfirmed",
+                        "Ask an administrator to check Import History before you retry.");
+                } else {
+                    showImportResponse("error", "Import failed", detail);
+                }
+            });
         } finally {
 
             setBusy(false);

@@ -12,11 +12,12 @@ import {
     handleError,
     isPageVisible
 } from "./admin-page.js";
-import { showNotification } from "../../../components/ui/notification.js";
 
 const refresh = document.querySelector("#refreshBtn");
 const openCreateDialog = document.querySelector("#openCreateDialog");
 const createDialog = document.querySelector("#createPeriodDialog");
+const periodCreatedDialog = document.querySelector("#periodCreatedDialog");
+const cancelCreate = document.querySelector("#cancelCreateBtn");
 const createForm = document.querySelector("#createPeriodForm");
 const createName = document.querySelector("#createName");
 const createStartDate = document.querySelector("#createStartDate");
@@ -31,19 +32,26 @@ const updateStartDate = document.querySelector("#updateStartDate");
 const updateDays = document.querySelector("#updateWorkingDays");
 const saveUpdate = document.querySelector("#saveUpdateBtn");
 const cancelUpdate = document.querySelector("#cancelUpdateBtn");
-const result = document.querySelector("#createdResult");
 
 let periods = [];
 let currentRecord = null;
 let busy = false;
+let loadingPeriods = false;
+let loadSequence = 0;
 let periodsReady = false;
+
+function showCreateMessage(text, error = false) {
+    createDialogMessage.textContent = text;
+    createDialogMessage.toggleAttribute("data-error", error);
+}
 
 function controls() {
     const unavailable = busy || !isPageVisible();
-    const periodUnavailable = unavailable || !periodsReady || !currentRecord;
+    const periodUnavailable = unavailable || loadingPeriods || !periodsReady || !currentRecord;
 
-    refresh.disabled = unavailable;
+    refresh.disabled = unavailable || loadingPeriods;
     openCreateDialog.disabled = unavailable;
+    cancelCreate.disabled = unavailable;
     editCurrent.disabled = periodUnavailable;
 
     for (const element of [
@@ -61,11 +69,11 @@ function controls() {
     for (const element of [
         createName,
         createStartDate,
-        createDays,
-        saveCreate
+        createDays
     ]) {
         element.disabled = unavailable;
     }
+    saveCreate.disabled = unavailable;
 }
 
 function setBusy(value) {
@@ -131,7 +139,7 @@ function renderCurrent(period) {
         currentRecord.version < 1;
 }
 
-async function loadData() {
+async function loadData(sequence = ++loadSequence) {
     periodsReady = false;
     controls();
 
@@ -139,6 +147,8 @@ async function loadData() {
         getClearancePeriods(),
         currentPeriod()
     ]);
+
+    if (sequence !== loadSequence) return;
 
     if (
         !Array.isArray(records) ||
@@ -156,22 +166,28 @@ async function loadData() {
 }
 
 async function load() {
-    if (busy) return;
+    if (busy || loadingPeriods) return;
 
-    setBusy(true);
+    const sequence = ++loadSequence;
+    loadingPeriods = true;
+    controls();
     message("Loading clearance periods...");
 
     try {
-        await loadData();
-        message("Clearance periods loaded.");
+        await loadData(sequence);
+        if (sequence === loadSequence && !busy) message("");
     } catch (error) {
+        if (sequence !== loadSequence) return;
         periods = [];
         periodsReady = false;
         renderCurrent(null);
         controls();
         handleError(error);
     } finally {
-        setBusy(false);
+        if (sequence === loadSequence) {
+            loadingPeriods = false;
+            controls();
+        }
     }
 }
 
@@ -216,7 +232,7 @@ function showSavedPeriod(saved, title, daysText) {
     setText("createdStart", saved.start_date);
     setText("createdDays", daysText);
     setText("createdDeadline", saved.deadline);
-    result.hidden = false;
+    periodCreatedDialog.showModal();
 }
 
 async function refreshAfterSave() {
@@ -266,7 +282,6 @@ async function saveCurrentPeriod(event) {
     }
     body.version = currentRecord.version;
 
-    result.hidden = true;
     setBusy(true);
     message("Updating current clearance period...");
 
@@ -282,7 +297,6 @@ async function saveCurrentPeriod(event) {
         );
         updateForm.hidden = true;
         message("Clearance period updated.");
-        showNotification("Clearance period updated.");
         await refreshAfterSave();
     } catch (error) {
         const staleVersion =
@@ -321,29 +335,38 @@ async function createPeriod(event) {
         createDays.value,
         true,
         text => {
-            createDialogMessage.textContent = text;
+            showCreateMessage(text, true);
         }
     );
-    if (!body) return;
+    if (!body) {
+        createForm.querySelector(":invalid")?.focus();
+        return;
+    }
 
-    createDialogMessage.textContent = "";
-    result.hidden = true;
     setBusy(true);
-    createDialogMessage.textContent = "Creating clearance period...";
+    showCreateMessage("Creating clearance period...");
     message("Creating clearance period...");
 
     try {
         const saved = await createClearancePeriod(body);
-        showSavedPeriod(saved, "Created Clearance Period", saved.working_days);
         createDialog.close();
+        showSavedPeriod(saved, "Created Clearance Period", saved.working_days);
         createForm.reset();
         createDays.value = "10";
         message("Clearance period created.");
-        showNotification("Clearance period created.");
-        await refreshAfterSave();
+        ++loadSequence;
+        loadingPeriods = false;
+        setBusy(false);
+        void load();
     } catch (error) {
         handleError(error, text => {
-            createDialogMessage.textContent = text;
+            const detail = error.status === 0 || error.status >= 500
+                ? "We couldn?t confirm whether the period was saved. Close this dialog and refresh before trying again."
+                : error.status === 422
+                    ? "Check the period name, start date, and working days, then try again."
+                    : text;
+            showCreateMessage(detail, true);
+            message("");
         });
     } finally {
         setBusy(false);
@@ -353,13 +376,14 @@ async function createPeriod(event) {
 startPage(async () => {
     refresh.addEventListener("click", load);
     openCreateDialog.addEventListener("click", () => {
-        if (!busy) {
-            createDialogMessage.textContent = "";
+        if (!openCreateDialog.disabled) {
+            showCreateMessage("");
             createDialog.showModal();
         }
     });
-    document.querySelector("#cancelCreateBtn").addEventListener("click", () => {
-        createDialog.close();
+    cancelCreate.addEventListener("click", () => createDialog.close());
+    createDialog.addEventListener("cancel", event => {
+        if (cancelCreate.disabled) event.preventDefault();
     });
     editCurrent.addEventListener("click", () => {
         if (!busy && currentRecord) {

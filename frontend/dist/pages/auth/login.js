@@ -35,6 +35,7 @@ async function initializeLogin() {
         return;
     }
 
+    document.body.classList.add("login-session-loading");
     message.textContent = "Checking your session...";
 
     try {
@@ -51,6 +52,8 @@ async function initializeLogin() {
                 "Unable to verify your session. You can sign in again.";
         }
         button.disabled = false;
+    } finally {
+        document.body.classList.remove("login-session-loading");
     }
 }
 

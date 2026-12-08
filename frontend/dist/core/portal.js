@@ -18,10 +18,14 @@ const content = document.querySelector("#dashboard");
 const message = document.querySelector("#message");
 const loginLink = document.querySelector("#loginLink");
 
-document.body.classList.add("portal-status-hidden");
+export function finishPortalLoading() {
+    document.body.classList.remove("portal-loading");
+    document.body.classList.add("portal-status-hidden");
+    message.textContent = "";
+}
 
 function showPortalStatus(text) {
-    document.body.classList.remove("portal-status-hidden");
+    document.body.classList.remove("portal-loading", "portal-status-hidden");
     message.textContent = text;
 }
 
@@ -55,7 +59,7 @@ async function initializePortal() {
 
         if (user.role === "STAFF") updateOfficeNavigation(user.office);
 
-        message.textContent = "";
+        message.textContent = "Loading page content...";
         content.hidden = false;
 
         return user;
@@ -82,6 +86,7 @@ function bindPortalLogout(logoutBtn) {
             showPortalStatus("Local session cleared. Server logout could not be confirmed.");
 
             loginLink.hidden = false;
+            return false;
         }
     });
 }

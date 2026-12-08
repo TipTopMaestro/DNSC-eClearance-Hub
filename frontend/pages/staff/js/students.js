@@ -37,8 +37,9 @@ let record = null;
 let user = null;
 let busy = false;
 
-function dialogMessage(text) {
+function dialogMessage(text, error = false) {
     setText("clearanceMessage", text);
+    document.querySelector("#clearanceMessage").toggleAttribute("data-error", error);
 }
 
 function toggleReason() {
@@ -127,7 +128,9 @@ async function loadManagedRecord() {
         dialogMessage("Office clearance loaded.");
     } catch (error) {
         clearRecord();
-        handleError(error, dialogMessage);
+        handleError(error, () => {
+            dialogMessage("We could not load this student's clearance. Select Refresh record to try again.", true);
+        });
     } finally {
         setBusy(false);
     }
@@ -236,7 +239,7 @@ form.addEventListener("submit", async event => {
     const holdReason = reason.value.trim();
     if (!["CLEARED", "HOLD"].includes(status)) return;
     if (status === "HOLD" && (!holdReason || holdReason.length > 500)) {
-        dialogMessage("A HOLD requires a reason of 1–500 characters.");
+        dialogMessage("Enter a reason for putting this clearance on hold (1 to 500 characters).", true);
         reason.focus();
         return;
     }
@@ -258,7 +261,10 @@ form.addEventListener("submit", async event => {
     } catch (error) {
         clearRecord();
         handleError(error, text => {
-            dialogMessage(text + " Refresh the record before retrying.");
+            const detail = error.status === 0 || error.status >= 500
+                ? "We could not confirm whether your decision was saved."
+                : text;
+            dialogMessage(detail + " Select Refresh record before trying again.", true);
         });
     } finally {
         setBusy(false);
