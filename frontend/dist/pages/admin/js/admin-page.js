@@ -1,4 +1,4 @@
-import { dashboardReady, finishPortalLoading } from "../../../core/portal.js";
+import { dashboardReady } from "../../../core/portal.js";
 import { handlePageError } from "../../../core/page-state.js";
 import { setText } from "../../../utils/dom.js";
 
@@ -25,7 +25,5 @@ export async function startPage(init) {
         await init(user);
     } catch (error) {
         handleError(error);
-    } finally {
-        finishPortalLoading();
     }
 }

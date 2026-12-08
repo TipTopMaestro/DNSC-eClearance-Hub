@@ -18,14 +18,10 @@ const content = document.querySelector("#dashboard");
 const message = document.querySelector("#message");
 const loginLink = document.querySelector("#loginLink");
 
-export function finishPortalLoading() {
-    document.body.classList.remove("portal-loading");
-    document.body.classList.add("portal-status-hidden");
-    message.textContent = "";
-}
+document.body.classList.add("portal-status-hidden");
 
 function showPortalStatus(text) {
-    document.body.classList.remove("portal-loading", "portal-status-hidden");
+    document.body.classList.remove("portal-status-hidden");
     message.textContent = text;
 }
 
@@ -59,7 +55,7 @@ async function initializePortal() {
 
         if (user.role === "STAFF") updateOfficeNavigation(user.office);
 
-        message.textContent = "Loading page content...";
+        message.textContent = "";
         content.hidden = false;
 
         return user;
