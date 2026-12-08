@@ -1,16 +1,15 @@
 from app.utils.validators import (
     validate_student_id,
-    validate_official_student_id,
     validate_source_name,
     validate_academic_term,
-    parse_money,
     parse_grouped_money,
     parse_source_date
 )
 
+from app.importers.accounting_csv import ACCOUNTING_FIELDS
+
 from app.importers.accounting_csv import (
-    STARTER_ACCOUNTING_FIELDS,
-    LEGACY_ACCOUNTING_FIELDS
+    ACCOUNTING_FIELDS
 )
 
 
@@ -43,7 +42,7 @@ def map_accounting_record(
     source: dict
 ) -> dict:
 
-    if set(source) != LEGACY_ACCOUNTING_FIELDS:
+    if set(source) != ACCOUNTING_FIELDS:
         raise ValueError(
             "Unexpected Accounting fields."
         )
@@ -55,7 +54,7 @@ def map_accounting_record(
             "Invalid student ID."
         )
 
-    balance = parse_money(
+    balance = parse_grouped_money(
         source["balance"]
     )
 
@@ -66,14 +65,14 @@ def map_accounting_record(
 
 
 # Official instructor starter kit mapper.
-def map_starter_accounting_record(
+def map_accounting_record(
     source: dict,
     *,
     expected_term: str
 ) -> dict:
 
     # 1. Validate the source fields.
-    if set(source) != STARTER_ACCOUNTING_FIELDS:
+    if set(source) != ACCOUNTING_FIELDS:
         raise ValueError(
             "Missing or unexpected Accounting fields."
         )
@@ -90,7 +89,7 @@ def map_starter_accounting_record(
     # 2. Validate student number.
     student_id = source["StudentNo"].strip()
 
-    if not validate_official_student_id(
+    if not validate_student_id(
         student_id
     ):
         raise ValueError(

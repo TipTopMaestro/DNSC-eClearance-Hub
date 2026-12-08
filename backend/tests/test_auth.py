@@ -62,7 +62,7 @@ def test_student_profile(client):
 
     data = response.json()
 
-    assert data["student_id"] == "2023-0104"
+    assert data["student_id"] == "2023-00104"
     assert "email_encrypted" not in data
     assert "password_hash" not in data
 

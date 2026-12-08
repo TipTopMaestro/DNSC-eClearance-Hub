@@ -16,19 +16,19 @@ from app.mappers.registrar_mapper import (
 )
 
 from app.importers.library_xml import (
-    read_starter_library_xml
+    read_library_xml
 )
 
 from app.importers.accounting_csv import (
-    read_starter_accounting_csv
+    read_accounting_csv
 )
 
 from app.mappers.library_mapper import (
-    map_starter_library_record
+    map_library_record
 )
 
 from app.mappers.accounting_mapper import (
-    map_starter_accounting_record
+    map_accounting_record
 )
 
 from app.importers.pipeline import prepare_import
@@ -100,7 +100,7 @@ def starter_period(client):
 @pytest.fixture
 def valid_library_record(library_data):
 
-    return read_starter_library_xml(
+    return read_library_xml(
         library_data
     )[1].copy()
 
@@ -108,7 +108,7 @@ def valid_library_record(library_data):
 @pytest.fixture
 def valid_accounting_record(accounting_data):
 
-    return read_starter_accounting_csv(
+    return read_accounting_csv(
         accounting_data
     )[3].copy()
 
@@ -120,7 +120,7 @@ def valid_accounting_record(accounting_data):
 def test_read_official_library_export(
     library_data
 ):
-    records = read_starter_library_xml(
+    records = read_library_xml(
         library_data
     )
 
@@ -137,7 +137,7 @@ def test_read_official_library_export(
 def test_read_official_accounting_export(
     accounting_data
 ):
-    records = read_starter_accounting_csv(
+    records = read_accounting_csv(
         accounting_data
     )
 
@@ -167,7 +167,7 @@ def test_starter_xml_rejects_dtd():
 
     with pytest.raises(ValueError):
 
-        read_starter_library_xml(data)
+        read_library_xml(data)
 
 
 def test_starter_xml_rejects_mixed_text():
@@ -182,7 +182,7 @@ def test_starter_xml_rejects_mixed_text():
 
     with pytest.raises(ValueError):
 
-        read_starter_library_xml(data)
+        read_library_xml(data)
 
 
 def test_starter_xml_rejects_duplicate_fields():
@@ -202,7 +202,7 @@ def test_starter_xml_rejects_duplicate_fields():
 
     with pytest.raises(ValueError):
 
-        read_starter_library_xml(data)
+        read_library_xml(data)
 
 
 def test_starter_csv_rejects_legacy_headers():
@@ -214,7 +214,7 @@ def test_starter_csv_rejects_legacy_headers():
 
     with pytest.raises(ValueError):
 
-        read_starter_accounting_csv(data)
+        read_accounting_csv(data)
 
 
 # ==================================================
@@ -268,7 +268,7 @@ def test_invalid_grouped_money(value):
 def test_official_library_hold(
     valid_library_record
 ):
-    mapped = map_starter_library_record(
+    mapped = map_library_record(
         valid_library_record
     )
 
@@ -289,7 +289,7 @@ def test_official_library_cleared(
     valid_library_record["unreturnedBooks"] = "0"
     valid_library_record["unpaidFines"] = "0.00"
 
-    mapped = map_starter_library_record(
+    mapped = map_library_record(
         valid_library_record
     )
 
@@ -323,7 +323,7 @@ def test_invalid_official_library_fields(
 
     with pytest.raises(ValueError):
 
-        map_starter_library_record(
+        map_library_record(
             valid_library_record
         )
 
@@ -335,7 +335,7 @@ def test_invalid_official_library_fields(
 def test_official_accounting_hold(
     valid_accounting_record
 ):
-    mapped = map_starter_accounting_record(
+    mapped = map_accounting_record(
         valid_accounting_record,
         expected_term=ACADEMIC_TERM
     )
@@ -358,7 +358,7 @@ def test_official_accounting_cleared(
 
     valid_accounting_record["Balance"] = "0.00"
 
-    mapped = map_starter_accounting_record(
+    mapped = map_accounting_record(
         valid_accounting_record,
         expected_term=ACADEMIC_TERM
     )
@@ -378,7 +378,7 @@ def test_empty_payment_date_allowed(
 
     valid_accounting_record["LastPaymentDate"] = ""
 
-    mapped = map_starter_accounting_record(
+    mapped = map_accounting_record(
         valid_accounting_record,
         expected_term=ACADEMIC_TERM
     )
@@ -410,7 +410,7 @@ def test_invalid_official_accounting_fields(
 
     with pytest.raises(ValueError):
 
-        map_starter_accounting_record(
+        map_accounting_record(
             valid_accounting_record,
             expected_term=ACADEMIC_TERM
         )
@@ -425,7 +425,7 @@ def test_inconsistent_accounting_balance(
         ValueError,
         match="balance is inconsistent"
     ):
-        map_starter_accounting_record(
+        map_accounting_record(
             valid_accounting_record,
             expected_term=ACADEMIC_TERM
         )
@@ -440,7 +440,7 @@ def test_accounting_overpayment(
         ValueError,
         match="exceeds assessed"
     ):
-        map_starter_accounting_record(
+        map_accounting_record(
             valid_accounting_record,
             expected_term=ACADEMIC_TERM
         )
@@ -455,7 +455,7 @@ def test_accounting_extra_column_rejected(
 
     with pytest.raises(ValueError):
 
-        map_starter_accounting_record(
+        map_accounting_record(
             valid_accounting_record,
             expected_term=ACADEMIC_TERM
         )
@@ -473,7 +473,6 @@ def test_official_library_pipeline(
         library_data,
         "LIBRARY",
         starter_period,
-        source_format="starter",
         expected_record_count=29
     )
 
@@ -517,7 +516,6 @@ def test_official_accounting_pipeline(
         accounting_data,
         "ACCOUNTING",
         starter_period,
-        source_format="starter",
         expected_record_count=42
     )
 
@@ -565,7 +563,6 @@ def test_expected_record_count_mismatch(
             library_data,
             "LIBRARY",
             starter_period,
-            source_format="starter",
             expected_record_count=28
         )
 
@@ -583,8 +580,7 @@ def test_accounting_wrong_period(
     accepted, rejected = prepare_import(
         accounting_data,
         "ACCOUNTING",
-        wrong_period,
-        source_format="starter"
+        wrong_period
     )
 
     assert len(accepted) == 0
@@ -604,8 +600,7 @@ def test_official_import_rejects_legacy_format(
         prepare_import(
             data,
             "ACCOUNTING",
-            starter_period,
-            source_format="starter"
+            starter_period
         )
 
 
@@ -638,15 +633,13 @@ def test_starter_preview_does_not_write_database(
     prepare_import(
         library_data,
         "LIBRARY",
-        starter_period,
-        source_format="starter"
+        starter_period
     )
 
     prepare_import(
         accounting_data,
         "ACCOUNTING",
-        starter_period,
-        source_format="starter"
+        starter_period
     )
 
     assert snapshot() == before

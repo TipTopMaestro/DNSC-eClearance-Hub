@@ -495,7 +495,7 @@ def test_update_preserves_clearance_records(client):
     )
 
     clearance_response = client.patch(
-        "/api/v1/staff/clearance/2023-0104",
+        "/api/v1/staff/clearance/2023-00104",
         params={"period_id": 1},
         json={
             "status": "HOLD",

@@ -2,22 +2,9 @@ import re
 from datetime import datetime
 from decimal import Decimal
 
+STUDENT_ID_PATTERN = r"^[0-9]{4}-[0-9]{5}$"
 
-# Temporary compatibility with existing Hub records.
-HUB_STUDENT_ID_PATTERN = (
-    r"^[0-9]{4}-[0-9]{4,5}$"
-)
-
-# Strict format required by the official starter kit.
-OFFICIAL_STUDENT_ID_PATTERN = (
-    r"^[0-9]{4}-[0-9]{5}$"
-)
-
-ID_RULE = re.compile(HUB_STUDENT_ID_PATTERN)
-
-OFFICIAL_ID_RULE = re.compile(
-    OFFICIAL_STUDENT_ID_PATTERN
-)
+ID_RULE = re.compile(STUDENT_ID_PATTERN)
 
 EMAIL_RULE = re.compile(
     r"[\w.+-]+@[\w-]+\.[\w.-]+"
@@ -63,14 +50,6 @@ def validate_student_id(value):
         value.strip()
     ) is not None
 
-
-def validate_official_student_id(value):
-    if not isinstance(value, str):
-        return False
-
-    return OFFICIAL_ID_RULE.fullmatch(
-        value.strip()
-    ) is not None
 
 
 def validate_email(value):

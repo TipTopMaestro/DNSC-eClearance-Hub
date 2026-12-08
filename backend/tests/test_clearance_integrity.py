@@ -23,7 +23,7 @@ from app.security.manifests import build_manifest
 import app.security.manifests as manifests
 
 
-STUDENT_ID = "2023-0104"
+STUDENT_ID = "2023-00104"
 PERIOD_ID = 1
 
 
@@ -148,21 +148,21 @@ def test_manual_hold_temporarily_invalidates_slip(client):
         (
             "ACCOUNTING",
             "accounting.csv",
-            b"student_no,balance\n2023-0104,1500.00\n",
-            b"student_no,balance\n2023-0104,0.00\n"
+            b"student_no,balance\n2023-00104,1500.00\n",
+            b"student_no,balance\n2023-00104,0.00\n"
         ),
         (
             "LIBRARY",
             "library.xml",
 
             b"<library>"
-            b'<student id="2023-0104">'
+            b'<student id="2023-00104">'
             b"<unreturned_books>2</unreturned_books>"
             b"<unpaid_fines>50.00</unpaid_fines>"
             b"</student></library>",
 
             b"<library>"
-            b'<student id="2023-0104">'
+            b'<student id="2023-00104">'
             b"<unreturned_books>0</unreturned_books>"
             b"<unpaid_fines>0.00</unpaid_fines>"
             b"</student></library>"
@@ -280,7 +280,7 @@ def test_import_audit_and_clearance_verification(
 def test_first_import_records_null_previous_status(client):
     data = (
         b"student_no,balance\n"
-        b"2023-0104,0.00\n"
+        b"2023-00104,0.00\n"
     )
 
     manifest = build_manifest(
@@ -321,7 +321,7 @@ def test_failed_import_audit_rolls_back_clearance(client):
 
     data = (
         b"student_no,balance\n"
-        b"2023-0104,1500.00\n"
+        b"2023-00104,1500.00\n"
     )
 
     manifest = build_manifest(
@@ -408,7 +408,7 @@ def test_admin_audit_contains_both_sources(client):
     # Create an imported clearance decision.
     data = (
         b"student_no,balance\n"
-        b"2023-0104,1500.00\n"
+        b"2023-00104,1500.00\n"
     )
 
     manifest = build_manifest(
@@ -499,7 +499,7 @@ def test_rejected_import_does_not_create_audit(client):
 
     data = (
         b"student_no,balance\n"
-        b"2023-0104,-100.00\n"
+        b"2023-00104,-100.00\n"
     )
 
     manifest = build_manifest(

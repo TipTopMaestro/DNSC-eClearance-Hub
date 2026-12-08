@@ -1,14 +1,8 @@
 import csv
-
 from io import StringIO
 
 
-LEGACY_ACCOUNTING_FIELDS = {
-    "student_no",
-    "balance"
-}
-
-STARTER_ACCOUNTING_FIELDS = {
+ACCOUNTING_FIELDS = {
     "StudentNo",
     "Name",
     "Term",
@@ -19,27 +13,23 @@ STARTER_ACCOUNTING_FIELDS = {
 }
 
 
-def read_csv_records(
-    data: bytes,
-    expected_fields: set
+def read_accounting_csv(
+    data: bytes
 ) -> list[dict]:
 
     try:
         text = data.decode("utf-8-sig")
 
         reader = csv.DictReader(
-            StringIO(
-                text,
-                newline=""
-            ),
+            StringIO(text, newline=""),
             strict=True
         )
 
         headers = reader.fieldnames or []
 
         if (
-            len(headers) != len(expected_fields)
-            or set(headers) != expected_fields
+            len(headers) != len(ACCOUNTING_FIELDS)
+            or set(headers) != ACCOUNTING_FIELDS
         ):
             raise ValueError(
                 "Invalid Accounting CSV headers."
@@ -56,23 +46,3 @@ def read_csv_records(
         raise ValueError(
             "Malformed Accounting CSV."
         ) from None
-
-
-def read_accounting_csv(
-    data: bytes
-) -> list[dict]:
-
-    return read_csv_records(
-        data,
-        LEGACY_ACCOUNTING_FIELDS
-    )
-
-
-def read_starter_accounting_csv(
-    data: bytes
-) -> list[dict]:
-
-    return read_csv_records(
-        data,
-        STARTER_ACCOUNTING_FIELDS
-    )

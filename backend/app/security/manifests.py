@@ -3,34 +3,72 @@ import hmac
 import json
 import re
 
-from datetime import datetime, timedelta, timezone
-from uuid import uuid4, UUID
+from datetime import (
+    datetime,
+    timedelta,
+    timezone
+)
 
 from app.config import (
     EXCHANGE_KEY_LIBRARY,
-    EXCHANGE_KEY_ACCOUNTING
+    EXCHANGE_KEY_ACCOUNTING,
+    ENABLE_STARTER_IMPORTS,
+    STARTER_HMAC_KEY
 )
 
-from app.utils.dates import utc_now
+
+MAX_MANIFEST_BYTES = 16_384
+
+MANIFEST_FIELDS = {
+    "file",
+    "source",
+    "sha256",
+    "record_count",
+    "created_at",
+    "nonce",
+    "signature"
+}
+
+SOURCE_OFFICES = {
+    "library": "LIBRARY",
+    "accounting": "ACCOUNTING"
+}
+
+
+# Exact signatures of the instructor's original
+# synthetic demonstration manifests.
+#
+# The public demonstration key is permitted
+# only for these specific signed manifests.
+
+ORIGINAL_STARTER_SIGNATURES = {
+    "50b611e8fc86a60d06649ae80d204a80347cff8098f0bf4dfd9eef6b0c23efc8",
+    "72ab5a4c6ae70a3c90deb62f1c7415971ca465b87467d6c8fa53b61bdf73c453"
+}
 
 
 def get_office_key(office: str) -> bytes:
+
     keys = {
         "LIBRARY": EXCHANGE_KEY_LIBRARY,
         "ACCOUNTING": EXCHANGE_KEY_ACCOUNTING
     }
 
     if office not in keys:
-        raise ValueError("Unsupported import office.")
+        raise ValueError(
+            "Unsupported import office."
+        )
 
     return keys[office].encode("utf-8")
 
 
 def sha256_of(data: bytes) -> str:
+
     return hashlib.sha256(data).hexdigest()
 
 
 def sign(data: bytes, key: bytes) -> str:
+
     return hmac.new(
         key,
         data,
@@ -39,144 +77,211 @@ def sign(data: bytes, key: bytes) -> str:
 
 
 def canonical_json(data: dict) -> bytes:
+
+    # Match the instructor's reference verifier.
     return json.dumps(
         data,
         sort_keys=True,
         separators=(",", ":"),
-        ensure_ascii=False,
+        ensure_ascii=True,
         allow_nan=False
     ).encode("utf-8")
 
 
-def build_manifest(
-    data: bytes,
-    office: str,
-    period_id: int,
-    filename: str
-) -> dict:
+def read_manifest(data: bytes) -> dict:
 
-    key = get_office_key(office)
+    if len(data) > MAX_MANIFEST_BYTES:
+        raise ValueError(
+            "Manifest is too large."
+        )
 
-    manifest = {
-        "batch_id": str(uuid4()),
-        "office": office,
-        "period_id": period_id,
-        "filename": filename,
-        "created_at": utc_now(),
-        "sha256": sha256_of(data),
-        "file_hmac": sign(data, key)
-    }
+    def unique_fields(pairs):
 
-    manifest["manifest_hmac"] = sign(
-        canonical_json(manifest),
-        key
-    )
+        result = {}
+
+        for key, value in pairs:
+
+            if key in result:
+                raise ValueError(
+                    "Duplicate manifest field."
+                )
+
+            result[key] = value
+
+        return result
+
+    try:
+
+        manifest = json.loads(
+            data.decode("utf-8"),
+            object_pairs_hook=unique_fields
+        )
+
+    except (
+        UnicodeDecodeError,
+        json.JSONDecodeError,
+        RecursionError
+    ):
+
+        raise ValueError(
+            "Invalid manifest JSON."
+        ) from None
+
+    if not isinstance(manifest, dict):
+        raise ValueError(
+            "Manifest must be a JSON object."
+        )
 
     return manifest
 
-#Verification of manifest
+
 def verify_manifest(
     data: bytes,
     manifest: dict,
     filename: str
-):
-    expected = {
-        "batch_id",
-        "office",
-        "period_id",
-        "filename",
-        "created_at",
-        "sha256",
-        "file_hmac",
-        "manifest_hmac"
-    }
+) -> dict:
 
-    if not isinstance(manifest, dict):
-        raise ValueError("Invalid manifest.")
+    # 1. Validate the official manifest structure.
+    if (
+        not isinstance(manifest, dict)
+        or set(manifest) != MANIFEST_FIELDS
+    ):
+        raise ValueError(
+            "Invalid manifest fields."
+        )
 
-    if set(manifest) != expected:
-        raise ValueError("Invalid manifest fields.")
+    for field in MANIFEST_FIELDS - {"record_count"}:
 
-    if type(manifest["period_id"]) is not int:
-        raise ValueError("Invalid period ID.")
-
-    if manifest["period_id"] <= 0:
-        raise ValueError("Invalid period ID.")
-
-    for field in expected - {"period_id"}:
         if not isinstance(manifest[field], str):
-            raise ValueError("Invalid manifest field type.")
+            raise ValueError(
+                "Invalid manifest field type."
+            )
 
-    office = manifest["office"]
-    key = get_office_key(office)
+    count = manifest["record_count"]
 
-    # Validate the batch identifier.
-    try:
-        batch_id = UUID(manifest["batch_id"])
+    if (
+        type(count) is not int
+        or not 1 <= count <= 100_000
+    ):
+        raise ValueError(
+            "Invalid manifest record count."
+        )
 
-        if str(batch_id) != manifest["batch_id"]:
-            raise ValueError()
+    # 2. Determine the originating office.
+    office = SOURCE_OFFICES.get(
+        manifest["source"]
+    )
 
-    except ValueError:
-        raise ValueError("Invalid batch ID.") from None
+    if office is None:
+        raise ValueError(
+            "Unsupported manifest source."
+        )
 
-    # Validate the filename and extension.
-    extension = ".csv" if office == "ACCOUNTING" else ".xml"
+    extension = (
+        ".csv"
+        if office == "ACCOUNTING"
+        else ".xml"
+    )
 
+    # 3. Validate the original filename.
     if (
         not re.fullmatch(
             r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}",
-            manifest["filename"]
+            manifest["file"]
         )
-        or not manifest["filename"].endswith(extension)
-        or manifest["filename"] != filename
+        or not manifest["file"].endswith(extension)
+        or manifest["file"] != filename
     ):
-        raise ValueError("Invalid or mismatched filename.")
-
-    # Validate the UTC timestamp.
-    try:
-        created_at = datetime.fromisoformat(
-            manifest["created_at"]
+        raise ValueError(
+            "Invalid or mismatched filename."
         )
 
-        if (
-            created_at.tzinfo != timezone.utc
-            or created_at.isoformat(timespec="seconds")
-            != manifest["created_at"]
-        ):
-            raise ValueError()
-
-    except ValueError:
-        raise ValueError("Invalid batch timestamp.") from None
-
-    # Allow a small difference between office clocks.
-    if created_at > (
-        datetime.now(timezone.utc)
-        + timedelta(minutes=5)
+    # 4. Validate nonce and cryptographic fields.
+    if not re.fullmatch(
+        r"[0-9a-f]{32}",
+        manifest["nonce"]
     ):
-        raise ValueError("Batch timestamp is in the future.")
+        raise ValueError(
+            "Invalid manifest nonce."
+        )
 
-    # Validate hexadecimal signature formats.
-    for field in (
-        "sha256",
-        "file_hmac",
-        "manifest_hmac"
-    ):
+    for field in ("sha256", "signature"):
+
         if not re.fullmatch(
             r"[0-9a-f]{64}",
             manifest[field]
         ):
-            raise ValueError("Invalid signature format.")
+            raise ValueError(
+                "Invalid signature or hash format."
+            )
 
-    # 1. Verify the manifest itself.
-    unsigned_manifest = manifest.copy()
+    # 5. Validate and normalize the source timestamp.
+    timestamp = manifest["created_at"]
 
-    supplied_signature = unsigned_manifest.pop(
-        "manifest_hmac"
-    )
+    if not re.fullmatch(
+        r"[0-9]{4}-[0-9]{2}-[0-9]{2}"
+        r"T[0-9]{2}:[0-9]{2}:[0-9]{2}"
+        r"(?:Z|[+-][0-9]{2}:[0-9]{2})",
+        timestamp
+    ):
+        raise ValueError(
+            "Invalid manifest timestamp."
+        )
+
+    try:
+
+        created_at = datetime.fromisoformat(
+            timestamp
+        )
+
+        if created_at.utcoffset() is None:
+            raise ValueError()
+
+        created_at = created_at.astimezone(
+            timezone.utc
+        )
+
+    except (ValueError, OverflowError):
+
+        raise ValueError(
+            "Invalid manifest timestamp."
+        ) from None
+
+    if created_at > (
+        datetime.now(timezone.utc)
+        + timedelta(minutes=5)
+    ):
+        raise ValueError(
+            "Manifest timestamp is in the future."
+        )
+
+    # 6. Select the trusted verification key.
+    supplied_signature = manifest["signature"]
+
+    if supplied_signature in ORIGINAL_STARTER_SIGNATURES:
+
+        if not ENABLE_STARTER_IMPORTS:
+            raise ValueError(
+                "Starter imports are disabled."
+            )
+
+        if not STARTER_HMAC_KEY:
+            raise ValueError(
+                "Starter signing key is not configured."
+            )
+
+        key = STARTER_HMAC_KEY.encode("utf-8")
+
+    else:
+
+        key = get_office_key(office)
+
+    # 7. Verify the HMAC over the original metadata.
+    unsigned = manifest.copy()
+    unsigned.pop("signature")
 
     expected_signature = sign(
-        canonical_json(unsigned_manifest),
+        canonical_json(unsigned),
         key
     )
 
@@ -184,51 +289,26 @@ def verify_manifest(
         expected_signature,
         supplied_signature
     ):
-        raise ValueError("Invalid manifest signature.")
+        raise ValueError(
+            "Invalid manifest signature."
+        )
 
-    # 2. Verify the file fingerprint.
+    # 8. Verify the exact original file bytes.
     if not hmac.compare_digest(
         sha256_of(data),
         manifest["sha256"]
     ):
-        raise ValueError("File hash mismatch.")
-
-    # 3. Verify the file signature.
-    if not hmac.compare_digest(
-        sign(data, key),
-        manifest["file_hmac"]
-    ):
-        raise ValueError("Invalid file signature.")
-
-# Reads the signed manifest safely
-MAX_MANIFEST_BYTES = 16_384
-
-
-def read_manifest(data: bytes) -> dict:
-    if len(data) > MAX_MANIFEST_BYTES:
-        raise ValueError("Manifest is too large.")
-
-    def unique_fields(pairs):
-        result = {}
-
-        for key, value in pairs:
-            if key in result:
-                raise ValueError("Duplicate manifest field.")
-
-            result[key] = value
-
-        return result
-
-    try:
-        manifest = json.loads(
-            data.decode("utf-8"),
-            object_pairs_hook=unique_fields
+        raise ValueError(
+            "File hash mismatch."
         )
 
-    except (UnicodeDecodeError, json.JSONDecodeError):
-        raise ValueError("Invalid manifest JSON.") from None
-
-    if not isinstance(manifest, dict):
-        raise ValueError("Manifest must be a JSON object.")
-
-    return manifest
+    # 9. Return authenticated source metadata.
+    return {
+        "office": office,
+        "nonce": manifest["nonce"],
+        "sha256": manifest["sha256"],
+        "record_count": count,
+        "created_at": created_at.isoformat(
+            timespec="seconds"
+        )
+    }

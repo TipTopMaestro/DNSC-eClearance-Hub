@@ -78,7 +78,7 @@ def test_registrar_pagination():
         requested_pages.append(page)
 
         source = valid_source()
-        source["id"] = f"2023-020{page}"
+        source["student_id"] = f"2023-0020{page}"
 
         return httpx.Response(
             200,
@@ -322,7 +322,7 @@ def test_duplicate_source_ids(
     assert response.status_code == 200
     assert response.json()["accepted"] == 0
     assert response.json()["rejected"] == 2
-    assert find_student("2023-0200") is None
+    assert find_student("2023-00200") is None
 
 
 def test_student_cannot_sync(client):
@@ -360,15 +360,15 @@ def test_failed_sync_preserves_data(
     client,
     monkeypatch
 ):
-    original = find_student("2023-0104")
+    original = find_student("2023-00104")
 
     def handler(request):
         page = int(request.url.params["page"])
 
         if page == 1:
             source = valid_source()
-            source["id"] = "2023-0104"
-            source["year"] = 4
+            source["student_id"] = "2023-00104"
+            source["year_level"] = 4
 
             return httpx.Response(
             200,
@@ -405,7 +405,7 @@ def test_failed_sync_preserves_data(
     )
 
     assert response.status_code == 502
-    assert find_student("2023-0104") == original
+    assert find_student("2023-00104") == original
 
     with get_db() as conn:
         row = conn.execute("""

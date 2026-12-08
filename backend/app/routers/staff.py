@@ -26,7 +26,7 @@ from app.services.staff_service import (
     ClearanceNotFoundError
 )
 from app.utils.validators import (
-    HUB_STUDENT_ID_PATTERN
+    STUDENT_ID_PATTERN
 )
 
 
@@ -46,7 +46,7 @@ def get_students(
 @router.get("/clearance/{student_id}")
 def get_clearance(
     student_id: str = Path(
-        pattern=HUB_STUDENT_ID_PATTERN
+        pattern=STUDENT_ID_PATTERN
     ),
     period_id: int = Query(gt=0),
     user: dict = Depends(require_roles("STAFF"))
@@ -69,7 +69,7 @@ def get_clearance(
 def update_clearance(
     body: ClearanceUpdate,
     student_id: str = Path(
-        pattern=HUB_STUDENT_ID_PATTERN
+        pattern=STUDENT_ID_PATTERN
     ),
     period_id: int = Query(gt=0),
     user: dict = Depends(require_roles("STAFF"))

@@ -11,7 +11,7 @@ import automation.daily_summary as summary
 
 DATA = (
     b"student_no,balance\n"
-    b"2023-0104,1500.00\n"
+    b"2023-00104,1500.00\n"
 )
 
 

@@ -1,4 +1,3 @@
-
 import argparse
 import json
 
@@ -11,7 +10,7 @@ from app.importers.pipeline import (
 )
 
 
-STARTER_DIR = (
+DROP_DIR = (
     Path(__file__).resolve().parents[1]
     / "mock_sources"
     / "starter_kit"
@@ -20,6 +19,7 @@ STARTER_DIR = (
 
 
 def main():
+
     parser = argparse.ArgumentParser()
 
     parser.add_argument(
@@ -27,59 +27,35 @@ def main():
         type=int
     )
 
-    parser.add_argument(
-        "--source-format",
-        choices=["legacy", "starter"],
-        default="starter"
-    )
-
     args = parser.parse_args()
 
-    if args.source_format == "starter":
-
-        files = [
-            (
-                "LIBRARY",
-                STARTER_DIR
-                / "library_export_2026-11-20.xml",
-                29
-            ),
-            (
-                "ACCOUNTING",
-                STARTER_DIR
-                / "accounting_balances_2026-11-20.csv",
-                42
-            )
-        ]
-
-    else:
-
-        files = [
-            (
-                "LIBRARY",
-                Path("mock_sources/library.xml"),
-                None
-            ),
-            (
-                "ACCOUNTING",
-                Path("mock_sources/accounting.csv"),
-                None
-            )
-        ]
+    files = [
+        (
+            "LIBRARY",
+            "library_export_2026-11-20.xml",
+            29
+        ),
+        (
+            "ACCOUNTING",
+            "accounting_balances_2026-11-20.csv",
+            42
+        )
+    ]
 
     print(
         "PREVIEW ONLY: no signature verification "
-        "or clearance database writes."
+        "or database writes."
     )
 
     failed = False
 
-    for office, path, expected_count in files:
+    for office, filename, count in files:
 
         print(f"\n--- {office} ---")
 
         try:
-            with path.open("rb") as file:
+
+            with (DROP_DIR / filename).open("rb") as file:
                 data = file.read(
                     MAX_FILE_BYTES + 1
                 )
@@ -88,8 +64,7 @@ def main():
                 data,
                 office,
                 args.period_id,
-                source_format=args.source_format,
-                expected_record_count=expected_count
+                expected_record_count=count
             )
 
         except (OSError, ValueError) as error:

@@ -9,7 +9,7 @@ from pydantic import (
 from app.utils.validators import (
     validate_email,
     PROGRAMS,
-    HUB_STUDENT_ID_PATTERN
+    STUDENT_ID_PATTERN
 )
 from datetime import date
 from app.config import CLEARANCE_WORKING_DAYS
@@ -75,7 +75,7 @@ class ClearanceUpdate(StrictSchema):
 #extended schema so that the validation requiring reason still hold    
 class ClearanceRecordInput(ClearanceUpdate):
     student_id: str = Field(
-        pattern=HUB_STUDENT_ID_PATTERN
+        pattern=STUDENT_ID_PATTERN
     )
 
     period_id: int = Field(gt=0)
@@ -85,7 +85,7 @@ class ClearanceRecordInput(ClearanceUpdate):
 
 class StudentRecord(StrictSchema):
     student_id: str = Field(
-        pattern=HUB_STUDENT_ID_PATTERN
+        pattern=STUDENT_ID_PATTERN
     )
 
     full_name: str = Field(

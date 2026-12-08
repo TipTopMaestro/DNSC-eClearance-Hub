@@ -79,7 +79,7 @@ def test_report_formats(client, format, media_type):
         in response.headers["content-disposition"]
     )
 
-    assert "2023-0104" not in response.text
+    assert "2023-00104" not in response.text
     assert "****-0104" in response.text
 
     if format == "csv":
@@ -216,7 +216,7 @@ def test_fully_cleared_student(client):
             save_clearance(
                 conn,
                 ClearanceRecordInput(
-                    student_id="2023-0104",
+                    student_id="2023-00104",
                     period_id=1,
                     office=office,
                     status="CLEARED",

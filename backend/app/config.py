@@ -122,3 +122,22 @@ def parse_extra_closures():
 
 
 EXTRA_NON_WORKING_DATES = parse_extra_closures()
+
+IMPORT_PERIOD_ID = os.getenv(
+    "IMPORT_PERIOD_ID", ""
+).strip()
+
+IMPORT_TERM = os.getenv(
+    "IMPORT_TERM", ""
+).strip()
+
+ENABLE_STARTER_IMPORTS = (
+    os.getenv(
+        "ENABLE_STARTER_IMPORTS",
+        "false"
+    ).strip().lower() == "true"
+)
+
+STARTER_HMAC_KEY = os.getenv(
+    "STARTER_HMAC_KEY", ""
+)

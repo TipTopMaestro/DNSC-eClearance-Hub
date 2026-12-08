@@ -1,7 +1,13 @@
+from uuid import uuid4
+
 from app.database import get_db
 
+from app.config import (
+    IMPORT_PERIOD_ID,
+    IMPORT_TERM
+)
+
 from app.security.manifests import (
-    build_manifest,
     verify_manifest
 )
 
@@ -10,46 +16,137 @@ from app.importers.pipeline import (
     MAX_FILE_BYTES
 )
 
-from app.repositories.clearance import save_clearance
+from app.repositories.clearance import (
+    save_clearance
+)
+
+from app.utils.validators import (
+    validate_academic_term
+)
+
 from app.utils.dates import utc_now
+
 
 class ImportConflictError(ValueError):
     pass
+
 
 def import_signed_file(
     data: bytes,
     manifest: dict,
     filename: str,
+    period_id: int,
     *,
-    actor_user_id: int | None = None
+    actor_user_id: int | None = None,
+    expected_office: str | None = None
 ):
+
+    # 1. Enforce source file limits.
+    if not data:
+        raise ValueError(
+            "Import file is empty."
+        )
+
     if len(data) > MAX_FILE_BYTES:
-        raise ValueError("Import file is too large.")
+        raise ValueError(
+            "Import file is too large."
+        )
 
-    # 1. Verify authenticity and integrity.
-    verify_manifest(data, manifest, filename)
+    # 2. Verify authenticity before parsing records.
+    verified = verify_manifest(
+        data,
+        manifest,
+        filename
+    )
 
-    batch_id = manifest["batch_id"]
-    office = manifest["office"]
-    period_id = manifest["period_id"]
-    created_at = manifest["created_at"]
+    office = verified["office"]
+    nonce = verified["nonce"]
+    created_at = verified["created_at"]
+    count = verified["record_count"]
+
+    # 3. Enforce the authorized office.
+    if (
+        expected_office is not None
+        and office != expected_office
+    ):
+        raise PermissionError(
+            "Manifest source does not match "
+            "the authorized office."
+        )
+
+    if (
+        type(period_id) is not int
+        or not 1 <= period_id <= 2**63 - 1
+    ):
+        raise ValueError(
+            "Invalid clearance period ID."
+        )
+
+    # 4. Check trusted period configuration.
+    try:
+
+        configured_id = int(
+            IMPORT_PERIOD_ID
+        )
+
+        if not 1 <= configured_id <= 2**63 - 1:
+            raise ValueError()
+
+    except ValueError:
+
+        raise ValueError(
+            "Import period is not configured."
+        ) from None
+
+    if period_id != configured_id:
+        raise ValueError(
+            "Imports are not permitted for "
+            "the selected clearance period."
+        )
+
+    expected_term = validate_academic_term(
+        IMPORT_TERM
+    )
+
+    batch_id = str(uuid4())
 
     with get_db() as conn:
+
         conn.execute("BEGIN IMMEDIATE")
 
-        # 2. Reject an already imported batch.
-        existing = conn.execute("""
+        # 5. Persistent nonce replay protection.
+        previous_receipt = conn.execute("""
             SELECT batch_id
-            FROM import_batches
-            WHERE batch_id = ?
-        """, (batch_id,)).fetchone()
+            FROM starter_import_receipts
+            WHERE source_nonce = ?
+        """, (nonce,)).fetchone()
 
-        if existing:
+        if previous_receipt:
+
             raise ImportConflictError(
-                "Replay detected: batch already imported."
+                "Replay detected: "
+                "source nonce already imported."
             )
 
-        # 3. Reject outdated batches.
+        # 6. Validate period and academic term.
+        period = conn.execute("""
+            SELECT period_id, name
+            FROM clearance_periods
+            WHERE period_id = ?
+        """, (period_id,)).fetchone()
+
+        if period is None:
+            raise ValueError(
+                "Clearance period not found."
+            )
+
+        if period["name"] != expected_term:
+            raise ValueError(
+                "Academic term does not match "
+                "the selected clearance period."
+            )
+
+        # 7. Prevent outdated source imports.
         newer = conn.execute("""
             SELECT batch_id
             FROM import_batches
@@ -64,16 +161,20 @@ def import_signed_file(
         )).fetchone()
 
         if newer:
-            raise ImportConflictError("Outdated import batch.")
 
-        # 4. Reuse our existing import pipeline.
+            raise ImportConflictError(
+                "Outdated import batch."
+            )
+
+        # 8. Parse authenticated source records.
         accepted, rejected = prepare_import(
             data,
             office,
-            period_id
+            period_id,
+            expected_record_count=count
         )
 
-        # 5. Record the import batch.
+        # 9. Save import batch metadata.
         conn.execute("""
             INSERT INTO import_batches (
                 batch_id,
@@ -92,17 +193,30 @@ def import_signed_file(
             office,
             period_id,
             filename,
-            manifest["sha256"],
+            verified["sha256"],
             created_at,
             utc_now(),
             len(accepted),
             len(rejected)
         ))
-        
-        # Record browser upload provenance.
-        # Automated signed imports have no human upload actor.
 
+        # 10. Consume the authenticated nonce.
+        conn.execute("""
+            INSERT INTO starter_import_receipts (
+                source_nonce,
+                batch_id,
+                record_count
+            )
+            VALUES (?, ?, ?)
+        """, (
+            nonce,
+            batch_id,
+            count
+        ))
+
+        # 11. Preserve human upload provenance.
         if actor_user_id is not None:
+
             conn.execute("""
                 INSERT INTO import_upload_actors (
                     batch_id,
@@ -112,12 +226,11 @@ def import_signed_file(
             """, (
                 batch_id,
                 actor_user_id
-        ))
+            ))
 
-        
-        
-        # 6. Save and audit accepted clearance records.
+        # 12. Save accepted clearance decisions.
         for record in accepted:
+
             previous = conn.execute("""
                 SELECT status
                 FROM clearance_records
@@ -136,10 +249,8 @@ def import_signed_file(
                 else None
             )
 
-            # Save the new clearance decision.
             save_clearance(conn, record)
 
-            # Record the imported decision and its source.
             conn.execute("""
                 INSERT INTO import_clearance_audits (
                     batch_id,
@@ -159,10 +270,9 @@ def import_signed_file(
                 utc_now()
             ))
 
-
-
-        # 7. Save rejected-record logs.
+        # 13. Save rejected record logs.
         for record in rejected:
+
             conn.execute("""
                 INSERT INTO import_rejections (
                     batch_id,
@@ -188,49 +298,18 @@ def import_signed_file(
         "rejected": len(rejected)
     }
 
+
+# Temporary fail-closed function.
+# The old raw-file Staff endpoint cannot import
+# unsigned data during the contract transition.
+
 def import_uploaded_file(
     data: bytes,
     filename: str,
     period_id: int,
     user: dict
 ):
-    office = user["office"]
-
-    if (
-        user["role"] != "STAFF"
-        or office not in {"LIBRARY", "ACCOUNTING"}
-    ):
-        raise PermissionError(
-            "Office is not authorized to import files."
-        )
-
-    if not data:
-        raise ValueError("Import file is empty.")
-
-    if len(data) > MAX_FILE_BYTES:
-        raise ValueError("Import file is too large.")
-
-    if type(period_id) is not int or period_id <= 0:
-        raise ValueError("Invalid clearance period ID.")
-
-    # Create an internal authenticated batch.
-    # The exchange key stays on the backend.
-    manifest = build_manifest(
-        data,
-        office,
-        period_id,
-        filename
+    raise ValueError(
+        "An original signed manifest is required. "
+        "The unsigned upload workflow is disabled."
     )
-
-    result = import_signed_file(
-        data,
-        manifest,
-        filename,
-        actor_user_id=user["user_id"]
-    )
-
-    return {
-        **result,
-        "source": "UPLOAD",
-        "actor_user_id": user["user_id"]
-    }

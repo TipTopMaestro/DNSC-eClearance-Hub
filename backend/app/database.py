@@ -232,6 +232,17 @@ def init_additional_tables():
                 FOREIGN KEY(period_id)
                     REFERENCES clearance_periods(period_id)
             );
+            CREATE TABLE IF NOT EXISTS starter_import_receipts (
+                source_nonce TEXT PRIMARY KEY NOT NULL,
+
+                batch_id TEXT NOT NULL UNIQUE,
+
+                record_count INTEGER NOT NULL
+                    CHECK(record_count > 0),
+
+                FOREIGN KEY(batch_id)
+                    REFERENCES import_batches(batch_id)
+            );
             CREATE TABLE IF NOT EXISTS import_upload_actors (
             batch_id TEXT PRIMARY KEY,
             actor_user_id INTEGER NOT NULL,

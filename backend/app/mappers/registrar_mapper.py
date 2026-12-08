@@ -5,7 +5,7 @@ from pydantic import ValidationError
 from app.schemas import StudentRecord
 
 from app.utils.validators import (
-    validate_official_student_id,
+    validate_student_id,
     REGISTRAR_PROGRAM_MAP,
     PROGRAMS
 )
@@ -70,7 +70,7 @@ def map_registrar_record(source) -> StudentRecord:
     # 2. Validate official student identifier.
     student_id = source["student_id"].strip()
 
-    if not validate_official_student_id(student_id):
+    if not validate_student_id(student_id):
         raise ValueError("Invalid student ID.")
 
     # 3. Normalize the official student name.

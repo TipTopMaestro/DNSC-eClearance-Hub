@@ -31,11 +31,12 @@ def client(tmp_path, monkeypatch):
 
     upsert_student(
         StudentRecord(
-            student_id="2023-0104",
+            student_id="2023-00104",
             full_name="Ana Reyes",
             program="BSIT",
             year_level=3,
-            email="ana@dnsc.edu.ph"
+            email="ana@dnsc.edu.ph",
+            enrollment_status="ENROLLED"
         )
     )
 
@@ -49,7 +50,7 @@ def client(tmp_path, monkeypatch):
         username="student01",
         password="TestPassword123!",
         role="STUDENT",
-        student_id="2023-0104"
+        student_id="2023-00104"
     )
 
     create_user(

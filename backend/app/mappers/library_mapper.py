@@ -3,17 +3,17 @@ import re
 from app.utils.validators import (
     PROGRAMS,
     validate_student_id,
-    validate_official_student_id,
     validate_email,
     validate_source_name,
     parse_source_date,
     parse_book_count,
-    parse_money,
     parse_grouped_money
 )
 
+from app.importers.library_xml import LIBRARY_FIELDS
+
 from app.importers.library_xml import (
-    STARTER_LIBRARY_FIELDS
+    LIBRARY_FIELDS
 )
 
 
@@ -46,49 +46,13 @@ def build_library_clearance(
     }
 
 
-# Legacy mapper retained for regression tests.
-def map_library_record(source: dict) -> dict:
-
-    expected = {
-        "id",
-        "unreturned_books",
-        "unpaid_fines"
-    }
-
-    if set(source) != expected:
-        raise ValueError(
-            "Unexpected Library fields."
-        )
-
-    student_id = source["id"]
-
-    if not validate_student_id(student_id):
-        raise ValueError(
-            "Invalid student ID."
-        )
-
-    books = parse_book_count(
-        source["unreturned_books"]
-    )
-
-    fines = parse_money(
-        source["unpaid_fines"]
-    )
-
-    return build_library_clearance(
-        student_id,
-        books,
-        fines
-    )
-
-
 # Official instructor starter kit mapper.
-def map_starter_library_record(
+def map_library_record(
     source: dict
 ) -> dict:
 
     expected = (
-        STARTER_LIBRARY_FIELDS | {"card"}
+        LIBRARY_FIELDS | {"card"}
     )
 
     if set(source) != expected:
@@ -107,7 +71,7 @@ def map_starter_library_record(
     # 1. Validate the official student number.
     student_id = source["studentNo"].strip()
 
-    if not validate_official_student_id(
+    if not validate_student_id(
         student_id
     ):
         raise ValueError(

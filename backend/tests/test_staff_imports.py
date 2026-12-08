@@ -14,20 +14,20 @@ URL = "/api/v1/staff/imports"
 
 PERIOD_ID = 1
 
-STUDENT_ID = "2023-0104"
+STUDENT_ID = "2023-00104"
 
 PASSWORD = "TestPassword123!"
 
 
 CSV_DATA = (
     b"student_no,balance\n"
-    b"2023-0104,1500.00\n"
+    b"2023-00104,1500.00\n"
 )
 
 
 XML_DATA = (
     b"<library>"
-    b'<student id="2023-0104">'
+    b'<student id="2023-00104">'
     b"<unreturned_books>2</unreturned_books>"
     b"<unpaid_fines>50.00</unpaid_fines>"
     b"</student>"

@@ -4,7 +4,7 @@ from app.database import get_db
 from app.repositories.users import create_user
 
 
-URL = "/api/v1/staff/clearance/2023-0104?period_id=1"
+URL = "/api/v1/staff/clearance/2023-00104?period_id=1"
 
 
 def login_headers(client, username):
@@ -34,7 +34,7 @@ def test_staff_student_list(client):
     assert response.status_code == 200
 
     assert any(
-        student["student_id"] == "2023-0104"
+        student["student_id"] == "2023-00104"
         for student in response.json()
     )
 
@@ -115,7 +115,7 @@ def test_hold_requires_reason(client):
 
 def test_staff_cannot_modify_unknown_student(client):
     response = client.patch(
-        "/api/v1/staff/clearance/2023-9999?period_id=1",
+        "/api/v1/staff/clearance/2023-09999?period_id=1",
         json={"status": "CLEARED"},
         headers=login_headers(client, "library01")
     )

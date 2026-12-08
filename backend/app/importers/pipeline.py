@@ -4,23 +4,19 @@ from functools import partial
 from pydantic import ValidationError
 
 from app.importers.accounting_csv import (
-    read_accounting_csv,
-    read_starter_accounting_csv
+    read_accounting_csv
 )
 
 from app.importers.library_xml import (
-    read_library_xml,
-    read_starter_library_xml
+    read_library_xml
 )
 
 from app.mappers.accounting_mapper import (
-    map_accounting_record,
-    map_starter_accounting_record
+    map_accounting_record
 )
 
 from app.mappers.library_mapper import (
-    map_library_record,
-    map_starter_library_record
+    map_library_record
 )
 
 from app.repositories.students import list_students
@@ -30,7 +26,6 @@ from app.schemas import ClearanceRecordInput
 
 from app.utils.validators import (
     validate_student_id,
-    validate_official_student_id,
     validate_academic_term
 )
 
@@ -45,16 +40,20 @@ def prepare_import(
     office: str,
     period_id: int,
     *,
-    source_format: str = "legacy",
     expected_record_count: int | None = None
 ):
-    # 1. Validate import parameters.
-    if len(data) > MAX_FILE_BYTES:
-        raise ValueError(
-            "Import file is too large."
-        )
 
-    if type(period_id) is not int or period_id <= 0:
+    # 1. Validate import parameters.
+    if not data:
+        raise ValueError("Import file is empty.")
+
+    if len(data) > MAX_FILE_BYTES:
+        raise ValueError("Import file is too large.")
+
+    if (
+        type(period_id) is not int
+        or not 1 <= period_id <= 2**63 - 1
+    ):
         raise ValueError(
             "Invalid clearance period ID."
         )
@@ -66,90 +65,48 @@ def prepare_import(
             "Clearance period not found."
         )
 
-    if source_format not in (
-        "legacy",
-        "starter"
-    ):
-        raise ValueError(
-            "Unsupported source format."
+    # 2. Select the office adapter.
+    if office == "ACCOUNTING":
+
+        expected_term = validate_academic_term(
+            period["name"]
         )
 
-    # 2. Select the correct source contract.
-    if source_format == "starter":
-
-        validate_id = (
-            validate_official_student_id
+        source_records = read_accounting_csv(
+            data
         )
 
-        if office == "ACCOUNTING":
+        mapper = partial(
+            map_accounting_record,
+            expected_term=expected_term
+        )
 
-            expected_term = (
-                validate_academic_term(
-                    period["name"]
-                )
-            )
+        id_field = "StudentNo"
 
-            source_records = (
-                read_starter_accounting_csv(data)
-            )
+    elif office == "LIBRARY":
 
-            mapper = partial(
-                map_starter_accounting_record,
-                expected_term=expected_term
-            )
+        source_records = read_library_xml(
+            data
+        )
 
-            id_field = "StudentNo"
+        mapper = map_library_record
 
-        elif office == "LIBRARY":
-
-            source_records = (
-                read_starter_library_xml(data)
-            )
-
-            mapper = map_starter_library_record
-
-            id_field = "studentNo"
-
-        else:
-            raise ValueError(
-                "Unsupported import office."
-            )
+        id_field = "studentNo"
 
     else:
-        validate_id = validate_student_id
+        raise ValueError(
+            "Unsupported import office."
+        )
 
-        if office == "ACCOUNTING":
-
-            source_records = (
-                read_accounting_csv(data)
-            )
-
-            mapper = map_accounting_record
-
-            id_field = "student_no"
-
-        elif office == "LIBRARY":
-
-            source_records = (
-                read_library_xml(data)
-            )
-
-            mapper = map_library_record
-
-            id_field = "id"
-
-        else:
-            raise ValueError(
-                "Unsupported import office."
-            )
-
-    # 3. Check the source record count.
+    # 3. Validate the signed record count,
+    # when supplied by the verified import service.
     if not source_records:
         raise ValueError(
             "Import file contains no records."
         )
 
     if expected_record_count is not None:
+
         if (
             type(expected_record_count) is not int
             or expected_record_count < 1
@@ -163,28 +120,31 @@ def prepare_import(
                 "Import record count mismatch."
             )
 
-    # 4. Retrieve the authoritative masterlist.
+    # 4. Retrieve the official masterlist.
     student_ids = {
         student["student_id"]
         for student in list_students()
     }
 
-    # Count duplicates across all source rows,
-    # including rows with other invalid values.
+    # Detect duplicates even when one occurrence
+    # contains other invalid field values.
     counts = Counter(
         source[id_field].strip()
         for source in source_records
-        if validate_id(source.get(id_field))
+        if validate_student_id(
+            source.get(id_field)
+        )
     )
 
     accepted = []
     rejected = []
 
-    # 5. Validate and map each source row.
+    # 5. Validate and map each source record.
     for number, source in enumerate(
         source_records,
         start=1
     ):
+
         raw_student_id = source.get(
             id_field
         )
@@ -193,11 +153,12 @@ def prepare_import(
             mask_student_id(
                 raw_student_id.strip()
             )
-            if validate_id(raw_student_id)
+            if validate_student_id(raw_student_id)
             else None
         )
 
         try:
+
             mapped = mapper(source)
 
             student_id = mapped["student_id"]
@@ -213,7 +174,6 @@ def prepare_import(
                     "Registrar masterlist."
                 )
 
-            # 6. Build the common clearance record.
             record = ClearanceRecordInput(
                 **mapped,
                 period_id=period_id
