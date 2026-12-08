@@ -9,7 +9,8 @@ from app.config import (
 
 from app.security.manifests import (
     verify_manifest,
-    read_manifest
+    read_manifest,
+    ORIGINAL_STARTER_TERM
 )
 
 from app.importers.pipeline import (
@@ -112,7 +113,15 @@ def import_signed_file(
     expected_term = validate_academic_term(
         IMPORT_TERM
     )
-#dwad
+    if (
+        verified["is_starter_fixture"]
+        and expected_term != ORIGINAL_STARTER_TERM
+    ):
+        raise ValueError(
+            "Original starter files are only permitted "
+            "for 1S 2026-2027."
+        )
+
     batch_id = automation_batch_id or str(uuid4())
 
     with get_db() as conn:
@@ -352,11 +361,6 @@ def import_signed_file(
         "accepted": len(accepted),
         "rejected": len(rejected)
     }
-
-
-# Temporary fail-closed function.
-# The old raw-file Staff endpoint cannot import
-# unsigned data during the contract transition.
 
 
 def import_uploaded_file(

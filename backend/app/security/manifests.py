@@ -44,6 +44,7 @@ SOURCE_OFFICES = {
 # The public demonstration key is permitted
 # only for these specific signed manifests.
 
+ORIGINAL_STARTER_TERM = "1S 2026-2027"
 ORIGINAL_STARTER_SIGNATURES = {
     "50b611e8fc86a60d06649ae80d204a80347cff8098f0bf4dfd9eef6b0c23efc8",
     "72ab5a4c6ae70a3c90deb62f1c7415971ca465b87467d6c8fa53b61bdf73c453"
@@ -295,5 +296,9 @@ def verify_manifest(
         "record_count": count,
         "created_at": created_at.isoformat(
             timespec="seconds"
+        ),
+        "is_starter_fixture": (
+            supplied_signature
+            in ORIGINAL_STARTER_SIGNATURES
         )
     }

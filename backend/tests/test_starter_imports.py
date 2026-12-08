@@ -567,24 +567,29 @@ def test_expected_record_count_mismatch(
         )
 
 
+
 def test_accounting_wrong_period(
     starter_period,
     accounting_data
 ):
+
     wrong_period = create_period(
         name="2S 2026-2027",
         start_date=date(2027, 3, 15),
         deadline=date(2027, 3, 31)
     )
 
-    accepted, rejected = prepare_import(
-        accounting_data,
-        "ACCOUNTING",
-        wrong_period
-    )
+    with pytest.raises(
+        ValueError,
+        match="different academic term"
+    ):
 
-    assert len(accepted) == 0
-    assert len(rejected) == 42
+        prepare_import(
+            accounting_data,
+            "ACCOUNTING",
+            wrong_period
+        )
+
 
 
 def test_official_import_rejects_legacy_format(

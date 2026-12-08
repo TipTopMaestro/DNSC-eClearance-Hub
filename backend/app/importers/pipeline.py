@@ -74,6 +74,27 @@ def prepare_import(
         source_records = read_accounting_csv(
             data
         )
+        
+        # Reject exports explicitly intended
+        # for a different academic term.
+        for source in source_records:
+
+            try:
+                source_term = validate_academic_term(
+                    source.get("Term")
+                )
+
+            except ValueError:
+                # Malformed individual terms remain
+                # subject to normal row-level rejection.
+                continue
+
+            if source_term != expected_term:
+                raise ValueError(
+                    "Accounting export contains a "
+                    "different academic term."
+                )
+
 
         mapper = partial(
             map_accounting_record,

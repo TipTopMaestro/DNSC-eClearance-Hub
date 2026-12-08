@@ -658,3 +658,87 @@ def test_rejection_masks_valid_student_id(
     assert rejected[27] is None
 
     assert rejected[29] == "******9928"
+
+
+@pytest.mark.parametrize(
+    "filename",
+    [LIBRARY_FILE, ACCOUNTING_FILE]
+)
+def test_original_starter_cannot_import_into_another_term(
+    import_period,
+    monkeypatch,
+    filename
+):
+
+    wrong_period = create_period(
+        name="2S 2026-2027",
+        start_date=date(2027, 3, 15),
+        deadline=date(2027, 3, 31)
+    )
+
+    monkeypatch.setattr(
+        service,
+        "IMPORT_PERIOD_ID",
+        str(wrong_period)
+    )
+
+    monkeypatch.setattr(
+        service,
+        "IMPORT_TERM",
+        "2S 2026-2027"
+    )
+
+    data, manifest = read_pair(filename)
+
+    before = snapshot()
+
+    with pytest.raises(
+        ValueError,
+        match="only permitted"
+    ):
+
+        import_signed_file(
+            data,
+            manifest,
+            filename,
+            wrong_period
+        )
+
+    assert snapshot() == before
+
+
+def test_wrong_accounting_term_does_not_consume_nonce(
+    import_period,
+    signed_manifest,
+    accounting_export
+):
+
+    data = accounting_export().replace(
+        b"1S 2026-2027",
+        b"2S 2026-2027"
+    )
+
+    filename = "accounting.csv"
+
+    manifest = signed_manifest(
+        data,
+        "ACCOUNTING",
+        filename,
+        1
+    )
+
+    before = snapshot()
+
+    with pytest.raises(
+        ValueError,
+        match="different academic term"
+    ):
+
+        import_signed_file(
+            data,
+            manifest,
+            filename,
+            import_period
+        )
+
+    assert snapshot() == before

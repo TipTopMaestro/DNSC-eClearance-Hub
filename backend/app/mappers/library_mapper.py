@@ -12,10 +12,6 @@ from app.utils.validators import (
 
 from app.importers.library_xml import LIBRARY_FIELDS
 
-from app.importers.library_xml import (
-    LIBRARY_FIELDS
-)
-
 
 def build_library_clearance(
     student_id,
