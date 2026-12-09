@@ -178,7 +178,7 @@ DNSC-eClearance-Hub/
 └── README.md
 ```
 
-Generated directories and `.env` are not included in a fresh clone. The original starter kit is retained; there is no legacy student seeder or alternative legacy import format.
+
 
 ## Local installation and initialization
 
