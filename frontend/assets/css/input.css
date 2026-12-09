@@ -1277,7 +1277,7 @@
     .hub-table--imports td:nth-child(3),
     .hub-table--rejections th:nth-child(1),
     .hub-table--rejections td:nth-child(1) {
-        text-align: start;
+        text-align: center;
         font-variant-numeric: tabular-nums;
     }
 
