@@ -27,7 +27,6 @@ startPage(async () => {
             "period_id",
             "filename",
             "source",
-            "username",
             "@source_created_at",
             "@processed_at",
             "accepted_count",
