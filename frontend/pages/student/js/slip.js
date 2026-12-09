@@ -1,5 +1,7 @@
 import { generateClearanceSlip } from "../../../services/student.js";
-import { initializePage, setText, setStatus, handleError, loadClearance } from "./student-page.js";
+import {
+    initializePage, setText, setStatus, handleError, currentPeriod, loadSection, loadClearance
+} from "./student-page.js";
 import { showNotification } from "../../../components/ui/notification.js";
 
 const refreshBtn = document.querySelector("#refreshBtn");
@@ -178,23 +180,35 @@ async function downloadSlip() {
     showNotification("Clearance slip downloaded.");
 }
 
-async function loadPage() {
-    clearSlip();
-    resetEligibility();
-    const result = await loadClearance();
-    if (!result) return false;
+async function loadPeriod() {
+    const period = await currentPeriod();
+    setText("periodName", period?.name ?? "No active period");
+    return period;
+}
 
-    const { period, clearance } = result;
-    setText("periodName", period.name);
+async function loadEligibility(period) {
+    const result = await loadClearance(period);
+    if (!result) return result === null ? false : undefined;
+
+    const { clearance } = result;
     setStatus(document.querySelector("#overallStatus"), clearance.overall_status);
 
     const eligible = clearance.overall_status === "CLEARED";
-    currentPeriodId = eligible ? period.period_id : null;
+    currentPeriodId = eligible ? result.period.period_id : null;
     generateSlipBtn.disabled = !eligible;
     setText("slipEligibility", eligible
         ? "Your clearance is complete. You may generate a signed QR slip."
         : "Resolve all remaining holds before generating a slip.");
     return true;
+}
+
+function loadPage() {
+    clearSlip();
+    resetEligibility();
+    const period = loadSection(["period-context"], loadPeriod,
+        () => setText("periodName", "Unavailable"));
+    return loadSection(["slip-eligibility", "slip-section"], () => loadEligibility(period),
+        text => setText("slipMessage", text));
 }
 
 generateSlipBtn.addEventListener("click", async () => {

@@ -21,6 +21,28 @@
         <a id="loginLink" href="../../login.html" hidden>Return to login</a>
         <noscript>JavaScript is required to use this application.</noscript>
     </div>
+    <div class="app-shell portal-skeleton" aria-hidden="true">
+        <div class="app-header">
+            <div class="header-content shell-header portal-skeleton-header"><span></span><span></span><span></span></div>
+        </div>
+        <div class="app-sidebar portal-skeleton-sidebar">
+            <div class="portal-skeleton-brand"><span></span><span></span></div>
+            <div class="portal-skeleton-nav"><div></div><div></div><div></div></div>
+        </div>
+        <div class="shell-content page-content student-clearance-page">
+            <div class="portal-skeleton-heading"><span></span><span></span><span></span></div>
+            <div class="summary-grid">
+                <div class="card"><span></span><span></span></div>
+                <div class="card"><span></span><span></span></div>
+            </div>
+            <div class="card portal-skeleton-panel">
+                <span></span>
+                <div></div>
+                <div></div>
+                <div></div>
+            </div>
+        </div>
+    </div>
     <div id="dashboard" class="app-shell" hidden>
         <header class="app-header" data-portal-header></header>
         <div class="shell-layout">
@@ -32,16 +54,16 @@
                         <button id="refreshBtn" class="btn btn-outline" type="button" disabled>Refresh</button>
                     </div>
                     <div data-portal-account></div>
-                    <p class="page-context">Clearance period: <strong id="periodName">—</strong></p>
+                    <p id="period-context" class="page-context">Clearance period: <strong id="periodName" class="loading-value">—</strong></p>
                     <p id="studentMessage" class="message" role="status"></p>
                 </section>
                 <div class="summary-grid">
-                    <section class="card clearance-progress-card">
+                    <section id="clearance-progress" class="card clearance-progress-card">
                         <div class="summary-card-heading">
                             <h3>Clearance progress</h3>
                             <span id="overallStatus" class="status status-neutral">Loading</span>
                         </div>
-                        <p id="progressText">Awaiting clearance data</p>
+                        <p id="progressText" class="loading-value">Awaiting clearance data</p>
                         <div id="progressBar" class="progress-bar" role="progressbar" aria-label="Clearance progress"
                             aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                             <div id="progressFill" class="progress-fill"></div>
@@ -49,7 +71,7 @@
                     </section>
                     <section id="deadline-section" class="card">
                         <h3>Clearance deadline</h3>
-                        <p id="deadline" class="clearance-deadline-date">—</p>
+                        <p id="deadline" class="clearance-deadline-date loading-value">—</p>
                         <p id="daysRemaining" class="muted">—</p>
                         <p id="deadlineStatus"></p>
                     </section>
@@ -59,7 +81,8 @@
                         <h3>Office clearance status</h3>
                         <a class="btn btn-outline" href="./slip.html">View slip</a>
                     </div>
-                    <ul id="officeList" class="office-list"></ul>
+                    <p id="officeStatus" class="muted" role="status"></p>
+                    <ul id="officeList" class="office-list loading-list"></ul>
                 </section>
             </main>
         </div>

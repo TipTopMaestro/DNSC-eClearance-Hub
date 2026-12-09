@@ -1,4 +1,4 @@
-import { dashboardReady } from "../../../core/portal.js";
+import { dashboardReady, showPortal } from "../../../core/portal.js";
 import { redirectToForbidden } from "../../../core/navigation.js";
 import { handlePageError } from "../../../core/page-state.js";
 import { setText } from "../../../utils/dom.js";
@@ -32,12 +32,11 @@ export async function startPage(
     (registrarOnly && user.office !== "REGISTRAR") ||
     (importOnly && !canImport)
   ) {
-    document.querySelector("#dashboard").hidden = true;
-
     redirectToForbidden();
     return;
   }
 
+  showPortal();
   try {
     await init(user);
   } catch (error) {

@@ -1,19 +1,11 @@
 import { getStudentProfile } from "../../../services/student.js";
 import { formatDate, formatDaysRemaining } from "../../../utils/format.js";
 import { updateHeaderProfile } from "../../../components/layout/header.js";
-import { initializePage, setText, loadClearance, resetSummary, renderSummary } from "./student-page.js";
+import {
+    initializePage, setText, currentPeriod, loadSection, loadClearance, resetSummary, renderSummary
+} from "./student-page.js";
 
-async function loadDashboard() {
-    resetSummary();
-    setText("studentName", "Student");
-    for (const id of ["studentId", "periodName", "deadline"]) {
-        setText(id, "—");
-    }
-    setText("daysRemaining", "");
-    setText("pendingSummary", "");
-    setText("slipSummary", "");
-    setText("studentSummary", "");
-
+async function loadProfile() {
     const student = await getStudentProfile();
     const fullName = typeof student.full_name === "string" && student.full_name.trim()
         ? student.full_name.trim()
@@ -33,20 +25,47 @@ async function loadDashboard() {
         .filter(value => typeof value === "string" && value.trim())
         .join(" · ");
     setText("studentSummary", profileSummary);
+    return true;
+}
 
-    const result = await loadClearance();
-    if (!result) {
-        setText("progressText", "Progress will appear when a period starts.");
+async function loadPeriod() {
+    setText("periodName", "—");
+    setText("deadline", "—");
+    setText("daysRemaining", "");
+    const period = await currentPeriod();
+    if (period) {
+        setText("periodName", period.name);
+        setText("deadline", formatDate(period.deadline));
+        setText("daysRemaining", period.is_open
+            ? formatDaysRemaining(period.days_remaining)
+            : "Clearance deadline has passed.");
+    } else {
         setText("daysRemaining", "No deadline set.");
+    }
+    return period;
+}
+
+function showClearanceError(text) {
+    setText("progressText", text);
+    setText("slipSummary", "Slip availability could not be checked.");
+}
+
+async function loadProgress(period) {
+    resetSummary();
+    setText("pendingSummary", "");
+    setText("slipSummary", "Checking slip availability…");
+
+    const result = await loadClearance(period);
+    if (result === undefined) {
+        showClearanceError("Clearance progress could not be checked.");
+        return;
+    }
+    if (result === null) {
+        setText("progressText", "Progress will appear when a period starts.");
         setText("slipSummary", "Available after a clearance period starts and all offices clear you.");
         return false;
     }
 
-    setText("periodName", result.period.name);
-    setText("deadline", formatDate(result.period.deadline));
-    setText("daysRemaining", result.period.is_open
-        ? formatDaysRemaining(result.period.days_remaining)
-        : "Clearance deadline has passed.");
     renderSummary(result.clearance);
 
     const pendingCount = result.clearance.offices
@@ -59,6 +78,18 @@ async function loadDashboard() {
         ? "You can generate your signed clearance slip."
         : "Available once all office requirements are cleared.");
     return true;
+}
+
+async function loadDashboard() {
+    const profile = loadSection(["student-profile", "student-id-fact"], loadProfile,
+        text => setText("studentSummary", text));
+    const period = loadSection(["period-context", "deadline-section"], loadPeriod,
+        text => setText("daysRemaining", text));
+    const progress = loadSection(["clearance-progress", "slip-summary"],
+        () => loadProgress(period), showClearanceError);
+
+    const [profileLoaded, clearanceAvailable] = await Promise.all([profile, progress]);
+    return profileLoaded ? clearanceAvailable : undefined;
 }
 
 initializePage(loadDashboard);

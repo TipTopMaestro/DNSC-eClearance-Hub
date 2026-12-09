@@ -18,11 +18,16 @@ const content = document.querySelector("#dashboard");
 const message = document.querySelector("#message");
 const loginLink = document.querySelector("#loginLink");
 
-document.body.classList.add("portal-status-hidden");
-
 function showPortalStatus(text) {
-    document.body.classList.remove("portal-status-hidden");
+    document.body.classList.remove("portal-loading", "portal-status-hidden");
     message.textContent = text;
+}
+
+export function showPortal() {
+    content.hidden = false;
+    document.body.classList.add("portal-status-hidden");
+    document.body.classList.remove("portal-loading");
+    message.textContent = "";
 }
 
 async function initializePortal() {
@@ -36,7 +41,6 @@ async function initializePortal() {
         return;
     }
 
-    message.textContent = "Checking your session...";
     try {
         const user = await protectPage(requiredRole);
 
@@ -54,9 +58,6 @@ async function initializePortal() {
         }
 
         if (user.role === "STAFF") updateOfficeNavigation(user.office);
-
-        message.textContent = "";
-        content.hidden = false;
 
         return user;
 
