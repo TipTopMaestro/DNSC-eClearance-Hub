@@ -1138,7 +1138,7 @@
     .hub-table--rejections td:nth-child(4),
     .hub-table--students th:nth-child(4),
     .hub-table--students td:nth-child(4) {
-        text-align: right;
+        text-align: start;
         font-variant-numeric: tabular-nums;
     }
 
@@ -1223,7 +1223,7 @@
     }
 
     .hub-table--imports th:nth-child(6) {
-        width: 150px;
+        width: 240px;
     }
 
     .hub-table--imports th:nth-child(7) {
@@ -1231,14 +1231,18 @@
     }
 
     .hub-table--imports th:nth-child(8) {
-        width: 220px;
+        width: 95px;
     }
 
-    .hub-table--imports th:nth-child(9),
+    .hub-table--imports th:nth-child(9){
+        width: 95px;
+
+    }
     .hub-table--imports th:nth-child(10),
     .hub-table--rejections th:nth-child(1),
     .hub-table--rejections th:nth-child(4) {
         width: 95px;
+        
     }
 
     .hub-table--rejections th:nth-child(5) {
@@ -1273,7 +1277,7 @@
     .hub-table--imports td:nth-child(3),
     .hub-table--rejections th:nth-child(1),
     .hub-table--rejections td:nth-child(1) {
-        text-align: center;
+        text-align: start;
         font-variant-numeric: tabular-nums;
     }
 
