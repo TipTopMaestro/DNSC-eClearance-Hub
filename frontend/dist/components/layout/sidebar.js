@@ -19,76 +19,127 @@ export function createSidebar(role) {
     navigation.append(label);
 
     for (const item of ROLE_NAVIGATION[role]) {
-        const link = document.createElement("a");
-        const linkLabel = document.createElement("span");
-
-        link.className = "sidebar-link";
-        link.href = item.path;
-        link.title = item.label;
-        link.setAttribute("aria-label", item.label);
-        linkLabel.className = "sidebar-link-label";
-        linkLabel.textContent = item.label;
-        link.append(createIcon(item.icon), linkLabel);
-
-        if (item.restriction) {
-            link.setAttribute(item.restriction, "");
-            link.hidden = true;
-        }
-
-        const destination = new URL(link.href);
-        if (destination.origin === window.location.origin &&
-            destination.pathname === window.location.pathname) {
-            link.setAttribute("aria-current", "page");
-        }
-
-        navigation.append(link);
+        navigation.append(createNavigationLink(item, "sidebar-link", item.label, "sidebar-link-label"));
     }
 
     const topbar = document.createElement("div");
     topbar.className = "sidebar-topbar";
-    topbar.append(createBrand(), createCloseToggle());
+    topbar.append(createBrand());
+    if (role === "ADMIN") topbar.append(createCloseToggle());
 
     const fragment = document.createDocumentFragment();
     fragment.append(topbar, navigation);
     return fragment;
 }
 
+function createNavigationLink(item, className, label, labelClass) {
+    const link = document.createElement("a");
+    const linkLabel = document.createElement("span");
+
+    link.className = className;
+    link.href = item.path;
+    link.title = item.label;
+    link.setAttribute("aria-label", label);
+    if (labelClass) linkLabel.className = labelClass;
+    linkLabel.textContent = label;
+    link.append(createIcon(item.icon), linkLabel);
+
+    if (item.restriction) {
+        link.setAttribute(item.restriction, "");
+        link.hidden = true;
+    }
+
+    const destination = new URL(link.href);
+    if (destination.origin === window.location.origin &&
+        destination.pathname === window.location.pathname) {
+        link.setAttribute("aria-current", "page");
+    }
+
+    return link;
+}
+
+export function createBottomNavigation(role) {
+    const navigation = document.createElement("nav");
+    navigation.className = "bottom-navigation";
+    navigation.setAttribute("aria-label", "Portal navigation");
+
+    const tabs = document.createElement("div");
+    tabs.className = "bottom-nav-tabs";
+    for (const item of ROLE_NAVIGATION[role]) {
+        tabs.append(createNavigationLink(item, "bottom-nav-tab", item.mobileLabel ?? item.label));
+    }
+    navigation.append(tabs);
+    return navigation;
+}
+
 export function bindSidebarNavigation(shell) {
     const sidebar = shell.querySelector(".app-sidebar");
-    const navigation = shell.querySelector(".sidebar-nav");
-    const mobileToggle = shell.querySelector(".header-menu-toggle");
     const collapseToggle = shell.querySelector(".sidebar-collapse-toggle");
-    const closeToggle = shell.querySelector(".sidebar-close");
-    const mobileViewport = window.matchMedia("(max-width: 1023px)");
-    const backdrop = document.createElement("button");
 
-    if (!sidebar || !navigation || !mobileToggle || !collapseToggle || !closeToggle) {
+    if (!sidebar || !collapseToggle) {
         throw new Error("Portal navigation controls are missing.");
     }
 
     sidebar.id = "portalSidebar";
-    mobileToggle.setAttribute("aria-controls", sidebar.id);
     collapseToggle.setAttribute("aria-controls", sidebar.id);
+
+    const mobileViewport = window.matchMedia("(max-width: 1023px)");
+    const mobileToggle = shell.querySelector(".header-menu-toggle");
+    const closeDrawer = mobileToggle && bindMobileDrawer(shell, sidebar, mobileToggle, mobileViewport);
+    let collapsed = readCollapsedPreference();
+
+    function applyViewport() {
+        const mobile = mobileViewport.matches;
+        shell.classList.toggle("sidebar-collapsed", !mobile && collapsed);
+        collapseToggle.hidden = mobile;
+        if (mobileToggle) {
+            mobileToggle.hidden = !mobile;
+            if (!mobile) closeDrawer(false);
+        }
+
+        const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
+        collapseToggle.setAttribute("aria-expanded", String(!collapsed));
+        collapseToggle.setAttribute("aria-label", label);
+        collapseToggle.title = label;
+        collapseToggle.replaceChildren(createIcon(collapsed ? "chevron-right" : "chevron-left"));
+    }
+
+    collapseToggle.addEventListener("click", () => {
+        collapsed = !collapsed;
+        applyViewport();
+        try {
+            window.localStorage.setItem(COLLAPSED_STORAGE_KEY, String(collapsed));
+        } catch (error) {
+            console.warn("Could not save the sidebar preference.", error);
+        }
+    });
+
+    if (typeof mobileViewport.addEventListener === "function") {
+        mobileViewport.addEventListener("change", applyViewport);
+    } else {
+        mobileViewport.addListener(applyViewport);
+    }
+    applyViewport();
+}
+
+function bindMobileDrawer(shell, sidebar, mobileToggle, mobileViewport) {
+    const navigation = sidebar.querySelector(".sidebar-nav");
+    const closeToggle = sidebar.querySelector(".sidebar-close");
+    if (!navigation || !closeToggle) {
+        throw new Error("Portal drawer controls are missing.");
+    }
+
+    mobileToggle.setAttribute("aria-controls", sidebar.id);
     closeToggle.setAttribute("aria-controls", sidebar.id);
 
+    const backdrop = document.createElement("button");
     backdrop.className = "sidebar-backdrop";
     backdrop.type = "button";
     backdrop.setAttribute("aria-label", "Close navigation");
     backdrop.hidden = true;
     shell.prepend(backdrop);
 
-    let collapsed = readCollapsedPreference();
     let drawerOpen = false;
-
-    function setCollapsed(value) {
-        collapsed = value;
-        try {
-            window.localStorage.setItem(COLLAPSED_STORAGE_KEY, String(value));
-        } catch (error) {
-            console.warn("Could not save the sidebar preference.", error);
-        }
-        applyViewport();
-    }
 
     function closeDrawer(restoreFocus) {
         if (!drawerOpen) return;
@@ -127,39 +178,9 @@ export function bindSidebarNavigation(shell) {
         closeToggle.focus();
     }
 
-    function applyViewport() {
-        if (mobileViewport.matches) {
-            shell.classList.remove("sidebar-collapsed");
-            mobileToggle.hidden = false;
-            collapseToggle.hidden = true;
-        } else {
-            closeDrawer(false);
-            mobileToggle.hidden = true;
-            collapseToggle.hidden = false;
-            shell.classList.toggle("sidebar-collapsed", collapsed);
-        }
-
-        collapseToggle.setAttribute("aria-expanded", String(!collapsed));
-        collapseToggle.setAttribute(
-            "aria-label",
-            collapsed ? "Expand sidebar" : "Collapse sidebar"
-        );
-        collapseToggle.title = collapsed ? "Expand sidebar" : "Collapse sidebar";
-        collapseToggle.replaceChildren(
-            createIcon(collapsed ? "chevron-right" : "chevron-left")
-        );
-    }
-
     mobileToggle.addEventListener("click", () => {
-        if (drawerOpen) {
-            closeDrawer(true);
-        } else {
-            openDrawer();
-        }
-    });
-
-    collapseToggle.addEventListener("click", () => {
-        setCollapsed(!collapsed);
+        if (drawerOpen) closeDrawer(true);
+        else openDrawer();
     });
 
     closeToggle.addEventListener("click", () => closeDrawer(true));
@@ -195,13 +216,7 @@ export function bindSidebarNavigation(shell) {
         }
     });
 
-    if (typeof mobileViewport.addEventListener === "function") {
-        mobileViewport.addEventListener("change", applyViewport);
-    } else {
-        mobileViewport.addListener(applyViewport);
-    }
-
-    applyViewport();
+    return closeDrawer;
 }
 
 export function updateOfficeNavigation(office) {

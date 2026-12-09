@@ -508,16 +508,18 @@
         box-shadow: inset 0 0 0 1px rgb(255 255 255 / 28%);
     }
 
-    .sidebar-close {
+    .bottom-navigation,
+    .sidebar-backdrop,
+    .btn.sidebar-close {
         display: none;
     }
 
-    .header-menu-toggle {
+    .btn.header-menu-toggle {
         @apply m-0 size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-surface p-0 text-text;
         display: none;
     }
 
-    .header-menu-toggle:hover:not(:disabled) {
+    .btn.header-menu-toggle:hover:not(:disabled) {
         @apply bg-background text-text;
     }
 
@@ -813,12 +815,6 @@
         min-height: 2.5rem;
     }
 
-    .sidebar-backdrop {
-        display: none;
-        margin: 0;
-        padding: 0;
-    }
-
     .shell-content section[id] {
         scroll-margin-top: 20px;
     }
@@ -899,14 +895,6 @@
 
     .btn:disabled {
         @apply cursor-not-allowed opacity-60;
-    }
-
-    .btn.header-menu-toggle {
-        display: none;
-    }
-
-    .btn.sidebar-close {
-        display: none;
     }
 
     .page-actions > *,
@@ -2211,6 +2199,10 @@ body.portal-loading > #dashboard {
         background: var(--color-surface);
     }
 
+    body:is([data-role="STUDENT"], [data-role="STAFF"]) {
+        --bottom-nav-height: 60px;
+    }
+
     .app-shell {
         display: flex;
         flex-direction: column;
@@ -2241,7 +2233,13 @@ body.portal-loading > #dashboard {
         padding-inline: clamp(12px, 3vw, 22px);
     }
 
-    .portal-skeleton-header::before {
+    .portal-skeleton-header > :last-child,
+    .app-sidebar,
+    .btn.sidebar-collapse-toggle {
+        display: none;
+    }
+
+    body[data-role="ADMIN"] .portal-skeleton-header::before {
         content: "";
         flex: 0 0 36px;
         height: 36px;
@@ -2249,17 +2247,8 @@ body.portal-loading > #dashboard {
         background: var(--skeleton-fill);
     }
 
-    .portal-skeleton-header > :last-child,
-    .portal-skeleton .portal-skeleton-sidebar {
-        display: none;
-    }
-
     .header-start {
         @apply gap-2;
-    }
-
-    .btn.header-menu-toggle {
-        display: inline-flex;
     }
 
     .header-actions {
@@ -2276,85 +2265,42 @@ body.portal-loading > #dashboard {
         @apply min-h-11 min-w-11 justify-center p-0;
     }
 
-    .app-sidebar {
+    body[data-role="ADMIN"] .btn.header-menu-toggle,
+    body[data-role="ADMIN"] .btn.sidebar-close {
+        display: inline-flex;
+    }
+
+    body[data-role="ADMIN"] #dashboard .app-sidebar {
         position: fixed;
         z-index: 60;
-        top: 0;
-        bottom: 0;
-        left: 0;
+        inset: 0 auto 0 0;
+        display: flex;
         width: min(320px, 85vw);
         height: 100vh;
         height: 100dvh;
         padding: 20px;
-        overflow-x: hidden;
-        overflow-y: auto;
         transform: translateX(-105%);
         visibility: hidden;
         transition: transform .22s ease, visibility 0s linear .22s;
         border-radius: 0 16px 16px 0;
-        box-shadow: none;
     }
 
-    .app-shell.mobile-nav-open .app-sidebar {
+    body[data-role="ADMIN"] #dashboard.mobile-nav-open .app-sidebar {
         transform: translateX(0);
         visibility: visible;
         transition-delay: 0s;
         box-shadow: 0 16px 40px rgb(9 26 18 / 25%);
     }
 
-    .sidebar-topbar {
-        @apply flex-row;
-    }
-
-    .btn.sidebar-close {
-        display: inline-flex;
-    }
-
-    .app-sidebar .sidebar-control {
-        color: #f5fffa;
-    }
-
-    .btn.sidebar-collapse-toggle {
-        display: none;
-    }
-
-    .app-shell.sidebar-collapsed .app-sidebar {
-        @apply items-stretch px-5;
-    }
-
-    .app-shell.sidebar-collapsed .sidebar-topbar {
-        @apply w-auto flex-row;
-    }
-
-    .app-shell.sidebar-collapsed .sidebar-brand {
-        @apply flex-1 justify-start;
-    }
-
-    .app-shell.sidebar-collapsed .sidebar-brand-name,
-    .app-shell.sidebar-collapsed .sidebar-label,
-    .app-shell.sidebar-collapsed .sidebar-link-label {
-        display: initial;
-    }
-
-    .app-shell.sidebar-collapsed .sidebar-nav {
-        @apply w-auto;
-    }
-
-    .app-shell.sidebar-collapsed .sidebar-link {
-        @apply justify-start px-3;
-    }
-
-    .app-shell.sidebar-collapsed .sidebar-link[aria-current="page"] {
-        box-shadow: inset 3px 0 0 var(--color-mint);
-    }
-
-    .sidebar-backdrop:not([hidden]) {
+    body[data-role="ADMIN"] .sidebar-backdrop:not([hidden]) {
         position: fixed;
         z-index: 50;
         inset: 0;
         display: block;
         width: 100%;
         height: 100%;
+        margin: 0;
+        padding: 0;
         border: 0;
         background: rgb(8 22 15 / 56%);
         cursor: default;
@@ -2363,6 +2309,104 @@ body.portal-loading > #dashboard {
     html.navigation-drawer-open,
     body.navigation-drawer-open {
         overflow: hidden;
+    }
+
+    .bottom-navigation,
+    body:is([data-role="STUDENT"], [data-role="STAFF"]) .portal-skeleton-sidebar {
+        position: relative;
+        display: block;
+        z-index: 35;
+        flex: none;
+        padding: 0 max(8px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px, env(safe-area-inset-left));
+        border-top: 1px solid var(--color-border);
+        border-radius: 0;
+        background: var(--color-surface);
+    }
+
+    .bottom-nav-tabs,
+    .portal-skeleton .portal-skeleton-nav {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        width: min(100%, 36rem);
+        min-height: var(--bottom-nav-height);
+        margin-inline: auto;
+    }
+
+    .bottom-nav-tab,
+    .portal-skeleton .portal-skeleton-nav > div {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .bottom-nav-tab {
+        display: grid;
+        justify-items: center;
+        align-content: center;
+        gap: 3px;
+        min-height: 52px;
+        border-radius: 10px;
+        color: var(--color-muted);
+        font-size: .72rem;
+        font-weight: 600;
+        line-height: 1.2;
+        text-align: center;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .bottom-nav-tab > .hub-icon {
+        width: 44px;
+        height: 27px;
+        padding: 3px 11px;
+        border-radius: 999px;
+    }
+
+    .bottom-nav-tab:hover,
+    .bottom-nav-tab[aria-current="page"] {
+        color: var(--color-primary);
+    }
+
+    .bottom-nav-tab[aria-current="page"] {
+        font-weight: 750;
+    }
+
+    .bottom-nav-tab[aria-current="page"] > .hub-icon {
+        background: var(--color-primary-soft);
+        stroke-width: 2.2;
+    }
+
+    .portal-skeleton .portal-skeleton-sidebar {
+        order: 1;
+        --skeleton-fill: #dce8e2;
+        --skeleton-highlight: rgb(255 255 255 / 60%);
+    }
+
+    .portal-skeleton .portal-skeleton-brand {
+        display: none;
+    }
+
+    .portal-skeleton .portal-skeleton-nav > div {
+        flex-direction: column;
+        justify-content: center;
+        gap: 6px;
+        min-height: 52px;
+        padding: 0;
+    }
+
+    .portal-skeleton .portal-skeleton-nav > div::before {
+        flex: none;
+        width: 22px;
+        height: 22px;
+    }
+
+    .portal-skeleton .portal-skeleton-nav > div::after {
+        width: 32px;
+        height: 7px;
+    }
+
+    body:is([data-role="STUDENT"], [data-role="STAFF"]) .notification-banner {
+        bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + 12px);
     }
 
     .shell-content {
@@ -2550,7 +2594,7 @@ body.portal-loading > #dashboard {
         font-size: .98rem;
     }
 
-    .header-menu-toggle {
+    .btn.header-menu-toggle {
         @apply w-11;
     }
 
@@ -2830,6 +2874,7 @@ body.portal-loading > #dashboard {
 
     body.slip-page #dashboard .app-header,
     body.slip-page #dashboard .app-sidebar,
+    body.slip-page #dashboard .bottom-navigation,
     body.slip-page #dashboard .page-heading,
     body.slip-page #dashboard .shell-content > :not(#slip-section),
     body.slip-page #slip-section > :not(#slipPreview) {

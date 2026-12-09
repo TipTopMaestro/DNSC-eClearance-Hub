@@ -19,12 +19,15 @@ export function createHeader(role) {
     const start = document.createElement("div");
     start.className = "header-start";
 
-    const menuToggle = document.createElement("button");
-    menuToggle.className = "btn btn-outline header-menu-toggle";
-    menuToggle.type = "button";
-    menuToggle.setAttribute("aria-label", "Open navigation");
-    menuToggle.setAttribute("aria-expanded", "false");
-    menuToggle.append(createIcon("menu"));
+    if (role === "ADMIN") {
+        const menuToggle = document.createElement("button");
+        menuToggle.className = "btn btn-outline header-menu-toggle";
+        menuToggle.type = "button";
+        menuToggle.setAttribute("aria-label", "Open navigation");
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.append(createIcon("menu"));
+        start.append(menuToggle);
+    }
 
     const collapseToggle = document.createElement("button");
     collapseToggle.className = "btn btn-outline sidebar-control sidebar-collapse-toggle";
@@ -35,7 +38,7 @@ export function createHeader(role) {
     const title = document.createElement("h1");
     title.className = "app-title";
     title.textContent = "DNSC e-Clearance Hub";
-    start.append(menuToggle, collapseToggle, title);
+    start.append(collapseToggle, title);
 
     const actions = document.createElement("div");
     actions.className = "header-actions";
