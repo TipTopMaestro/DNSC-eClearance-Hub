@@ -21,6 +21,30 @@
         <a id="loginLink" href="../../login.html" hidden>Return to login</a>
         <noscript>JavaScript is required to use this application.</noscript>
     </div>
+    <div class="app-shell portal-skeleton" aria-hidden="true">
+        <div class="app-header">
+            <div class="header-content shell-header portal-skeleton-header"><span></span><span></span><span></span></div>
+        </div>
+        <div class="app-sidebar portal-skeleton-sidebar">
+            <div class="portal-skeleton-brand"><span></span><span></span></div>
+            <div class="portal-skeleton-nav"><div></div><div></div><div></div></div>
+        </div>
+        <div class="shell-content page-content">
+            <div class="student-dashboard-content">
+                <div class="portal-skeleton-heading"><span></span><span></span><span></span></div>
+                <div class="summary-grid">
+                    <div class="card"><span></span><span></span></div>
+                    <div class="card"><span></span><span></span></div>
+                </div>
+                <div class="card portal-skeleton-panel">
+                    <span></span>
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                </div>
+            </div>
+        </div>
+    </div>
     <div id="dashboard" class="app-shell" hidden>
         <header class="app-header" data-portal-header></header>
         <div class="shell-layout">
@@ -29,43 +53,43 @@
                 <div class="student-dashboard-content">
                     <header class="student-dashboard-intro">
                         <div class="student-dashboard-heading">
-                            <div>
+                            <div id="student-profile">
                                 <p class="eyebrow">Student dashboard</p>
-                                <h2>Hi, <span id="studentName">Student</span></h2>
+                                <h2>Hi, <span id="studentName" class="loading-value">Student</span></h2>
                                 <p id="studentSummary" class="muted"></p>
                             </div>
                             <button id="refreshBtn" class="btn btn-outline" type="button" disabled>Refresh</button>
                         </div>
                         <div hidden><div data-portal-account></div></div>
                         <dl class="student-dashboard-facts">
-                            <div><dt>Student ID</dt><dd id="studentId">—</dd></div>
-                            <div><dt>Clearance period</dt><dd id="periodName">—</dd></div>
+                            <div id="student-id-fact"><dt>Student ID</dt><dd id="studentId" class="loading-value">—</dd></div>
+                            <div id="period-context"><dt>Clearance period</dt><dd id="periodName" class="loading-value">—</dd></div>
                         </dl>
                         <p id="studentMessage" class="message muted" role="status"></p>
                     </header>
 
                     <div class="summary-grid">
-                        <section class="card clearance-progress-card">
+                        <section id="clearance-progress" class="card clearance-progress-card">
                             <div class="summary-card-heading">
                                 <h3>Clearance progress</h3>
                                 <span id="overallStatus" class="status status-neutral">Loading</span>
                             </div>
-                            <p id="progressText">Awaiting clearance data</p>
+                            <p id="progressText" class="loading-value">Awaiting clearance data</p>
                             <div id="progressBar" class="progress-bar" role="progressbar" aria-label="Clearance progress"
                                 aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                                 <div id="progressFill" class="progress-fill"></div>
                             </div>
                             <p id="pendingSummary" class="muted">Checking office requirements…</p>
                         </section>
-                        <section class="card student-dashboard-deadline">
+                        <section id="deadline-section" class="card student-dashboard-deadline">
                             <h3>Clearance deadline</h3>
-                            <p id="deadline">—</p>
+                            <p id="deadline" class="loading-value">—</p>
                             <p id="daysRemaining" class="muted"></p>
                         </section>
-                        <section class="card student-dashboard-slip">
+                        <section id="slip-summary" class="card student-dashboard-slip">
                             <div>
                                 <h3>Digital clearance slip</h3>
-                                <p id="slipSummary" class="muted">Checking slip availability…</p>
+                                <p id="slipSummary" class="muted loading-value">Checking slip availability…</p>
                             </div>
                             <div class="page-actions">
                                 <a class="btn btn-outline" href="./clearance.html">Review requirements</a>

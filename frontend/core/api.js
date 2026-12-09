@@ -4,6 +4,8 @@ import {
     TOKEN_KEY
 } from "./config.js";
 
+const READ_TIMEOUT_MS = 12_000;
+
 
 export class ApiError extends Error {
     constructor(message, status = 0, data = null) {
@@ -28,6 +30,30 @@ export function setToken(token) {
 
 export function clearToken() {
     sessionStorage.removeItem(TOKEN_KEY);
+}
+
+function checkReadTimeout(signal) {
+    if (signal?.aborted) {
+        throw new ApiError("The server took too long to respond.");
+    }
+}
+
+async function readJson(response, signal) {
+    const parsed = response.json().catch(() => null);
+    if (!signal) return parsed;
+    if (signal.aborted) return null;
+
+    let onAbort;
+    const timedOut = new Promise(resolve => {
+        onAbort = () => resolve(null);
+        signal.addEventListener("abort", onAbort, { once: true });
+    });
+
+    try {
+        return await Promise.race([parsed, timedOut]);
+    } finally {
+        signal.removeEventListener("abort", onAbort);
+    }
 }
 
 
@@ -77,6 +103,9 @@ export async function apiRequest(
 
     // 3. Send the HTTP request.
     let response;
+    const signal = method === "GET" && responseType === "json"
+        ? AbortSignal.timeout(READ_TIMEOUT_MS)
+        : undefined;
 
     try {
         response = await fetch(
@@ -85,6 +114,7 @@ export async function apiRequest(
                 method,
                 headers,
                 body: requestBody,
+                signal,
                 cache: "no-store",
                 credentials: "omit",
                 redirect: "error"
@@ -92,6 +122,7 @@ export async function apiRequest(
         );
 
     } catch {
+        checkReadTimeout(signal);
         throw new ApiError(
             "Unable to connect to the server.",
             0
@@ -100,8 +131,7 @@ export async function apiRequest(
 
     // 4. Handle HTTP errors first.
     if (!response.ok) {
-        const data = await response.json()
-            .catch(() => null);
+        const data = await readJson(response, signal);
 
         if (
             response.status === 401 &&
@@ -135,10 +165,10 @@ export async function apiRequest(
     }
 
     // 7. Handle ordinary JSON responses.
-    const data = await response.json()
-        .catch(() => null);
+    const data = await readJson(response, signal);
 
     if (data === null) {
+        checkReadTimeout(signal);
         throw new ApiError(
             "Unexpected response from the server.",
             response.status

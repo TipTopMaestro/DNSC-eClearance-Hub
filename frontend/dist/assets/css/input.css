@@ -599,6 +599,220 @@
         border-radius: 0 0 18px 0;
     }
 
+    .portal-skeleton {
+        --skeleton-fill: #dce8e2;
+        --skeleton-highlight: rgb(255 255 255 / 60%);
+        pointer-events: none;
+    }
+
+    .portal-skeleton .shell-content {
+        overflow: hidden;
+    }
+
+    .portal-skeleton span,
+    .portal-skeleton-nav > div::before,
+    .portal-skeleton-nav > div::after,
+    .portal-skeleton-panel > div::before,
+    .portal-skeleton-panel > div::after {
+        display: block;
+        border-radius: 6px;
+        background-color: var(--skeleton-fill);
+    }
+
+    .portal-skeleton-header > :first-child {
+        width: clamp(86px, 24vw, 170px);
+        height: 14px;
+        margin-right: auto;
+    }
+
+    .portal-skeleton-header > :nth-child(2) {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+    }
+
+    .portal-skeleton-header > :last-child {
+        width: 76px;
+        height: 12px;
+    }
+
+    .portal-skeleton-sidebar {
+        --skeleton-fill: rgb(216 245 231 / 15%);
+        --skeleton-highlight: rgb(255 255 255 / 10%);
+        overflow: hidden;
+    }
+
+    .portal-skeleton-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid rgb(255 255 255 / 16%);
+    }
+
+    .portal-skeleton-brand > :first-child {
+        flex: 0 0 40px;
+        height: 40px;
+        border-radius: 12px;
+    }
+
+    .portal-skeleton-brand > :last-child {
+        width: 86px;
+        height: 14px;
+    }
+
+    .portal-skeleton-nav > div {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 46px;
+        padding-inline: 10px;
+    }
+
+    .portal-skeleton-nav > div::before {
+        content: "";
+        flex: 0 0 18px;
+        height: 18px;
+    }
+
+    .portal-skeleton-nav > div::after {
+        content: "";
+        width: 52%;
+        height: 10px;
+    }
+
+    .portal-skeleton-nav > div:nth-child(even)::after {
+        width: 70%;
+    }
+
+    .portal-skeleton-heading {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 8px 16px;
+        margin-bottom: 16px;
+    }
+
+    .portal-skeleton-heading > :first-child {
+        width: min(100%, 255px);
+        height: clamp(23px, 3vw, 30px);
+    }
+
+    .portal-skeleton-heading > :nth-child(2):not(:last-child) {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        width: clamp(70px, 12vw, 100px);
+        height: 40px;
+        border-radius: 8px;
+    }
+
+    .portal-skeleton-heading > :last-child {
+        width: min(75%, 170px);
+        height: 11px;
+    }
+
+    .portal-skeleton .summary-grid .card {
+        display: grid;
+        align-content: center;
+        gap: 12px;
+        min-height: 106px;
+    }
+
+    .portal-skeleton .summary-grid span:first-child {
+        width: min(60%, 124px);
+        height: 13px;
+    }
+
+    .portal-skeleton .summary-grid span:last-child {
+        width: min(90%, 248px);
+        height: 9px;
+    }
+
+    .portal-skeleton-panel > span {
+        width: min(53%, 184px);
+        height: 16px;
+        margin-block: 3px 14px;
+    }
+
+    .portal-skeleton-panel > div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 51px;
+        border-top: 1px solid var(--color-border);
+    }
+
+    .portal-skeleton-panel > div::before,
+    .portal-skeleton-panel > div::after {
+        content: "";
+        width: min(48%, 230px);
+        height: 12px;
+    }
+
+    .portal-skeleton-panel > div::after {
+        width: min(22%, 86px);
+        height: 20px;
+        border-radius: 999px;
+    }
+
+    .portal-skeleton-form > div {
+        border: 0;
+    }
+
+    .portal-skeleton-form > div::before {
+        width: min(100%, 560px);
+        height: 36px;
+        border-radius: 8px;
+    }
+
+    .portal-skeleton-form > div:last-child::before {
+        width: 108px;
+    }
+
+    .portal-skeleton-form > div::after {
+        content: none;
+    }
+
+    [aria-busy="true"] .loading-value {
+        position: relative;
+        color: transparent;
+        user-select: none;
+    }
+
+    [aria-busy="true"] .status {
+        color: transparent;
+        background-color: #dce8e2;
+    }
+
+    [aria-busy="true"] .loading-value::after,
+    [aria-busy="true"] .loading-list::before,
+    [aria-busy="true"] .loading-list::after {
+        content: "";
+        border-radius: 6px;
+        background-color: #dce8e2;
+    }
+
+    [aria-busy="true"] .loading-value::after {
+        position: absolute;
+        inset-inline-start: 0;
+        top: 50%;
+        width: min(100%, 10rem);
+        height: .65em;
+        transform: translateY(-50%);
+    }
+
+    [aria-busy="true"] .loading-value:is(span, strong, dd) {
+        display: inline-block;
+        min-width: 4rem;
+    }
+
+    [aria-busy="true"] .loading-list::before,
+    [aria-busy="true"] .loading-list::after {
+        display: block;
+        min-height: 2.5rem;
+    }
+
     .sidebar-backdrop {
         display: none;
         margin: 0;
@@ -1916,6 +2130,82 @@
     }
 }
 
+body:not(.portal-loading) > .portal-skeleton,
+body.portal-loading > #dashboard {
+    display: none;
+}
+
+@media screen and (min-width: 1024px) {
+    .portal-skeleton:has(+ #dashboard.sidebar-collapsed) {
+        grid-template-columns: 76px minmax(0, 1fr);
+    }
+
+    .portal-skeleton:has(+ #dashboard.sidebar-collapsed) .portal-skeleton-brand > :last-child,
+    .portal-skeleton:has(+ #dashboard.sidebar-collapsed) .portal-skeleton-nav > div::after {
+        display: none;
+    }
+
+    .portal-skeleton:has(+ #dashboard.sidebar-collapsed) :is(.portal-skeleton-brand, .portal-skeleton-nav > div) {
+        justify-content: center;
+    }
+}
+
+@media screen and (scripting: enabled) {
+    body.portal-loading {
+        --portal-startup-fallback-delay: 15s;
+    }
+
+    body.portal-loading > .portal-skeleton {
+        animation: portal-loading-fallback 0s var(--portal-startup-fallback-delay) forwards;
+    }
+
+    body.portal-loading[data-role] > .container {
+        position: fixed;
+        z-index: 70;
+        inset-inline: 0;
+        bottom: 16px;
+        opacity: 0;
+        pointer-events: none;
+        animation: portal-loading-notice 0s var(--portal-startup-fallback-delay) forwards;
+    }
+}
+
+@keyframes portal-loading-fallback {
+    to { visibility: hidden; }
+}
+
+@keyframes portal-loading-notice {
+    to { opacity: 1; }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .portal-skeleton span,
+    .portal-skeleton-nav > div::before,
+    .portal-skeleton-nav > div::after,
+    .portal-skeleton-panel > div::before,
+    .portal-skeleton-panel > div::after,
+    [aria-busy="true"] .loading-value::after,
+    [aria-busy="true"] .loading-list::before,
+    [aria-busy="true"] .loading-list::after {
+        background-image: linear-gradient(105deg, transparent 36%, var(--skeleton-highlight, rgb(255 255 255 / 60%)) 50%, transparent 64%);
+        background-repeat: no-repeat;
+        background-size: 250% 100%;
+        animation: portal-skeleton-shimmer 1.8s ease-in-out infinite;
+    }
+}
+
+@keyframes portal-skeleton-shimmer {
+    from { background-position: 100% 0; }
+    to { background-position: 0 0; }
+}
+
+@media (scripting: none), print {
+    body > .portal-skeleton,
+    .portal-loading #message {
+        display: none;
+    }
+}
+
 @media screen and (max-width: 1023px) {
     body[data-role] {
         background: var(--color-surface);
@@ -1949,6 +2239,19 @@
     .shell-header {
         min-height: 64px;
         padding-inline: clamp(12px, 3vw, 22px);
+    }
+
+    .portal-skeleton-header::before {
+        content: "";
+        flex: 0 0 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: var(--skeleton-fill);
+    }
+
+    .portal-skeleton-header > :last-child,
+    .portal-skeleton .portal-skeleton-sidebar {
+        display: none;
     }
 
     .header-start {

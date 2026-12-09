@@ -5,9 +5,9 @@ import { setProgress } from "../../components/ui/progress.js";
 import { setText } from "../../utils/dom.js";
 
 // Only a missing current period is an empty state. Other failures propagate.
-export async function loadClearance() {
-    const period = await currentPeriod();
-    if (!period) return null;
+export async function loadClearance(periodRequest = currentPeriod()) {
+    const period = await periodRequest;
+    if (!period) return period;
 
     const clearance = await getMyClearance(period.period_id);
     return { period, clearance };
