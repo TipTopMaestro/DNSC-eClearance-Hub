@@ -44,6 +44,7 @@ from app.repositories.periods import (
 )
 
 from app.utils.dates import today_ph
+from app.utils.masking import mask_student_id
 
 from app.integrations.holidays_client import (
     HolidaysAPIError
@@ -526,4 +527,7 @@ def get_audit_logs(
             LIMIT ? OFFSET ?
         """, (limit, offset)).fetchall()
 
-        return [dict(row) for row in rows]
+        return [
+            dict(row, student_id=mask_student_id(row["student_id"]))
+            for row in rows
+        ]

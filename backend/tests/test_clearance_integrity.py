@@ -576,6 +576,7 @@ def test_admin_audit_contains_both_sources(
     )
 
     # Verify manual decision provenance.
+    assert manual["student_id"] == "******0104"
     assert manual["username"] == "library01"
 
     assert manual["actor_user_id"] is not None
@@ -583,6 +584,7 @@ def test_admin_audit_contains_both_sources(
     assert manual["batch_id"] is None
 
     # Verify automated import provenance.
+    assert imported["student_id"] == "******0104"
     assert imported["username"] == "SYSTEM_IMPORT"
 
     assert imported["actor_user_id"] is None
