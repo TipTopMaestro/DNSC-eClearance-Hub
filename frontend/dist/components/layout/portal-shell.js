@@ -4,6 +4,7 @@ import { createHeader } from "./header.js";
 
 import {
     bindSidebarNavigation,
+    createBottomNavigation,
     createSidebar
 } from "./sidebar.js";
 
@@ -53,6 +54,7 @@ export function mountPortalShell() {
         createSidebar(role)
     );
 
+    if (role !== "ADMIN") shell.append(createBottomNavigation(role));
     bindSidebarNavigation(shell);
 
     account.replaceWith(createAccountHeading(role));

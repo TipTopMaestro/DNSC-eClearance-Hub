@@ -1,19 +1,20 @@
 export const ROLE_NAVIGATION = {
     STUDENT: [
-        { label: "Dashboard", path: "./dashboard.html", icon: "dashboard" },
-        { label: "My Clearance & Deadline", path: "./clearance.html", icon: "calendar" },
-        { label: "Clearance Slip", path: "./slip.html", icon: "file-check" }
+        { label: "Dashboard", path: "./dashboard.html", icon: "dashboard", mobileLabel: "Home" },
+        { label: "My Clearance & Deadline", path: "./clearance.html", icon: "calendar", mobileLabel: "Clearance" },
+        { label: "Clearance Slip", path: "./slip.html", icon: "file-check", mobileLabel: "Slip" }
     ],
     STAFF: [
-        { label: "Dashboard", path: "./dashboard.html", icon: "dashboard" },
+        { label: "Dashboard", path: "./dashboard.html", icon: "dashboard", mobileLabel: "Home" },
         { label: "Students", path: "./students.html", icon: "students" },
         {
             label: "Import Records",
             path: "./imports.html",
             icon: "upload",
+            mobileLabel: "Import",
             restriction: "data-import-only"
         },
-        { label: "Verify Slip", path: "./verify.html", icon: "scan" },
+        { label: "Verify Slip", path: "./verify.html", icon: "scan", mobileLabel: "Verify" },
         {
             label: "Reports",
             path: "./reports.html",
