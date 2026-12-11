@@ -1,6 +1,6 @@
 
 const CACHE_PREFIX = "dnsc-hub-static-";
-const CACHE_NAME = `${CACHE_PREFIX}v25`;
+const CACHE_NAME = `${CACHE_PREFIX}v26`;
 
 const SCOPE_URL = new URL(self.registration.scope);
 
@@ -16,7 +16,9 @@ const STATIC_ASSETS = [
     "./offline.html",
     "./manifest.json",
     "./assets/css/output.css",
-    "./assets/icons/eClearance-Hub-logo.png"
+    "./assets/icons/eClearance-Hub-logo.png",
+    "./assets/icons/icon-192.png",
+    "./assets/icons/icon-512.png"
 ].map(path => new URL(path, SCOPE_URL).href);
 
 const ALLOWED_ASSETS = new Set(STATIC_ASSETS);
