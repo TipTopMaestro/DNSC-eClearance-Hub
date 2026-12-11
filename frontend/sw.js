@@ -17,8 +17,6 @@ const STATIC_ASSETS = [
     "./manifest.json",
     "./assets/css/output.css",
     "./assets/icons/eClearance-Hub-logo.png",
-    "./assets/icons/icon-192.png",
-    "./assets/icons/icon-512.png"
 ].map(path => new URL(path, SCOPE_URL).href);
 
 const ALLOWED_ASSETS = new Set(STATIC_ASSETS);
