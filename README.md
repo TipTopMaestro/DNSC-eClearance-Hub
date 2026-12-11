@@ -7,7 +7,6 @@ Davao del Norte State College (DNSC)
 
 A centralized digital clearance platform that integrates campus office records, enables students to monitor their clearance requirements remotely, and gives authorized personnel a consistent way to manage, verify and report clearance decisions.
 
-> **Project status (December 9, 2026):** Official instructor starter-kit integration merged into `main`. Railway backend and Vercel production frontend deployments reported successful. The committed regression evidence records 337 passing tests and one deprecation warning. Deployed user workflows, scheduled execution, persistence verification and external evaluation must still be confirmed through acceptance testing. This is an academic demonstration using synthetic records, not a live institutional student information system.
 
 ## Live application
 
@@ -238,7 +237,7 @@ Paste the generated values into the corresponding fields below. The last command
 
 ```dotenv
 APP_NAME=DNSC e-Clearance Hub
-DATABASE_PATH=data/starter_kit.db
+DATABASE_PATH=data/dnsc_eclearance.db
 AUTOMATION_LOG_DIR=logs
 
 REGISTRAR_API_URL=http://127.0.0.1:8001/api/v1
@@ -263,7 +262,7 @@ ENABLE_STARTER_IMPORTS=true
 STARTER_HMAC_KEY=it312-starter-demo-key-change-me
 ```
 
-`data/starter_kit.db` is a suggested fresh demonstration database path; the checked-in template defaults to `data/clearance.db`. Preserve the path and keys for an existing compatible database. A new Fernet key cannot decrypt data encrypted under the previous key. Changing signing keys may invalidate existing signatures. Set `IMPORT_PERIOD_ID` after creating the clearance period.
+Preserve the path and keys for an existing compatible database. A new Fernet key cannot decrypt data encrypted under the previous key. Changing signing keys may invalidate existing signatures. Set `IMPORT_PERIOD_ID` after creating the clearance period.
 
 The public starter key is **only** for the two original instructor manifests, whose signatures are allow-listed by the verifier. New exports must be signed using distinct, confidential office keys. Do not use the starter key as an office key. Disable starter imports when they are no longer needed.
 
@@ -652,7 +651,7 @@ The academic deployment runs the instructor mock on loopback inside the backend 
 Configure Railway Variables using the local environment template, with cloud-specific overrides:
 
 ```dotenv
-DATABASE_PATH=/app/data/starter_kit.db
+DATABASE_PATH=/app/data/dnsc_eclearance.db
 AUTOMATION_LOG_DIR=/app/data/logs
 REGISTRAR_API_URL=http://127.0.0.1:8001/api/v1
 FRONTEND_ORIGINS=https://dnsc-eclearance-hub-frontend.vercel.app

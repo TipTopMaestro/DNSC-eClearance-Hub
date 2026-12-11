@@ -13,7 +13,7 @@ def main():
     db_path = Path(DATABASE_PATH).resolve()
 
     # Only allow resetting our local development database.
-    allowed_path = Path("data/clearance.db").resolve()
+    allowed_path = Path("data/dnsc_eclearance.db").resolve()
 
     if db_path != allowed_path:
         raise SystemExit(

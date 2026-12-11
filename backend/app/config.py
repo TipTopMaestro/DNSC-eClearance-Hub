@@ -21,7 +21,7 @@ APP_NAME = os.getenv(
 )
 
 DATABASE_PATH = os.getenv(
-    "DATABASE_PATH", "data/clearance.db"
+    "DATABASE_PATH", "data/dnsc_eclearance.db"
 )
 
 REGISTRAR_API_URL = os.getenv(
